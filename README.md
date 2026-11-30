@@ -2,7 +2,7 @@
 
 Hệ thống dashboard nội bộ chạy hoàn toàn **local / offline** phục vụ nhập và đối soát dữ liệu dịch vụ, tính toán doanh thu theo phạm vi Khoa Vú, lập báo cáo giao ban (Excel & PowerPoint) và chép lời đọc kết quả siêu âm bằng giọng nói tiếng Việt. Không sử dụng API AI đám mây, không gửi dữ liệu bệnh nhân ra ngoài máy nội bộ.
 
-> **Cập nhật 25/11/2026 (v8):** Gia cố bảo mật toàn diện (NIST SP 800-63B, CSP, dual rate-limiter, SQLite secure delete), tối ưu nhận dạng giọng nói cho môi trường nhiễu quạt gió 0 dB / micro yếu / giọng đọc dồn dập, bổ sung hậu xử lý thuật ngữ y tế và phân loại nhóm dịch vụ từ lời đọc.
+> **Cập nhật 30/11/2026 (v8):** Nâng cấp lưu trữ bền vững IndexedDB & sao lưu/khôi phục `.khoavu.json` 1 chạm trên Dashboard; bổ sung ngưỡng cảnh báo tin cậy AI doanh thu (`< 75%`) kèm bảng đối chiếu trực tiếp; tích hợp bộ khóa từ đệm/ảo giác ngoài y khoa & chuẩn hóa thuật ngữ giọng thật 3 miền cho Speech-to-Text; siết chặt bảo mật full-stack (giới hạn 5 phiên/tài khoản, chặn `sec-fetch-site: cross-site`, kiểm tra chặt định dạng `scrypt`, header bảo mật loopback).
 
 ---
 
@@ -10,8 +10,11 @@ Hệ thống dashboard nội bộ chạy hoàn toàn **local / offline** phục 
 
 - **Tổng quan, chi tiết & biểu đồ doanh thu:** Lọc theo ngày/khoảng ngày, bóc tách sản lượng và doanh thu theo từng dịch vụ, truy nguồn từng dòng dữ liệu gốc, chỉnh sửa có lý do bắt buộc và lưu lịch sử kiểm toán.
 - **Nhập Excel/CSV hoặc thư mục đa sheet:** Tự động đọc nhiều sheet, xem trước và đối chiếu trước khi xác nhận; chống trùng tệp bằng SHA-256, phát hiện và cách ly dòng nghi trùng hoặc thiếu căn cứ.
+- **Lưu trữ bền vững & Sao lưu/Khôi phục 1 chạm:**
+  - Tự động lưu toàn bộ dữ liệu đã đọc vào **SQLite** (`backend/data/vinmec.sqlite`) ở chế độ máy chủ nội bộ hoặc **IndexedDB** (`vinmec-workspace-db`, không giới hạn 5 MB) ở chế độ trình duyệt; tự động chọn kỳ dữ liệu mới nhất khi mở lại.
+  - Hỗ trợ xuất/nạp file **`.khoavu.json`** (`workspaceBackup.mjs`) để sao lưu và khôi phục toàn bộ dữ liệu Excel, nhãn AI và báo cáo lưu trữ chỉ với 1 chạm.
 - **AI phân loại doanh thu & dịch vụ local:**
-  - Mô hình Naive Bayes offline (`src/features/intelligence/revenueAI.mjs`) học từ cặp `khoa chỉ định / khoa thực hiện` đã xác nhận. Phạm vi doanh thu chuẩn là **dịch vụ do Khoa Vú chỉ định (nội khoa và gửi ngoại khoa)**.
+  - Mô hình Naive Bayes offline (`src/features/intelligence/revenueAI.mjs`) học từ cặp `khoa chỉ định / khoa thực hiện` đã xác nhận, gắn cờ cảnh báo `needs_review` khi chưa có căn cứ hoặc điểm tin cậy `< 75%` (`CONFIDENCE_THRESHOLD = 0.75`) kèm cột **So sánh AI vs Nguồn** trực tiếp trên giao diện.
   - Tự động nhận diện 7 nhóm dịch vụ Khoa Vú được nhắc tới trong văn bản đọc (`detectServiceFromSpeech`: Siêu âm, X-quang vú, MRI/CT, Can thiệp/tiểu phẫu, Khám vú, Giải phẫu bệnh/di truyền, Phẫu thuật).
 - **Bóc tách dịch vụ & gói combo:** Phân tách chính xác Khám, Siêu âm vú, X-quang 2D/3D theo từng cơ chế giá: `SKTQ`, `SLUT 1` (khám + siêu âm), `SLUT 2` (khám + X-quang + siêu âm) và `CK/lẻ`.
 - **Xuất báo cáo giao ban đồng nhất:** Chốt snapshot dữ liệu đã đối soát, xuất Excel theo mẫu chuẩn và slide PowerPoint giao ban từ cùng một nguồn đã khóa.
@@ -82,19 +85,22 @@ Hoặc trên Windows sử dụng `TAO-TAI-KHOAN.cmd` rồi `CHAY-BACKEND.cmd`. S
    - Rút ngắn ngưỡng ngắt câu xuống **`450 ms`** (sau tối thiểu $1.2\text{ s}$ đọc) để bắt kịp nhịp đọc dồn dập.
 2. **Phía server ([`speech-server.py`](scripts/speech-server.py), [`speech_config.py`](scripts/speech_config.py)):**
    - Khử trôi DC và rung tần số thấp $< 85\text{ Hz}$ bằng phép tích chập NumPy.
-   - **Dynamic Peak Gain Boost:** tự động khuếch đại tín hiệu micro yếu ($0.01 < \text{peak} < 0.5$) lên mức mục tiêu $0.75$ (tối đa $5\times$ / $+14\text{ dB}$), chống méo/vỡ âm.
-   - Tinh chỉnh **Silero VAD** (`threshold=0.45`, `min_speech_duration_ms=100`, `min_silence_duration_ms=450`, `speech_pad_ms=350`) bảo toàn phụ âm đầu và âm tiết đơn ngắn.
-3. **Hậu xử lý an toàn y khoa ([`speech_postprocess.py`](scripts/speech_postprocess.py)):**
-   - Chuẩn hóa đơn vị đo (`mi li mét` → `mm`, `centi mét` → `cm`, `nhân` → `×`) và các lỗi phát âm phổ biến (`bai rát` → `BI-RADS`, `sinh tiệc` → `sinh thiết`...).
-   - Mọi thay đổi được ghi rõ vào `corrections[]`; phát hiện lặp từ ảo giác hoặc mất dấu tiếng Việt sẽ bật cảnh báo cho bác sĩ đối soát chứ **không tự động sửa nội dung lâm sàng mơ hồ**.
+   - **Adaptive Noise-Floor Gate:** đánh giá nền ồn từng khung $10\text{ ms}$ và giảm nhẹ nền tĩnh khi có khoảng động rõ ràng (`p90 > 2 × p15`), không cắt mất giọng đọc liên tục.
+   - **Dynamic Peak Gain Boost & Soft Limiter:** tự động khuếch đại tín hiệu micro yếu ($0.01 < \text{peak} < 0.5$) lên mức mục tiêu $0.75$ (tối đa $5\times$ / $+14\text{ dB}$), giới hạn biên độ `[-0.98, 0.98]` chống vỡ âm.
+   - Tinh chỉnh **Silero VAD** (`threshold=0.45`, `min_speech_duration_ms=100`, `min_silence_duration_ms=450`, `speech_pad_ms=350`) cùng ngưỡng `no_speech_threshold=0.55`, `log_prob_threshold=-1.0`, `compression_ratio_threshold=2.2`.
+3. **Hậu xử lý & Khóa từ sai chuẩn y khoa ([`speech_postprocess.py`](scripts/speech_postprocess.py)):**
+   - **Khóa/loại từ đệm hội thoại & ảo giác ngoài y khoa** (`em ghi tiếp nhé`, `à không`, `ừm`, `nhá`, `subscribe`...) vào `blocked_terms[]` trong khi bảo toàn nguyên vẹn từ phủ định lâm sàng (`không thấy khối`).
+   - Chuẩn hóa đơn vị đo (`mm`, `cm`, `×`), quy tắc giọng **Bắc – Trung – Nam** và các lỗi phát âm thực tế (`BI-RADS`, `Cooper`, `Doppler`, `nhu mô`, `trống âm`, `tuyến vú trái/phải`, `sinh thiết`, `giải phẫu`...).
+   - Tính điểm tin cậy (`confidence`) và hiển thị **SpeechQualityBadge** trên UI kèm 2 nút đối chiếu nhanh (`✓ Xác nhận đúng` / `↶ Khôi phục bản gốc`).
+4. **Khung huấn luyện LoRA offline ([`finetune-phowhisper.py`](scripts/finetune-phowhisper.py)):** Hỗ trợ kiểm tra dữ liệu (`--dry-run`) và fine-tune PhoWhisper-small theo giọng bác sĩ thực tế.
 
 ---
 
 ## 5. Bảo mật hệ thống
 
-- **Xác thực & Mật khẩu ([`backend/auth.mjs`](backend/auth.mjs)):** Băm `scrypt` ($N=16384, r=8, p=1$), kiểm tra độ phức tạp theo chuẩn NIST SP 800-63B (tối thiểu 12 ký tự, phân loại ký tự), hỗ trợ thu hồi toàn bộ phiên đăng nhập khi đổi mật khẩu hoặc vô hiệu hóa tài khoản.
-- **Chống tấn công Brute-force & HTTP ([`backend/server.mjs`](backend/server.mjs)):** `LoginRateLimiter` giới hạn đồng thời theo IP và tên đăng nhập; kiểm tra `Content-Length` trước khi đọc body; chặn `Prototype Pollution`; từ chối URI sai định dạng (`400 Bad Request`).
-- **Headers bảo mật nghiêm ngặt:** Đầy đủ `Content-Security-Policy`, `frame-ancestors 'none'`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`.
+- **Xác thực & Phiên ([`backend/auth.mjs`](backend/auth.mjs)):** Băm `scrypt` ($N=16384, r=8, p=1$), kiểm tra chặt định dạng `salt:hash` trước `timingSafeEqual`, giới hạn tối đa **5 phiên hoạt động/tài khoản**, đáp ứng NIST SP 800-63B (tối thiểu 12 ký tự) và thu hồi toàn bộ phiên khi đổi mật khẩu hoặc khóa tài khoản.
+- **Chống tấn công Brute-force, Cross-Site & HTTP ([`backend/server.mjs`](backend/server.mjs), [`scripts/serve-dist.mjs`](scripts/serve-dist.mjs)):** `LoginRateLimiter` giới hạn đồng thời theo IP và tên đăng nhập; chặn mọi request `/api/*` có `Sec-Fetch-Site: cross-site` (`403`); kiểm tra `Host`, `Origin`, `Content-Length` và `Prototype Pollution`.
+- **Headers bảo mật nghiêm ngặt:** Đầy đủ `Content-Security-Policy`, `frame-ancestors 'none'`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `X-Permitted-Cross-Domain-Policies: none`, và `X-Content-Type-Options: nosniff` / `X-Frame-Options: DENY` trên loopback speech server.
 - **Cơ sở dữ liệu local ([`backend/database.mjs`](backend/database.mjs)):** Bật `PRAGMA secure_delete = FAST`, giới hạn quyền thư mục dữ liệu `0o700`, tối ưu chỉ mục cho bảng `sessions` và `audit`.
 
 ---
@@ -131,19 +137,23 @@ docs/                     Tài liệu vận hành, kiểm toán và quy chuẩn 
 ## 8. Kiểm thử & Xây dựng
 
 ```powershell
-# Chạy toàn bộ 286 kiểm thử Node.js
+# Chạy toàn bộ 283 kiểm thử Node.js
 npm test
 
-# Chạy toàn bộ 99 kiểm thử Python
+# Chạy toàn bộ 92 kiểm thử Python
 .\.speech-venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"
+
+# Kiểm toán sai số tính doanh thu
+npm run audit
 
 # Đóng gói bản production
 npm run build
 ```
 
 **Trạng thái kiểm chứng hiện tại:**
-- **Node.js Test Runner:** `286 / 286` đạt (0 lỗi)
-- **Python Unit Tests:** `99 / 99` đạt (0 lỗi)
+- **Node.js Test Runner:** `283 / 283` đạt (0 lỗi)
+- **Python Unit Tests:** `92 / 92` đạt (0 lỗi)
+- **Kiểm toán (`npm run audit`):** `passed: true` (`2700` dòng, `182` đối chiếu, sai số `0%`)
 - **Vite Production Build:** thành công
 
 ---

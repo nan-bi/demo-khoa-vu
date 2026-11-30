@@ -181,11 +181,15 @@ def validate_config(config, catalog=None):
 
 def selected_rows(rows, config=None, department_id='VU'):
     ordering_scope = department_id in ['ORDERING_VU', 'ORDERING_OTHER', 'ORDERING_ALL']
-    scope = revenue_scope(rows, config) if ordering_scope else None
+    performing_scope = department_id in ['PERFORMING_VU', 'PERFORMING_OTHER', 'VU_INTERNAL', 'VU_OUTBOUND', 'VU_INBOUND', 'EXTERNAL_UNRELATED']
+    scope = revenue_scope(rows, config) if (ordering_scope or performing_scope) else None
     source = (scope['included'] if department_id == 'ORDERING_VU' else
               [r['row'] for r in scope['excluded']] if department_id == 'ORDERING_OTHER' else
-              [r['row'] for r in scope['records'] if not r['pending']] if department_id == 'ORDERING_ALL' else rows)
-    return [r for r in source if r.get('status') == 'HOANTHANH' and number(r.get('in_snapshot')) == 1 and (department_id == 'ALL' or ordering_scope or resolve_dept(r.get('performing_dept')) == department_id)]
+              [r['row'] for r in scope['records'] if not r['pending']] if department_id == 'ORDERING_ALL' else
+              [r['row'] for r in scope['records'] if not r['pending'] and resolve_dept(r['row'].get('performing_dept')) == 'VU'] if department_id == 'PERFORMING_VU' else
+              [r['row'] for r in scope['records'] if not r['pending'] and resolve_dept(r['row'].get('performing_dept')) != 'VU'] if department_id == 'PERFORMING_OTHER' else
+              [r['row'] for r in scope['records'] if not r['pending'] and r['label'] == department_id] if department_id in ['VU_INTERNAL', 'VU_OUTBOUND', 'VU_INBOUND', 'EXTERNAL_UNRELATED'] else rows)
+    return [r for r in source if r.get('status') == 'HOANTHANH' and number(r.get('in_snapshot')) == 1 and (department_id == 'ALL' or ordering_scope or performing_scope or resolve_dept(r.get('performing_dept')) == department_id or r.get('performing_dept') == department_id)]
 
 
 def summarize(rows):

@@ -8,6 +8,7 @@ const seed=JSON.parse(fs.readFileSync(new URL('../src/data/seed.json',import.met
 const catalog=seed.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng']}));
 const base=()=>structuredClone(seed.CANONICAL.find(r=>r.status==='HOANTHANH'&&r.price_mode==='MUALE'&&+r.discount_known===1));
 const state=()=>({rows:[],hashes:[],revision:4});
+const randomDemo=JSON.parse(fs.readFileSync(new URL('../src/data/random-demo-v2.json',import.meta.url)));
 function file(name,rows){const headers=Object.keys(rows[0]),grid=[headers,[],...rows.map(r=>headers.map(k=>r[k]))],book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(grid),'CANONICAL');const bytes=XLSX.write(book,{type:'array',bookType:'xlsx'});return {name,size:bytes.byteLength,arrayBuffer:async()=>bytes};}
 test('Selection rejects entire batch for unsupported, oversized, empty and excessive files',()=>{
  const limits={accept:'.xlsx,.xls,.csv',maxCount:10,maxMB:10},ok={name:'CĐHA.CSV',size:100};
@@ -96,4 +97,29 @@ test('real XLS and XLSX preserve date columns in 1900 and 1904 calendars without
   for(const key of ['ordered_at','completed_at','result_returned_at'])assert.equal(p.rows[0][key],stamp,`${bookType} ${date1904} ${styled} ${key}`);
   assert.equal(p.rows[0].unit_price_vnd,row.unit_price_vnd);
  }
+});
+
+test('random demo V2 Excel workbook uploads its service rows and catalog reference sheet',async()=>{
+ const bytes=fs.readFileSync(new URL('../deliverables/DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx',import.meta.url));
+ const current={...state(),imports:[],serviceCalculation:{}},before=structuredClone(current);
+ const randomCatalog=randomDemo.DANH_MUC_DV.map(row=>({code:row['Mã dịch vụ mô phỏng']}));
+ const knownDiscounts=randomDemo.CANONICAL.filter(row=>row.discount_vnd!==null);
+ assert.ok(knownDiscounts.every(row=>Number.isSafeInteger(row.discount_vnd)));
+ assert.ok(knownDiscounts.some(row=>row.discount_vnd%1000!==0));
+ assert.ok(knownDiscounts.every(row=>row.completed_net_vnd===row.completed_gross_vnd-row.discount_vnd));
+ const preview=await prepareReportImport([{name:'DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx',size:bytes.byteLength,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)}],current,randomCatalog);
+ assert.equal(preview.readCount,randomDemo.CANONICAL.length);
+ assert.equal(preview.rows.length,randomDemo.CANONICAL.length);
+ assert.equal(preview.referenceTables.length,1);
+ assert.equal(preview.referenceTables[0].rows.length,randomDemo.DANH_MUC_DV.length);
+ assert.equal(preview.skippedSheets.length,0);
+ assert.equal(preview.issues.length,0);
+ assert.deepEqual(current,before);
+ assert.equal(preview.rows[0].source_sheet,'CANONICAL');
+ assert.equal(preview.rows[0].source_row,2);
+ assert.equal(preview.rows[0].service_code,randomDemo.CANONICAL[0].service_code);
+ const repeated=await prepareReportImport([{name:'DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx',size:bytes.byteLength,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)}],{...current,rows:randomDemo.CANONICAL},randomCatalog);
+ assert.equal(repeated.readCount,randomDemo.CANONICAL.length);
+ assert.equal(repeated.rows.length,0);
+ assert.equal(repeated.duplicateCount,randomDemo.CANONICAL.length);
 });

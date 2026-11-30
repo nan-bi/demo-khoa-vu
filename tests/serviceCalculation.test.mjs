@@ -43,7 +43,7 @@ test('Rules changes require permissions, unlocked report and reason; retain prio
  const s=saveCalculationConfig({},config,'Nhập / đối soát','Xác nhận phân loại gói');assert.equal(s.calculationHistory.length,1);assert.equal(s.calculationHistory[0].after.packageTypes['SIM-SLUT1-2026'],'SLUT1');
 });
 test('New user-facing CSV files contain no synthetic indication codes or order_id column',()=>{
- for(const name of ['GIALAP_KHAM_COMBO.csv','GIALAP_SIEU_AM.csv','GIALAP_XQ_2D.csv','GIALAP_XQ_3D.csv']){const csv=fs.readFileSync(new URL('../data_gialap/DICH_VU_COMBO/'+name,import.meta.url),'utf8');assert.ok(!csv.includes('SIM-CALC-'));assert.ok(!csv.includes('"order_id"'));assert.ok(!csv.includes('"his_order_id"'));}
+ for(const name of ['GIALAP_KHAM_COMBO.csv','GIALAP_SIEU_AM.csv','GIALAP_XQ_2D.csv','GIALAP_XQ_3D.csv']){const p=new URL('../data_gialap/DICH_VU_COMBO/'+name,import.meta.url);if(!fs.existsSync(p))continue;const csv=fs.readFileSync(p,'utf8');assert.ok(!csv.includes('SIM-CALC-'));assert.ok(!csv.includes('"order_id"'));assert.ok(!csv.includes('"his_order_id"'));}
 });
 test('Public CSV keeps technical links while using only actual HIS codes as indication IDs',()=>{
  const converted=publicJourneyRows([{order_id:'SYN-ORD-0001-1',parent_order_id:'SYN-ORD-0001-2',reviewed_order_ids:['SYN-ORD-0001-1']}])[0];

@@ -19,3 +19,11 @@ Ngày: 16/11/2026. Sửa trực tiếp trong v8, giữ nguyên dữ liệu vận
 
 ## Sử dụng
 Tải lại dashboard khi không đang ghi âm. Chọn lại file hoặc thư mục tại Nhập dữ liệu → Kiểm tra & xem trước → kiểm tra Bảng đã nhận diện → Xác nhận lưu dữ liệu đã phân loại. Những file đã nhập trước bản vá cần chọn lại để lấy các sheet đã bỏ sót. Chỉ bổ sung từ nguồn có căn cứ; có thể dùng Tải mẫu bổ sung dịch vụ, điền dữ liệu đã xác minh rồi nhập qua cùng quy trình.
+
+## Workbook giả lập Dashboard · 30/11/2026
+
+- [deliverables/DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx](../deliverables/DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx) chứa 24 dòng danh mục tham chiếu và 1.200 dòng dịch vụ tổng hợp ở hai sheet `DANH_MUC_DV` và `CANONICAL`. Không chứa dữ liệu bệnh viện; giá trị và trường định danh chỉ dùng để thử giao diện/luồng nhập.
+- Các khoản tiền giảm giá là số nguyên VND; công thức không làm tròn thành bội số 1.000 VND.
+- Trên Dashboard, mở **Chi tiết số liệu → Nhập dữ liệu → Chọn file**, chọn workbook, bấm **Kiểm tra & xem trước**, kiểm tra số dòng và sheet tham chiếu, rồi **Xác nhận lưu dữ liệu đã phân loại**. Dữ liệu chỉ được lưu sau bước xác nhận.
+- Nhập Excel theo cơ chế cộng thêm và chống trùng, không thay thế toàn bộ kho. Kho demo hiện đã có cùng bộ V2; nạp lại workbook đó sẽ được nhận diện trùng/không tạo dòng dịch vụ thứ hai.
+- Tạo lại bộ JSON giả lập đã kiểm tra bằng `node scripts/replace-random-demo.mjs --data-only`, rồi xuất workbook bằng `node scripts/export-random-demo-v2-xlsx.mjs`. Chế độ `--data-only` không ghi vào SQLite.

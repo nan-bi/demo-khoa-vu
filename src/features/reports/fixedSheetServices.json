@@ -1,0 +1,1242 @@
+[
+  {
+    "code": "E45.02.0006",
+    "name": "Tái khám vú.",
+    "group": "Khám vú",
+    "dept": "VU",
+    "price": 330000,
+    "kind": "EXAM"
+  },
+  {
+    "code": "E45.02.0001",
+    "name": "Khám Vú (có hẹn).",
+    "group": "Khám vú",
+    "dept": "VU",
+    "price": 690000,
+    "kind": "EXAM"
+  },
+  {
+    "code": "FA.04.0126",
+    "name": "Siêu âm tuyến vú một bên.",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 460000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.04.0027",
+    "name": "Siêu âm tuyến vú 2 bên.",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 568000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.04.0084",
+    "name": "Siêu âm tuyến vú 2 bên (tầm soát 3D, tự động) bằng máy ABUS 3D",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 1700000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.04.0142",
+    "name": "Siêu âm đàn hồi mô bổ sung tuyến vú một bên",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 460000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.04.0035",
+    "name": "Siêu âm đàn hồi mô 2 bên (gan, tuyến vú, tuyến giáp…)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 710000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.04.0082",
+    "name": "Siêu âm phần mềm (da, tổ chức dưới da, cơ….)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 510000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.04.0144",
+    "name": "Siêu âm vi mạch 1 bên",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 460000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.04.0145",
+    "name": "Siêu âm vi mạch 2 bên",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 710000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.05.0077",
+    "name": "Chụp Xquang tuyến vú(1 bên)",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 648000,
+    "kind": "XR2"
+  },
+  {
+    "code": "FA.05.0055",
+    "name": "Chụp Xquang tuyến vú(2 bên)",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 1700000,
+    "kind": "XR2"
+  },
+  {
+    "code": "FA.05.0097",
+    "name": "Chụp XQ số hóa cắt lớp tuyến vú 1 bên (tomosynthesis) [1 bên (3D tomosynthesis)]",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 920000,
+    "kind": "XR3"
+  },
+  {
+    "code": "FA.05.0098",
+    "name": "Chụp XQ số hóa cắt lớp tuyến vú 1 bên (tomosynthesis) [2 bên (3D tomosynthesis)].",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 1500000,
+    "kind": "XR3"
+  },
+  {
+    "code": "FA.01.0013",
+    "name": "Chụp cộng hưởng từ tuyến vú.",
+    "group": "MRI vú",
+    "dept": "CDHA",
+    "price": 3700000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FA.01.0066",
+    "name": "Chụp cộng hưởng từ tuyến vú động học có tiêm tương phản (sàng lọc ung thư vú)",
+    "group": "MRI vú",
+    "dept": "CDHA",
+    "price": 2300000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "E39.0194",
+    "name": "Chọc hút tế bào tuyến vú dưới hướng dẫn siêu âm (công)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 1200000,
+    "kind": "US"
+  },
+  {
+    "code": "E39.0214",
+    "name": "Chọc hút máu tụ",
+    "group": "Sinh thiết",
+    "dept": "CDHA",
+    "price": 1200000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "E39.0196",
+    "name": "Chọc hút nang tuyến vú, tiêm xơ dưới hướng dẫn siêu âm",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 3500000,
+    "kind": "US"
+  },
+  {
+    "code": "E39.0197",
+    "name": "Chọc hút ổ dịch, áp xe tuyến vú dưới hướng dẫn siêu âm (công)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 2900000,
+    "kind": "US"
+  },
+  {
+    "code": "GM.0201",
+    "name": "Chọc hút tế bào hạch dưới hướng dẫn của siêu âm",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 1650000,
+    "kind": "US"
+  },
+  {
+    "code": "E39.0204",
+    "name": "Sinh thiết vú dưới định vị nổi (Stereotaxic)",
+    "group": "Sinh thiết",
+    "dept": "CDHA",
+    "price": 5800000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "E03.0348",
+    "name": "Sinh thiết vú bằng kim/ dụng cụ sinh thiết dưới hướng dẫn siêu âm",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 3500000,
+    "kind": "US"
+  },
+  {
+    "code": "E39.0203",
+    "name": "Sinh thiết vú dưới hướng dẫn siêu âm (với thiết bị hút hỗ trợ Mammotome)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 3200000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.06.0162",
+    "name": "Sinh thiết vú dưới hướng dẫn siêu âm với thiết bị hỗ trợ hút chân không",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 7400000,
+    "kind": "US"
+  },
+  {
+    "code": "E30.0422",
+    "name": "Sinh thiết phần mềm bằng kim bắn dưới hướng dẫn siêu âm (VTTH)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 1110000,
+    "kind": "US"
+  },
+  {
+    "code": "FA.07.0059",
+    "name": "Cắt u vú lành tính bằng kim sinh thiết với thiết bị hút hỗ trợ Mammotome (Tiền công từ dịch vụ thứ 2)",
+    "group": "Sinh thiết",
+    "dept": "CDHA",
+    "price": 4000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "E39.0195",
+    "name": "Cắt u vú lành tính (bằng kim sinh thiết với thiết bị hút hỗ trợ Mammotome (tiền công)",
+    "group": "Sinh thiết",
+    "dept": "CDHA",
+    "price": 8400000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "E39.0177",
+    "name": "Sinh thiết hạch, cơ, thần kinh và các u dưới da",
+    "group": "Sinh thiết",
+    "dept": "CDHA",
+    "price": 2200000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FA.06.0151",
+    "name": "Định vị kim dây tổn thương tuyến vú dưới hướng dẫn Xquang vú",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 2500000,
+    "kind": "XR2"
+  },
+  {
+    "code": "FA.06.0152",
+    "name": "Định vị kim dây trước phẫu thuật dưới hướng dẫn của siêu âm",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 3000000,
+    "kind": "US"
+  },
+  {
+    "code": "E39.0198",
+    "name": "Đặt maker,clip đánh dấu u vú dưới  hướng dẫn của siêu âm",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 2100000,
+    "kind": "US"
+  },
+  {
+    "code": "25.3008",
+    "name": "Xét nghiệm mô bệnh học thường quy cố định, chuyển, đúc, cắt, nhuộm…các bệnh phẩm sinh thiết (mô mềm: kích thước nhỏ hơn 1cm)",
+    "group": "Sinh thiết",
+    "dept": "CDHA",
+    "price": 1600000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.3014",
+    "name": "Xét nghiệm mô bệnh học thường quy cố định, chuyển, đúc, cắt, nhuộm…các bệnh phẩm sinh thiết (từ vị trí thứ 2 trở đi)",
+    "group": "Sinh thiết",
+    "dept": "CDHA",
+    "price": 920000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.3016",
+    "name": "Xét nghiệm mô bệnh học thường quy cố định, chuyển, đúc, cắt, nhuộm…các bệnh phẩm sinh thiết (tuyến vú)",
+    "group": "Sinh thiết",
+    "dept": "CDHA",
+    "price": 2000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.3112",
+    "name": "Phẫu tích các loại bệnh phẩm làm xét nghiệm mô bệnh học (u vú)",
+    "group": "Giải phẫu bệnh",
+    "dept": "GPB",
+    "price": 3100000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.1",
+    "name": "Chọc hút kim nhỏ tuyến vú dưới hướng dẫn của siêu âm, chụp vú (XN tế bào học)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 770000,
+    "kind": "US"
+  },
+  {
+    "code": "30.247",
+    "name": "Xét nghiệm đột biến gen liên quan đến ung thư di truyền bằng kỹ thuật NGS (145gen)",
+    "group": "Xét nghiệm",
+    "dept": "XETNGHIEM",
+    "price": 10000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.15",
+    "name": "Chọc hút kim nhỏ các hạch (XN tế bào học)",
+    "group": "Sinh thiết",
+    "dept": "CDHA",
+    "price": 770000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.6156",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (CK5/6)",
+    "group": "Giải phẫu bệnh",
+    "dept": "GPB",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.6194",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (p63)",
+    "group": "Giải phẫu bệnh",
+    "dept": "GPB",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.6163",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (ER (Estrogen Receptor))",
+    "group": "Giải phẫu bệnh",
+    "dept": "GPB",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.6166",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (Her 2/Neu)",
+    "group": "Giải phẫu bệnh",
+    "dept": "GPB",
+    "price": 2500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.6181",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (PR (Progesterone Receptor))",
+    "group": "Giải phẫu bệnh",
+    "dept": "GPB",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.6170",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (Ki - 67)",
+    "group": "Giải phẫu bệnh",
+    "dept": "GPB",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "27.9156",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn",
+    "group": "Giải phẫu bệnh",
+    "dept": "GPB",
+    "price": 1320000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "27.9186",
+    "name": "DUAL-ISH",
+    "group": "Giải phẫu bệnh",
+    "dept": "GPB",
+    "price": 12000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FA.05.0048",
+    "name": "Chụp Xquang ngực thẳng",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 348000,
+    "kind": "XR2"
+  },
+  {
+    "code": "FA.09.0008",
+    "name": "SPECT/CT xương khớp (xạ hình xương)",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 890000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "E30.0430",
+    "name": "SPECT/CT xương khớp (Thuốc)",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 3380000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FA.03.0091",
+    "name": "PET/CT chẩn đoán khối u với ¹⁸FDG",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 11000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "E30.0433",
+    "name": "PET/CT chẩn đoán khối u với ¹⁸FDG (VTTH)",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 13516000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FA.01.0061",
+    "name": "Chụp cắt lớp vi tính phổi liều thấp tầm soát u",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 2200000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FA.03.0012",
+    "name": "Chụp cắt lớp vi tính tầm soát toàn thân",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 8100000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FA.03.0080",
+    "name": "CT Lồng ngực-ổ bụng-tiểu khung không tiêm thuốc cản quang",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 5800000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "SL.08.0240",
+    "name": "SLUT 1",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 700000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "SL.08.0241",
+    "name": "SLUT 2",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "SL.08.0242",
+    "name": "SLUT 3",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 3500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "SL.08.0243",
+    "name": "SLUT 4",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 4000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FE.0027",
+    "name": "Điện tim thường",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 460000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "GG.0283",
+    "name": "Lưu viện điều trị trong ngày (1h-4h)",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 920000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "GG.0304",
+    "name": "Phí lưu viện phòng tiêu chuẩn (phòng đơn) (1h-4h)",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 760000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "E04.0308",
+    "name": "Vật lý trị liệu - Phục hồi chức năng  Sau điều trị ung thư vú (1. Điều trị bằng các dòng điện xung, 2. Điều trị bằng siêu âm, 3. Tập các kiểu thở, 4. Tập vận động có trợ giúp)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 450000,
+    "kind": "US"
+  },
+  {
+    "code": "E04.0140",
+    "name": "Điều trị bằng đắp Parafin và siêu âm (PHCN tắc tia sữa sau đẻ)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 500000,
+    "kind": "US"
+  },
+  {
+    "code": "GF.00017",
+    "name": "Thuốc cản quang tĩnh mạch trong thăm khám CT (Visipaque 1 lọ -100ml)",
+    "group": "Khám vú",
+    "dept": "VU",
+    "price": 2500000,
+    "kind": "EXAM"
+  },
+  {
+    "code": "Xquang",
+    "name": "Xquang",
+    "group": "X-quang vú",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "XR2"
+  },
+  {
+    "code": "Siêu âm vú",
+    "name": "Siêu âm vú",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 568000,
+    "kind": "US"
+  },
+  {
+    "code": "Vi mạch 1 bên",
+    "name": "Vi mạch 1 bên",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 0,
+    "kind": "US"
+  },
+  {
+    "code": "ĐHM 1 bên",
+    "name": "ĐHM 1 bên",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 0,
+    "kind": "US"
+  },
+  {
+    "code": "MRI thường",
+    "name": "MRI thường",
+    "group": "MRI vú",
+    "dept": "CDHA",
+    "price": 3700000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FNA - chọc TB",
+    "name": "FNA - chọc TB",
+    "group": "Sinh thiết",
+    "dept": "VU",
+    "price": 1200000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-8854BD5E",
+    "name": "Tái khám vú.",
+    "group": "Khám vú",
+    "dept": "VU",
+    "price": 330000,
+    "kind": "EXAM"
+  },
+  {
+    "code": "DV-61909253",
+    "name": "Khám Vú (có hẹn).",
+    "group": "Khám vú",
+    "dept": "VU",
+    "price": 690000,
+    "kind": "EXAM"
+  },
+  {
+    "code": "DV-651D0DA0",
+    "name": "Siêu âm tuyến vú một bên.",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 460000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-E89E04E2",
+    "name": "Siêu âm tuyến vú 2 bên.",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 568000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-3D4EBF59",
+    "name": "Siêu âm đàn hồi mô bổ sung tuyến vú một bên",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 460000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-28E90518",
+    "name": "Siêu âm đàn hồi mô 2 bên (gan, tuyến vú, tuyến giáp…)",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 710000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-46A14974",
+    "name": "Siêu âm phần mềm (da, tổ chức dưới da, cơ….)",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 510000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-631F93B2",
+    "name": "Siêu âm vi mạch 1 bên",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 460000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-1276D7A8",
+    "name": "Siêu âm vi mạch 2 bên",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 710000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-EADA4A6A",
+    "name": "Chụp Xquang tuyến vú(1 bên)",
+    "group": "X-quang vú",
+    "dept": "VU",
+    "price": 648000,
+    "kind": "XR2"
+  },
+  {
+    "code": "DV-BBF2D013",
+    "name": "Chụp Xquang tuyến vú(2 bên)",
+    "group": "X-quang vú",
+    "dept": "VU",
+    "price": 1700000,
+    "kind": "XR2"
+  },
+  {
+    "code": "DV-547A8BB1",
+    "name": "Chụp XQ số hóa cắt lớp tuyến vú 1 bên (tomosynthesis) [1 bên (3D tomosynthesis)]",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 920000,
+    "kind": "XR3"
+  },
+  {
+    "code": "DV-FAC8FF9D",
+    "name": "Chụp XQ số hóa cắt lớp tuyến vú 1 bên (tomosynthesis) [2 bên (3D tomosynthesis)].",
+    "group": "X-quang vú",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "XR3"
+  },
+  {
+    "code": "DV-17B8DCD8",
+    "name": "Chụp cộng hưởng từ tuyến vú.",
+    "group": "MRI vú",
+    "dept": "VU",
+    "price": 3700000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-2D949A94",
+    "name": "Chụp cộng hưởng từ tuyến vú động học có tiêm tương phản (sàng lọc ung thư vú)",
+    "group": "MRI vú",
+    "dept": "VU",
+    "price": 2300000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-CAAEFF62",
+    "name": "Chọc hút tế bào tuyến vú dưới hướng dẫn siêu âm (công)",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 1200000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-6F32B731",
+    "name": "Chọc hút nang tuyến vú, tiêm xơ dưới hướng dẫn siêu âm",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 3500000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-F7524324",
+    "name": "Chọc hút ổ dịch, áp xe tuyến vú dưới hướng dẫn siêu âm (công)",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 2900000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-7E63E1E5",
+    "name": "Sinh thiết vú dưới định vị nổi (Stereotaxic)",
+    "group": "Sinh thiết",
+    "dept": "VU",
+    "price": 5800000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-C4E560F1",
+    "name": "Sinh thiết vú bằng kim/ dụng cụ sinh thiết dưới hướng dẫn siêu âm",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 3500000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-5CDB0E47",
+    "name": "Sinh thiết vú dưới hướng dẫn siêu âm với thiết bị hỗ trợ hút chân không",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 7400000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-8F5E9337",
+    "name": "Cắt u vú lành tính bằng kim sinh thiết với thiết bị hút hỗ trợ Mammotome (Tiền công từ dịch vụ thứ 2)",
+    "group": "Sinh thiết",
+    "dept": "VU",
+    "price": 4000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-5CFCC6FF",
+    "name": "Cắt u vú lành tính (bằng kim sinh thiết với thiết bị hút hỗ trợ Mammotome (tiền công)",
+    "group": "Sinh thiết",
+    "dept": "VU",
+    "price": 8400000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-6E0B7BE2",
+    "name": "Sinh thiết hạch, cơ, thần kinh và các u dưới da",
+    "group": "Sinh thiết",
+    "dept": "VU",
+    "price": 2200000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-9AF82105",
+    "name": "Định vị kim dây tổn thương tuyến vú dưới hướng dẫn Xquang vú",
+    "group": "X-quang vú",
+    "dept": "VU",
+    "price": 2500000,
+    "kind": "XR2"
+  },
+  {
+    "code": "DV-C85AD294",
+    "name": "Định vị kim dây trước phẫu thuật dưới hướng dẫn của siêu âm",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 3000000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-AAC457A7",
+    "name": "Đặt maker,clip đánh dấu u vú dưới  hướng dẫn của siêu âm",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 2100000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-4B2896BD",
+    "name": "Xét nghiệm mô bệnh học thường quy cố định, chuyển, đúc, cắt, nhuộm…các bệnh phẩm sinh thiết (mô mềm: kích thước nhỏ hơn 1cm)",
+    "group": "Sinh thiết",
+    "dept": "VU",
+    "price": 1600000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-4D2D7FF3",
+    "name": "Xét nghiệm mô bệnh học thường quy cố định, chuyển, đúc, cắt, nhuộm…các bệnh phẩm sinh thiết (từ vị trí thứ 2 trở đi)",
+    "group": "Sinh thiết",
+    "dept": "VU",
+    "price": 920000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-CC2E7096",
+    "name": "Xét nghiệm mô bệnh học thường quy cố định, chuyển, đúc, cắt, nhuộm…các bệnh phẩm sinh thiết (tuyến vú)",
+    "group": "Sinh thiết",
+    "dept": "VU",
+    "price": 2000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-EF59AB9F",
+    "name": "Phẫu tích các loại bệnh phẩm làm xét nghiệm mô bệnh học (u vú)",
+    "group": "Giải phẫu bệnh",
+    "dept": "VU",
+    "price": 3100000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-C5C74D71",
+    "name": "Chọc hút kim nhỏ tuyến vú dưới hướng dẫn của siêu âm, chụp vú (XN tế bào học)",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 770000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-92544BD5",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (CK5/6)",
+    "group": "Giải phẫu bệnh",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-A7A2365F",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (p63)",
+    "group": "Giải phẫu bệnh",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-5B8B1976",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (ER (Estrogen Receptor))",
+    "group": "Giải phẫu bệnh",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-6219280D",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (Her 2/Neu)",
+    "group": "Giải phẫu bệnh",
+    "dept": "VU",
+    "price": 2500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-41894793",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (PR (Progesterone Receptor))",
+    "group": "Giải phẫu bệnh",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-F592E6DC",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn (Ki - 67)",
+    "group": "Giải phẫu bệnh",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-6E6E1F68",
+    "name": "Nhuộm hóa mô miễn dịch cho mỗi một dấu ấn",
+    "group": "Giải phẫu bệnh",
+    "dept": "VU",
+    "price": 1320000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-A93B65DD",
+    "name": "Chụp Xquang ngực thẳng",
+    "group": "X-quang vú",
+    "dept": "VU",
+    "price": 348000,
+    "kind": "XR2"
+  },
+  {
+    "code": "DV-F6343DC9",
+    "name": "SLUT 1",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 700000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-42CDDD9F",
+    "name": "SLUT 2",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-775E3B7D",
+    "name": "Điện tim thường",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 460000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-EE8D423B",
+    "name": "Phí lưu viện phòng tiêu chuẩn (phòng đơn) (1h-4h)",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 760000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-3D93B08D",
+    "name": "Điều trị bằng đắp Parafin và siêu âm (PHCN tắc tia sữa sau đẻ)",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 500000,
+    "kind": "US"
+  },
+  {
+    "code": "CEM",
+    "name": "30/10",
+    "group": "X-quang vú",
+    "dept": "VU",
+    "price": 3500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-B9FE7D39",
+    "name": "Chụp cộng hưởng từ tuyến vú (≥ 3T) (rút gọn)",
+    "group": "MRI vú",
+    "dept": "CDHA",
+    "price": 2700000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-0680DA9F",
+    "name": "26/10",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 1200000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-6398BE4E",
+    "name": "27/10",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 1400000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "24.5098",
+    "name": "Vi khuẩn nuôi cấy, định danh và kháng thuốc hệ thống tự động",
+    "group": "Xét nghiệm",
+    "dept": "VU",
+    "price": 690000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "GM.0031",
+    "name": "Tiêm dưới da",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 120000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FA.05.0069",
+    "name": "Đo mật độ xương bằng kỹ thuật DEXA",
+    "group": "Dịch vụ khác",
+    "dept": "VU",
+    "price": 620000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "FA.04.0070",
+    "name": "Siêu âm tử cung buồng trứng qua đường bụng",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 320000,
+    "kind": "US"
+  },
+  {
+    "code": "27.9188",
+    "name": "Lựa chọn và chuẩn bị mẫu mô khối nến để làm xét nghiệm phân tử",
+    "group": "Xét nghiệm",
+    "dept": "VU",
+    "price": 1200000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "30.25",
+    "name": "Xét nghiệm Oncotype DX trên mẫu FFPE cho bệnh nhân ung thư vú",
+    "group": "Xét nghiệm",
+    "dept": "VU",
+    "price": 145000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.616",
+    "name": "Xét nghiệm mô bệnh học thường quy cố định, chuyển, đúc, cắt, nhuộm…các bệnh phẩm sinh thiết [[Sinh thiết] Hội chẩn ý kiến thứ 2]",
+    "group": "Khám vú",
+    "dept": "VU",
+    "price": 1400000,
+    "kind": "EXAM"
+  },
+  {
+    "code": "DV-9FFAD786",
+    "name": "Xquang 3D 2 bên",
+    "group": "X-quang vú",
+    "dept": "VU",
+    "price": 1500000,
+    "kind": "XR3"
+  },
+  {
+    "code": "DV-89ADEE87",
+    "name": "Vi mạch 1 bên",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 460000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-5472F0E0",
+    "name": "ĐHM 1 bên",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 460000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-8F54B112",
+    "name": "CEM",
+    "group": "X-quang vú",
+    "dept": "VU",
+    "price": 2160000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-D94403B9",
+    "name": "Siêu âm vú 2 bên",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 568000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-74041598",
+    "name": "Vi mạch 2 bên",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 710000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-B47C0064",
+    "name": "ĐHM 2 bên",
+    "group": "Siêu âm vú",
+    "dept": "VU",
+    "price": 710000,
+    "kind": "US"
+  },
+  {
+    "code": "DV-80C5A055",
+    "name": "MRI thường",
+    "group": "MRI vú",
+    "dept": "VU",
+    "price": 3700000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "25.6182",
+    "name": "HMMD S100",
+    "group": "Dịch vụ khác",
+    "dept": "GPB",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "19-24 Oct",
+    "name": "241",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 1680,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-5EC1A0C9",
+    "name": "144",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 1860,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-0658B692",
+    "name": "Siêu âm vú",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 568000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-8CDD2FAC",
+    "name": "MRI sàng lọc",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 2300000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-A5056777",
+    "name": "FNA - chọc TB",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 770000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-791EE095",
+    "name": "CAS - tiêm xơ diệt nang",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 1500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "KSKTQ-SA",
+    "name": "Siêu âm vú KSKTQ (Tầng 4 & 7)",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 355000,
+    "kind": "US"
+  },
+  {
+    "code": "KSKTQ-XQ2D",
+    "name": "X-quang vú 2D KSKTQ (Tầng 4 & 7)",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 850000,
+    "kind": "XR2"
+  },
+  {
+    "code": "CK-KHAC-1700000",
+    "name": "Chuyên khoa khác · X-quang 2D",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 1700000,
+    "kind": "XR2"
+  },
+  {
+    "code": "CK-KHAC-1500000",
+    "name": "Chuyên khoa khác · X-quang 3D",
+    "group": "X-quang vú",
+    "dept": "CDHA",
+    "price": 1500000,
+    "kind": "XR3"
+  },
+  {
+    "code": "CK-KHAC-568000",
+    "name": "Chuyên khoa khác · Siêu âm vú",
+    "group": "Siêu âm vú",
+    "dept": "CDHA",
+    "price": 568000,
+    "kind": "US"
+  },
+  {
+    "code": "CK-KHAC-3700000",
+    "name": "Chuyên khoa khác · MRI vú",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 3700000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "CK-KHAC-3500000",
+    "name": "Chuyên khoa khác · Dịch vụ khác",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 3500000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-D49C0890",
+    "name": "Xquang 2D 1 bên",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 648000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "DV-3E4A1CC3",
+    "name": "XNTB",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 1540000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "CK-KHAC-920000",
+    "name": "Chuyên khoa khác · Cận lâm sàng (920.000 đ)",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 920000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "CK-KHAC-2000000",
+    "name": "Chuyên khoa khác · Cận lâm sàng (2.000.000 đ)",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 2000000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "CK-KHAC-2300000",
+    "name": "Chuyên khoa khác · Cận lâm sàng (2.300.000 đ)",
+    "group": "Dịch vụ khác",
+    "dept": "CDHA",
+    "price": 2300000,
+    "kind": "OTHER"
+  },
+  {
+    "code": "NOI-TRU-VU",
+    "name": "Điều trị Nội trú Khoa Vú",
+    "group": "Nội trú",
+    "dept": "VU",
+    "price": 95452000,
+    "kind": "OTHER"
+  }
+]

@@ -6,26 +6,52 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 dayjs.locale('vi');
 
+const weekSpan=date=>{
+  const d=dayjs(date);
+  const mon=d.subtract((d.day()+6)%7,'day');
+  const sun=mon.add(6,'day');
+  return [mon.format('YYYY-MM-DD'),sun.format('YYYY-MM-DD')];
+};
+const monthSpan=date=>{
+  const d=dayjs(date);
+  return [d.startOf('month').format('YYYY-MM-DD'),d.endOf('month').format('YYYY-MM-DD')];
+};
+const isExactMonth=range=>{
+  if(!range?.[0]||!range?.[1])return false;
+  const [start,end]=monthSpan(range[0]);
+  return range[0]===start&&range[1]===end;
+};
+
 export default function DateControls({range,onChange,disabled=false,hint}) {
-  const [mode,setMode]=useState(()=>range[0]===range[1]?'day':'range');
-  const activeMode=range[0]!==range[1]?'range':mode;
-  const values=range.map(d=>dayjs(d));
-  const shift=days=>onChange(range.map(d=>dayjs(d).add(days,'day').format('YYYY-MM-DD')));
+  const [mode,setMode]=useState(()=>isExactMonth(range)?'month':'week');
+  const activeMode=isExactMonth(range)?'month':mode;
+  const baseDate=dayjs(range?.[0]);
+  const shiftWeek=weeks=>{
+    const [mon]=weekSpan(range[0]);
+    onChange(weekSpan(dayjs(mon).add(weeks*7,'day')));
+  };
+  const shiftMonth=months=>{
+    onChange(monthSpan(baseDate.add(months,'month')));
+  };
   return <ConfigProvider locale={viVN}><div className="date-controls">
     <Segmented aria-label="Cách chọn thời gian" value={activeMode} disabled={disabled}
-      options={[{value:'day',label:'Theo ngày'},{value:'range',label:'Khoảng ngày'}]}
-      onChange={next=>{setMode(next);if(next==='day')onChange([range[0],range[0]]);}}/>
+      options={[{value:'week',label:'Giai đoạn tuần'},{value:'month',label:'Theo tháng'}]}
+      onChange={next=>{setMode(next);onChange(next==='month'?monthSpan(range[0]):weekSpan(range[0]));}}/>
     <div className="date-inputs">
-      {activeMode==='day'?<>
-        <Tooltip title="Ngày trước"><Button aria-label="Ngày trước" icon={<LeftOutlined/>} disabled={disabled} onClick={()=>shift(-1)}/></Tooltip>
-        <DatePicker aria-label="Ngày báo cáo" value={values[0]} format="DD/MM/YYYY" allowClear={false} disabled={disabled}
-          onChange={date=>{if(date)onChange([date.format('YYYY-MM-DD'),date.format('YYYY-MM-DD')]);}}/>
-        <Tooltip title="Ngày sau"><Button aria-label="Ngày sau" icon={<RightOutlined/>} disabled={disabled} onClick={()=>shift(1)}/></Tooltip>
-      </>:<DatePicker.RangePicker aria-label="Khoảng ngày báo cáo" placeholder={['Từ ngày','Đến ngày']} value={values}
-        format="DD/MM/YYYY" allowClear={false} disabled={disabled}
-        presets={[{label:'7 ngày từ ngày chọn',value:[values[0],values[0].add(6,'day')]},{label:'Tháng của ngày chọn',value:[values[0].startOf('month'),values[0].endOf('month')]}]}
-        onChange={dates=>{if(dates?.[0]&&dates?.[1])onChange(dates.map(d=>d.format('YYYY-MM-DD')));}}/>}
+      {activeMode==='week'?<>
+        <Tooltip title="Tuần trước"><Button aria-label="Tuần trước" icon={<LeftOutlined/>} disabled={disabled} onClick={()=>shiftWeek(-1)}/></Tooltip>
+        <DatePicker picker="week" aria-label="Chọn tuần báo cáo" value={baseDate} allowClear={false} disabled={disabled}
+          format={value=>{const [mon,sun]=weekSpan(value);return `Tuần ${dayjs(mon).format('DD/MM')} – ${dayjs(sun).format('DD/MM/YYYY')}`;}}
+          onChange={date=>{if(date)onChange(weekSpan(date));}}/>
+        <Tooltip title="Tuần sau"><Button aria-label="Tuần sau" icon={<RightOutlined/>} disabled={disabled} onClick={()=>shiftWeek(1)}/></Tooltip>
+      </>:<>
+        <Tooltip title="Tháng trước"><Button aria-label="Tháng trước" icon={<LeftOutlined/>} disabled={disabled} onClick={()=>shiftMonth(-1)}/></Tooltip>
+        <DatePicker picker="month" aria-label="Chọn tháng báo cáo" value={baseDate} allowClear={false} disabled={disabled}
+          format={value=>`Tháng ${dayjs(value).format('MM/YYYY')}`}
+          onChange={date=>{if(date)onChange(monthSpan(date));}}/>
+        <Tooltip title="Tháng sau"><Button aria-label="Tháng sau" icon={<RightOutlined/>} disabled={disabled} onClick={()=>shiftMonth(1)}/></Tooltip>
+      </>}
     </div>
-    <div className="subtle date-hint">{disabled?'Kỳ của bản báo cáo đã chốt':hint||'Chọn ngày hoặc khoảng ngày · Bao gồm cả ngày kết thúc'}</div>
+    <div className="subtle date-hint">{disabled?'Kỳ của bản báo cáo đã chốt':hint||'Chọn tuần hoặc cả tháng trên lịch · Bao gồm cả ngày kết thúc'}</div>
   </div></ConfigProvider>;
 }

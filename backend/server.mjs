@@ -61,8 +61,11 @@ async function body(req,limit){
 }
 export async function createBackend({databasePath=path.join(project,'backend/data/vinmec.sqlite'),dist=path.join(project,'dist'),initialState,catalog:providedCatalog,secureCookie=false,speechPath=databasePath===path.join(project,'backend/data/vinmec.sqlite')?path.join(project,'speech-data/ca-speech.sqlite'):databasePath+'.speech.sqlite'}={}){
  const db=openDatabase(databasePath);let speechStore;
- const seed=JSON.parse(await readFile(path.join(project,'src/data/seed.json'),'utf8'));
- const catalog=providedCatalog||seed.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng'],name:r['Tên đơn vị dịch vụ mô phỏng'],group:r['Nhóm'],dept:r['Khoa thực hiện mô phỏng'],price:r['Giá SIM-P2 (VND)']}));
+ const randomDemo=path.join(project,'src/data/random-demo-v2.json');
+ const seed=JSON.parse(await readFile(randomDemo,'utf8'));
+ const baseSeed=JSON.parse(await readFile(path.join(project,'src/data/seed.json'),'utf8'));
+ const mergedCatalogRows=[...seed.DANH_MUC_DV,...baseSeed.DANH_MUC_DV.filter(r=>!seed.DANH_MUC_DV.some(x=>x['Mã dịch vụ mô phỏng']===r['Mã dịch vụ mô phỏng']))];
+ const catalog=providedCatalog||mergedCatalogRows.map(r=>({code:r['Mã dịch vụ mô phỏng'],name:r['Tên đơn vị dịch vụ mô phỏng'],group:r['Nhóm'],dept:r['Khoa thực hiện mô phỏng'],price:r['Giá SIM-P2 (VND)']}));
  seedWorkspace(db,initialState||emptyWorkspace());
  const limiter=new LoginRateLimiter();
  const cookie=token=>`vinmec_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${secureCookie?'; Secure':''}`;

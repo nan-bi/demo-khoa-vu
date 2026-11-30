@@ -5,7 +5,7 @@ const script=fileURLToPath(new URL('./python/data_engine.py',import.meta.url));
 const bundled=fileURLToPath(new URL('../.speech-venv/Scripts/python.exe',import.meta.url));
 const fail=(status,message)=>Object.assign(Error(message),{status});
 let running=0;
-export const PUBLIC_TASKS=new Set(['department-revenue','finance-review','service-suggestions','identity-review','revenue','calculation','scope','aggregate','validate','ingest','prepare-import','evaluate-quality','template-model','template-workbook','meeting-model','meeting-presentation','snapshot']);
+export const PUBLIC_TASKS=new Set(['department-revenue','finance-review','service-suggestions','identity-review','revenue','calculation','scope','aggregate','validate','ingest','ocr-table','prepare-import','evaluate-quality','template-model','template-workbook','meeting-model','meeting-presentation','snapshot']);
 function safeEnv(){
  const allowed=['PATH','PATHEXT','SYSTEMROOT','TEMP','TMP','COMSPEC','USERPROFILE','WINDIR','APPDATA','LOCALAPPDATA'];
  const safe={};for(const k of allowed)if(process.env[k]!==undefined)safe[k]=process.env[k];

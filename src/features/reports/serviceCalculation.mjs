@@ -5,18 +5,7 @@ import {validateLearning,resolveDept,revenueScope} from '../intelligence/revenue
 export const BILLING_TYPES={SKTQ:'Gói SKTQ',SLUT1:'Combo SLUT 1',SLUT2:'Combo SLUT 2',OTHER:'Gói khác',UNKNOWN:'Chờ phân loại',RETAIL:'CK/lẻ ngoài gói'};
 export const SERVICE_KINDS={EXAM:'Khám',US:'Siêu âm vú',XR2:'X-quang vú 2D',XR3:'X-quang vú 3D',OTHER:'Dịch vụ khác'};
 export const DEFAULT_SERVICE_KINDS=Object.fromEntries([['SYN-DV001','EXAM'],['SYN-DV002','EXAM'],['SYN-DV005','XR2'],['SYN-DV006','XR3'],...['008','009','010','011'].map(id=>['SYN-DV'+id,'US'])]);
-export const serviceKind=(row,config={})=>{
- const explicit=(config.serviceKinds||DEFAULT_SERVICE_KINDS)[row.service_code];
- if(explicit)return explicit;
- const code=String(row.service_code||'');
- if(!code||code.startsWith('SYN-')||code.startsWith('RND-')||code==='CUSTOM')return 'OTHER';
- const text=String(row.service_name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
- if(!text)return 'OTHER';
- if(/\bkham\b|hoi chan/.test(text))return 'EXAM';
- if(/sieu am/.test(text))return 'US';
- if(/x[\s-]?quang|nhu anh|mammogra/.test(text))return /3d/.test(text)?'XR3':'XR2';
- return 'OTHER';
-};
+export const serviceKind=(row,config={})=>(config.serviceKinds||DEFAULT_SERVICE_KINDS)[row.service_code]||'OTHER';
 export function billingType(row,config={}){
  if(row.price_mode==='THEMNGOAIGOI')return 'RETAIL';
  if(row.price_mode==='MUALE'&&!row.package_id)return 'RETAIL';

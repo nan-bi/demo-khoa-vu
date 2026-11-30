@@ -285,21 +285,32 @@ def infer_service_group(name='', code=''):
     text = header_key(f'{code} {name}')
     if 'kham' in text or 'hoi chan' in text:
         return 'Khám vú'
-    if 'sieu am' in text:
+    if 'sieu am' in text or 'vi mach' in text or 'dhm' in text or 'dan hoi mo' in text:
         return 'Siêu âm vú'
-    if 'x quang' in text or 'nhu anh' in text or 'mammogra' in text:
+    if 'x quang' in text or 'xquang' in text or 'nhu anh' in text or 'mammogra' in text or 'tomosynthesis' in text or 'cem' in text:
         return 'X-quang vú'
     if 'mri' in text or 'cong huong tu' in text:
         return 'MRI vú'
-    if 'sinh thiet' in text or 'choc hut' in text or 'hut chan khong' in text or 'vabb' in text:
+    if 'sinh thiet' in text or 'choc hut' in text or 'hut chan khong' in text or 'vabb' in text or 'cnb' in text or 'fna' in text or 'vae' in text:
         return 'Sinh thiết'
     if 'phau thuat' in text or 'tao hinh' in text or 'cat bo' in text:
         return 'Phẫu thuật'
-    if 'giai phau benh' in text or 'mo benh hoc' in text or 'hoa mo' in text:
+    if 'giai phau benh' in text or 'mo benh hoc' in text or 'hoa mo' in text or 'dual ish' in text:
         return 'Giải phẫu bệnh'
     if 'xet nghiem' in text or 'di truyen' in text or 'brca' in text:
         return 'Xét nghiệm'
     return 'Dịch vụ khác'
+
+
+def infer_service_kind(name='', code=''):
+    text = header_key(f'{code} {name}')
+    if 'kham' in text or 'hoi chan' in text:
+        return 'EXAM'
+    if 'sieu am' in text or 'vi mach' in text or 'dhm' in text or 'dan hoi mo' in text:
+        return 'US'
+    if 'x quang' in text or 'xquang' in text or 'nhu anh' in text or 'mammogra' in text or 'tomosynthesis' in text:
+        return 'XR3' if ('3d' in text or 'tomosynthesis' in text) else 'XR2'
+    return 'OTHER'
 
 
 def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at):
@@ -544,14 +555,18 @@ def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at
         if (p_val is None or p_val <= 0) and fixed and fixed.get('price', 0) > 0:
             p_val = float(fixed['price'])
 
-        if p_val is not None and p_val >= 0:
+        if p_val is not None and 0 <= p_val <= 10_000_000_000:
             unit_price = int(round(p_val))
             gross = int(round(qty_val * unit_price))
-        elif a_val is not None and a_val >= 0:
+        elif a_val is not None and 0 <= a_val <= 9_000_000_000_000_000:
             unit_price = int(round(a_val / qty_val))
             gross = int(round(qty_val * unit_price))
         else:
             continue
+        if unit_price > 10_000_000_000 or gross > 9_000_000_000_000_000:
+            continue
+        code = re.sub(r'[\x00-\x1f\x7f]', '', str(code)).strip()[:120]
+        name = re.sub(r'[\x00-\x1f\x7f]', '', str(name)).strip()[:280]
 
         if cdha_docs and not clin_docs:
             perf_dept = 'CDHA'
@@ -775,13 +790,21 @@ def prepare_import(loaded, state, catalog):
     handled = {(r.get('source_file_hash'), r.get('source_sheet')) for r in state['rows']}
     handled.update((f['hash'], sheet) for f in state.get('imports', []) for sheet in f.get('serviceSheets', []))
     hashes_with_rows = {r.get('source_file_hash') for r in state['rows']}
+    zero_row_imports = {f.get('hash') for f in state.get('imports', []) if f.get('hash') and int(f.get('count') or 0) == 0}
+    batch_accepted_hashes = set()
     for file in loaded['files']:
         if file['hash'] in seen:
-            has_new_service_rows = file['hash'] not in hashes_with_rows and any(r.get('source_file_hash') == file['hash'] for r in loaded['rows'])
+            has_new_service_rows = (
+                file['hash'] in zero_row_imports
+                and file['hash'] not in hashes_with_rows
+                and file['hash'] not in batch_accepted_hashes
+                and any(r.get('source_file_hash') == file['hash'] for r in loaded['rows'])
+            )
             new_tables = [t for t in file.get('referenceTables', []) if (file['hash'], t['sheet']) not in stored]
             new_sheets = [sheet for sheet in file.get('serviceSheets', []) if (file['hash'], sheet) not in handled and ((file['hash'], sheet) in stored or has_new_service_rows)]
             promoted_count = sum(r.get('source_file_hash') == file['hash'] and r.get('source_file') == file['file'] and r.get('source_sheet') in new_sheets for r in loaded['rows'])
             if new_tables or promoted_count or has_new_service_rows:
+                batch_accepted_hashes.add(file['hash'])
                 accepted.append(dict(file, count=promoted_count if new_sheets else file['count'], serviceSheets=new_sheets or file.get('serviceSheets', []), referenceTables=new_tables))
                 handled.update((file['hash'], sheet) for sheet in (new_sheets or file.get('serviceSheets', [])))
                 stored.update((file['hash'], t['sheet']) for t in new_tables)
@@ -789,6 +812,7 @@ def prepare_import(loaded, state, catalog):
                 skipped.append(file)
         else:
             seen.add(file['hash'])
+            batch_accepted_hashes.add(file['hash'])
             accepted.append(file)
             handled.update((file['hash'], sheet) for sheet in file.get('serviceSheets', []))
             stored.update((file['hash'], t['sheet']) for t in file.get('referenceTables', []))
@@ -802,14 +826,17 @@ def prepare_import(loaded, state, catalog):
     discovered = []
     for r in rows:
         code = str(r.get('service_code') or '').strip()
-        if code and code not in known_codes:
+        is_weekly_or_fixed = str(r.get('order_id') or '').startswith('LOCAL-WK-') or code in FIXED_BY_CODE
+        if code and code not in known_codes and is_weekly_or_fixed:
             known_codes.add(code)
+            fixed_item = FIXED_BY_CODE.get(code)
             discovered.append({
                 'code': code,
                 'name': str(r.get('service_name') or code).strip()[:280],
-                'group': infer_service_group(r.get('service_name', ''), code),
-                'dept': str(r.get('performing_dept') or 'VU'),
+                'group': fixed_item['group'] if fixed_item and fixed_item.get('group') else infer_service_group(r.get('service_name', ''), code),
+                'dept': str(r.get('performing_dept') or 'VU')[:60],
                 'price': int(number(r.get('unit_price_vnd')) or 0),
+                'kind': fixed_item['kind'] if fixed_item and fixed_item.get('kind') else infer_service_kind(r.get('service_name', ''), code),
             })
     checked = validate(state['rows'] + rows, list(catalog) + discovered, suspected_duplicates=True)
     offset = len(state['rows'])

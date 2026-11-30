@@ -60,6 +60,9 @@ def dispatch(action, payload):
     if action == 'ingest':
         from ingestion import ingest_file
         return ingest_file(payload)
+    if action == 'ocr-table':
+        from ocr_table import ingest_ocr_payload
+        return ingest_ocr_payload(payload)
     if action == 'prepare-import':
         from ingestion import prepare_import
         return prepare_import(payload['loaded'], payload['state'], payload['catalog'])

@@ -4,6 +4,7 @@ import {DownloadOutlined,FilePptOutlined,FileExcelOutlined,PrinterOutlined,Check
 import PptxGenJS from 'pptxgenjs';
 import * as XLSX from 'xlsx';
 import {money} from './core.mjs';
+import {safeExcelCell,safeFileSlug} from './exportSanitizer.mjs';
 import {resolveDept} from '../intelligence/revenueAI.mjs';
 
 const DEFAULT_TARGET=768990641;
@@ -112,13 +113,20 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,stats,overviewP
  const [ops,setOps]=useState(()=>{
   try{
    const saved=localStorage.getItem('VINMEC_KHOAVU_GIAOBAN_OPS_V1');
-   return saved?{...DEFAULT_OPS,...JSON.parse(saved)}:DEFAULT_OPS;
+   if(!saved)return DEFAULT_OPS;
+   const parsed=JSON.parse(saved);
+   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return DEFAULT_OPS;
+   const {followUpPatients:_dropPhi,...nonPhi}=parsed;
+   return {...DEFAULT_OPS,...nonPhi,followUpPatients:DEFAULT_OPS.followUpPatients};
   }catch{return DEFAULT_OPS;}
  });
  const updateOps=patch=>{
   setOps(prev=>{
    const next={...prev,...patch};
-   try{localStorage.setItem('VINMEC_KHOAVU_GIAOBAN_OPS_V1',JSON.stringify(next));}catch{}
+   try{
+    const {followUpPatients:_dropPhi,...nonPhi}=next;
+    localStorage.setItem('VINMEC_KHOAVU_GIAOBAN_OPS_V1',JSON.stringify(nonPhi));
+   }catch{}
    return next;
   });
  };
@@ -508,7 +516,7 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,stats,overviewP
    addHeader(s22,22,'VIỆC CẦN LÀM & KẾ HOẠCH TUẦN TỚI');
    s22.addText(ops.todoNotes||'–',{x:0.6,y:1.6,w:12.1,h:4.5,fontSize:16,color:TEXT,fill:{color:'FFFFFF'},margin:20});
 
-   await pptx.writeFile({fileName:`BAO_CAO_GIAO_BAN_KHOA_VU_${rangeLabel.replace(/[^0-9a-zA-Z_-]+/g,'_')}.pptx`});
+   await pptx.writeFile({fileName:`BAO_CAO_GIAO_BAN_KHOA_VU_${safeFileSlug(rangeLabel)}.pptx`});
    message.success('Đã xuất file PowerPoint Báo cáo giao ban chuẩn (22 slide).');
   }catch(e){
    message.error('Lỗi xuất PowerPoint: '+e.message);
@@ -536,13 +544,14 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,stats,overviewP
     ['Trong đó Tái khám',`${computed.examRevisit} (${computed.revisitRate}%)`],
     ['Tổng thủ thuật Can thiệp',computed.totalProcedures]
    ];
-   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summaryRows),'1_TONG_QUAN_DOANH_THU');
-   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(computed.clinMatrixRows),'2_BS_LAM_SANG_CHI_DINH');
-   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(computed.clinVisitRows),'3_LUOT_KHAM_BS_LS');
-   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(computed.clsSourceRows),'4_CAN_LAM_SANG_NGUON');
-   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([computed.procedures]),'5_PHAU_THUAT_CAN_THIEP');
-   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(computed.cdhaRows),'6_CONG_VIEC_BS_CDHA');
-   XLSX.writeFile(wb,`BAO_CAO_GIAO_BAN_KHOA_VU_${rangeLabel.replace(/[^0-9a-zA-Z_-]+/g,'_')}.xlsx`);
+   const sanitizeRows=arr=>arr.map(obj=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,safeExcelCell(v)])));
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summaryRows.map(r=>r.map(safeExcelCell))),'1_TONG_QUAN_DOANH_THU');
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sanitizeRows(computed.clinMatrixRows)),'2_BS_LAM_SANG_CHI_DINH');
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sanitizeRows(computed.clinVisitRows)),'3_LUOT_KHAM_BS_LS');
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sanitizeRows(computed.clsSourceRows)),'4_CAN_LAM_SANG_NGUON');
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sanitizeRows([computed.procedures])),'5_PHAU_THUAT_CAN_THIEP');
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sanitizeRows(computed.cdhaRows)),'6_CONG_VIEC_BS_CDHA');
+   XLSX.writeFile(wb,`BAO_CAO_GIAO_BAN_KHOA_VU_${safeFileSlug(rangeLabel)}.xlsx`);
    message.success('Đã xuất file Excel Báo cáo giao ban chuẩn.');
   }catch(e){
    message.error('Lỗi xuất Excel: '+e.message);

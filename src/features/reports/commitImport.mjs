@@ -10,7 +10,12 @@ export function commitImportState(state,preview,date=new Date().toLocaleString('
   const codes=new Set(existing.map(s=>s.code));
   const toAdd=preview.discoveredServices.filter(s=>s?.code&&!codes.has(s.code));
   if(toAdd.length){
-   state.serviceCalculation.additionalServices=[...existing,...toAdd];
+   state.serviceCalculation.additionalServices=[...existing,...toAdd.map(({code,name,group,dept,price})=>({code,name,group,dept,price}))];
+   for(const item of toAdd){
+    if(item.kind&&!state.serviceCalculation.serviceKinds[item.code]){
+     state.serviceCalculation.serviceKinds[item.code]=item.kind;
+    }
+   }
    state.calculationHistory??=[];
    state.calculationHistory.unshift({
     time:new Date().toISOString(),

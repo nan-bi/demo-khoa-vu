@@ -6,14 +6,18 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 dayjs.locale('vi');
 
-const weekSpan=date=>{
+const safeDay=date=>{
   const d=dayjs(date);
+  return d.isValid()?d:dayjs();
+};
+const weekSpan=date=>{
+  const d=safeDay(date);
   const mon=d.subtract((d.day()+6)%7,'day');
   const sun=mon.add(6,'day');
   return [mon.format('YYYY-MM-DD'),sun.format('YYYY-MM-DD')];
 };
 const monthSpan=date=>{
-  const d=dayjs(date);
+  const d=safeDay(date);
   return [d.startOf('month').format('YYYY-MM-DD'),d.endOf('month').format('YYYY-MM-DD')];
 };
 const isExactMonth=range=>{
@@ -25,7 +29,7 @@ const isExactMonth=range=>{
 export default function DateControls({range,onChange,disabled=false,hint}) {
   const [mode,setMode]=useState(()=>isExactMonth(range)?'month':'week');
   const activeMode=isExactMonth(range)?'month':mode;
-  const baseDate=dayjs(range?.[0]);
+  const baseDate=safeDay(range?.[0]);
   const shiftWeek=weeks=>{
     const [mon]=weekSpan(range[0]);
     onChange(weekSpan(dayjs(mon).add(weeks*7,'day')));

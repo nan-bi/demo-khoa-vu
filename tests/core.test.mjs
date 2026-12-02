@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validate,aggregate,normalizeDate} from '../src/features/reports/core.mjs';
-const seed=JSON.parse(fs.readFileSync(new URL('../src/data/seed.json',import.meta.url),'utf8'));
+import {pyValidate as validate,pyAggregate as aggregate,pyNormalizeDate as normalizeDate} from './helpers/pythonDomain.mjs';
+const seed=JSON.parse(fs.readFileSync(new URL('../tests/fixtures/seed.json',import.meta.url),'utf8'));
 const catalog=seed.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng'],name:r['Tên đơn vị dịch vụ mô phỏng']}));
 test('Dữ liệu chuẩn không có lỗi chặn hoặc trùng',()=>{const v=validate(seed.CANONICAL,catalog);assert.equal(v.valid.length,2700);assert.equal(v.issues.length,0);assert.equal(v.duplicates.length,0)});
 test('Tổng hợp 26 kỳ khớp kết quả tham chiếu độc lập',()=>{for(const ref of seed.THAM_CHIEU_TUAN){const s=aggregate(seed.CANONICAL,catalog,ref.week_start,ref.week_end_exclusive);assert.equal(s.qty,ref.completed_qty,ref.week_start);assert.equal(s.gross,ref.completed_gross,ref.week_start);assert.equal(s.net,ref.known_completed_net,ref.week_start);assert.equal(s.missing,ref.missing_net,ref.week_start);assert.equal(s.visits,ref.visits,ref.week_start);assert.equal(s.patients,ref.patients,ref.week_start);}});

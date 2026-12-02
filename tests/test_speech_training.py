@@ -6,7 +6,7 @@ import tempfile
 import unittest
 import wave
 
-spec = importlib.util.spec_from_file_location('validator', Path(__file__).resolve().parents[1] / 'scripts/validate-speech-training.py')
+spec = importlib.util.spec_from_file_location('validator', Path(__file__).resolve().parents[1] / 'scripts/setup/validate-speech-training.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 

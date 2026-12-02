@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {runPythonData} from '../backend/python-data.mjs';
 import {assertVoiceOnlyPayload,redactPhiForCloudTts,speakCloudTts} from '../src/features/speech/cloudVoice.mjs';
-import {safeExcelCell,safeFileSlug} from '../src/features/reports/exportSanitizer.mjs';
+import {safeExcelCell,safeFileSlug} from '../src/features/reports/export/exportSanitizer.mjs';
 
 test('Real PNG image OCR local (Windows WinRT OCR, zero GPU) extracts exact numbers',async(t)=>{
  if(process.platform!=='win32')return t.skip('Windows WinRT OCR test runs on Windows');

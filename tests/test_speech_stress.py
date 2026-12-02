@@ -7,7 +7,7 @@ import unittest
 import wave
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('stress', ROOT/'scripts/evaluate-speech-stress.py')
+spec = importlib.util.spec_from_file_location('stress', ROOT/'scripts/eval/evaluate-speech-stress.py')
 stress = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stress)
 

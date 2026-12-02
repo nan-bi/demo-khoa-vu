@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateWorkspaceState} from '../src/features/reports/reportStore.mjs';
-import {BACKUP_FORMAT,createBackupPayload,parseBackupPayload,applyBackupToWorkspace} from '../src/features/reports/workspaceBackup.mjs';
+import {validateWorkspaceState} from '../src/features/reports/storage/reportStore.mjs';
+import {BACKUP_FORMAT,createBackupPayload,parseBackupPayload,applyBackupToWorkspace} from '../src/features/reports/storage/workspaceBackup.mjs';
 
 function sampleWorkspace(){
  return {

@@ -15,6 +15,7 @@ from patient_identity import patient_group_key, validate_identity_notes
 from revenue_engine import calculate, kind_of, billing_type, DEFAULT_KINDS, KINDS
 
 AI_VERSION = 'VU-REVENUE-NB-1'
+CONFIDENCE_THRESHOLD = 0.75
 ROUTES = ['VU_INTERNAL', 'VU_OUTBOUND', 'VU_INBOUND', 'EXTERNAL_UNRELATED']
 DEPARTMENTS = {'VU', 'CDHA', 'KSKTQ', 'NOITRU', 'GPB', 'DITRUYEN', 'NGOAI',
                'TAOHINH', 'UNGBUOU', 'XATRI', 'YHHN', 'XETNGHIEM', 'GAYME',
@@ -127,8 +128,11 @@ def predict(row, model):
     known = route(resolve_dept(row.get('ordering_dept')), resolve_dept(row.get('performing_dept')))
     review = model['examples'].get(pair_key(row))
     label = known or (review['label'] if review else None)
-    return dict(label=label, suggestion=scores[0][0], score=1 / denominator,
-                source='Danh mục khoa chuẩn' if known else 'Cặp khoa đã xác nhận' if review else 'AI gợi ý · cần xác nhận',
+    score = 1 / denominator
+    source = 'Danh mục khoa chuẩn' if known else 'Cặp khoa đã xác nhận' if review else 'AI gợi ý · cần xác nhận'
+    needs_review = (not label) or (source.startswith('AI') and score < CONFIDENCE_THRESHOLD)
+    return dict(label=label, suggestion=scores[0][0], score=score, confidence=score,
+                needs_review=needs_review, pairKey=pair_key(row), source=source,
                 included=label in ['VU_INTERNAL', 'VU_OUTBOUND'], pending=not label, version=AI_VERSION)
 
 
@@ -138,6 +142,7 @@ def revenue_scope(rows, config=None):
     return dict(records=records, reviewedCount=model['reviewedCount'],
                 included=[r['row'] for r in records if r['included']],
                 pending=[r for r in records if r['pending']],
+                needsReview=[r for r in records if r['needs_review']],
                 excluded=[r for r in records if not r['pending'] and not r['included']])
 
 

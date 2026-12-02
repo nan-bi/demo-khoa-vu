@@ -2,21 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as XLSX from 'xlsx';
-import {trainRevenueModel,predictRevenue,revenueScope,validateLearning} from '../src/features/intelligence/revenueAI.mjs';
-import {breastAggregate} from '../src/features/reports/breastRevenue.mjs';
-import {serviceRevenueSnapshot,DEFAULT_SERVICE_KINDS} from '../src/features/reports/serviceCalculation.mjs';
-import {prepareReportImport} from '../src/features/reports/prepareImport.mjs';
-import {validate} from '../src/features/reports/core.mjs';
-import {financeRoutes} from '../src/features/reports/reportScope.mjs';
-import {templateWorkbook} from '../src/features/reports/templateExport.mjs';
-import {meetingSlides} from '../src/features/reports/meetingExport.mjs';
+import './helpers/pythonRunner.mjs';
+import {
+ pyTrainRevenueModel as trainRevenueModel,
+ pyPredictRevenue as predictRevenue,
+ pyRevenueScope as revenueScope,
+ pyValidateLearning as validateLearning,
+ pyBreastAggregate as breastAggregate,
+ pyServiceRevenueSnapshot as serviceRevenueSnapshot,
+ pyValidate as validate,
+ pyFinanceRoutes as financeRoutes,
+ pySaveCalculationConfig as saveCalculationConfig,
+ DEFAULT_SERVICE_KINDS
+} from './helpers/pythonDomain.mjs';
+import {prepareReportImport} from '../src/features/reports/ingestion/prepareImport.mjs';
+import {templateWorkbook} from '../src/features/reports/export/templateExport.mjs';
+import {meetingSlides} from '../src/features/reports/export/meetingExport.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import {createBackend} from '../backend/server.mjs';
 import {createUser} from '../backend/auth.mjs';
 import {getWorkspace,updateWorkspace} from '../backend/workspace.mjs';
-import {saveCalculationConfig} from '../src/features/reports/serviceCalculation.mjs';
-const seed=JSON.parse(fs.readFileSync(new URL('../src/data/seed.json',import.meta.url)));
+const seed=JSON.parse(fs.readFileSync(new URL('../tests/fixtures/seed.json',import.meta.url)));
 const catalog=seed.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng'],name:r['Tên đơn vị dịch vụ mô phỏng'],group:r['Nhóm']}));
 const base=()=>({...seed.CANONICAL.find(r=>r.status==='HOANTHANH'&&r.price_mode==='MUALE'&&+r.discount_known===1),ordering_dept:'VU',performing_dept:'VU'});
 const config={packageTypes:{},serviceKinds:DEFAULT_SERVICE_KINDS};
@@ -24,7 +31,7 @@ function workbook(sheets,name='A.xlsx',folder=true){const book=XLSX.utils.book_n
 test('Revenue scope counts VU ordered internal and outbound only, regardless of filenames or service names',()=>{
  const rows=[['VU','VU'],['VU','CDHA'],['KSKTQ','VU'],['NOI','CDHA'],['Không rõ','VU']].map(([a,b],i)=>({...base(),order_id:'R'+i,ordering_dept:a,performing_dept:b,source_file:'KHOA_VU.xlsx',service_name:'Siêu âm Vú'}));
  const s=revenueScope(rows);assert.deepEqual(s.included,rows.slice(0,2));assert.equal(s.excluded.length,2);assert.equal(s.pending.length,1);
- assert.equal(predictRevenue({...rows[4],source_file:'VU',unit_price_vnd:999999},s.model).label,null);
+ assert.equal(predictRevenue({...rows[4],source_file:'VU',unit_price_vnd:999999},[]).label,null);
 });
 test('Exact Vietnamese department aliases are recognized but substrings never guessed',()=>{
  const m=trainRevenueModel();assert.equal(predictRevenue({ordering_dept:' Khoa Vú ',performing_dept:'Trung tâm Chẩn đoán hình ảnh'},m).label,'VU_OUTBOUND');
@@ -36,7 +43,7 @@ test('Learning retrains local NB, only confirmed pair can enter revenue, mutatio
  assert.equal(predictRevenue(row,untrained).pending,true);assert.equal(predictRevenue(row,learned).included,true);assert.notDeepEqual(untrained.documents,learned.documents);
  assert.equal(predictRevenue({...row,performing_dept:'Đơn vị mới'},learned).label,null);
  assert.ok(Number.isFinite(predictRevenue(row,learned).score));
- assert.ok(!JSON.stringify([...learned.vocabulary]).includes('patient_id'));
+ assert.ok(!learned.vocabulary.some(t=>t.includes('patient_id')));
 });
 test('Contradictory labels, blank departments and duplicate teaching pairs are rejected',()=>{
  const e={ordering_dept:'CDHA',performing_dept:'VU',label:'VU_INTERNAL',reason:'Lý do đủ dài'};assert.throws(()=>validateLearning([e]),/mâu thuẫn/);
@@ -106,7 +113,7 @@ test('Backend persists training labels with audit, blocks pending revenue and re
  }finally{await app.close();fs.rmSync(tmp,{recursive:true,force:true});}
 });
 test('Unknown or low-confidence department pairs always trigger needs_review and appear in scope.needsReview',async()=>{
- const {CONFIDENCE_THRESHOLD}=await import('../src/features/intelligence/revenueAI.mjs');
+ const {CONFIDENCE_THRESHOLD}=await import('./helpers/pythonDomain.mjs');
  assert.equal(CONFIDENCE_THRESHOLD,0.75);
  const rows=[
   {...base(),ordering_dept:'VU',performing_dept:'CDHA'},

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {detectServiceFromSpeech,SERVICE_SPEECH_LABELS,SERVICE_SPEECH_PATTERNS} from '../src/features/intelligence/revenueAI.mjs';
+import {detectServiceFromSpeech,SERVICE_SPEECH_LABELS,SERVICE_SPEECH_PATTERNS} from '../src/features/speech/serviceSpeechHints.mjs';
 
 const SINGLE_SERVICE_CASES=[
  ['Siêu âm vú phải.','SIÊU_ÂM'],

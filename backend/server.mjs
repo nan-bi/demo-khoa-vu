@@ -1,7 +1,6 @@
-import {extendCatalog} from '../src/features/reports/serviceCatalog.mjs';
-import {runPythonData,PUBLIC_TASKS} from './python-data.mjs';
-import {compareRevenue} from './python-revenue.mjs';
-import {openSpeechStore} from './speech-store.mjs';
+import {extendCatalog} from '../shared/domain/serviceCatalog.mjs';
+import {ROUTES} from '../shared/domain/departmentConstants.mjs';
+import {runPythonData,PUBLIC_TASKS,compareRevenue} from './python-data.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -10,7 +9,7 @@ import {randomUUID} from 'node:crypto';
 import {openDatabase,audit,transaction} from './database.mjs';
 import {authenticate,createSession,getSession,hashToken,createUser,changePassword,setUserActive,setUserRole,validatePassword} from './auth.mjs';
 import {getWorkspace,seedWorkspace,updateWorkspace,HttpError} from './workspace.mjs';
-import {emptyWorkspace} from '../src/features/reports/operationalState.mjs';
+import {emptyWorkspace} from '../shared/domain/operationalState.mjs';
 const project=fileURLToPath(new URL('../',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.woff2':'font/woff2'};
 
@@ -59,13 +58,10 @@ async function body(req,limit){
  for await(const c of req){size+=c.length;if(size>limit)throw new HttpError(413,'Nội dung vượt giới hạn.');chunks.push(c)}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw new HttpError(400,'JSON không hợp lệ.')}
 }
-export async function createBackend({databasePath=path.join(project,'backend/data/vinmec.sqlite'),dist=path.join(project,'dist'),initialState,catalog:providedCatalog,secureCookie=false,speechPath=databasePath===path.join(project,'backend/data/vinmec.sqlite')?path.join(project,'speech-data/ca-speech.sqlite'):databasePath+'.speech.sqlite'}={}){
- const db=openDatabase(databasePath);let speechStore;
- const randomDemo=path.join(project,'src/data/random-demo-v2.json');
- const seed=JSON.parse(await readFile(randomDemo,'utf8'));
- const baseSeed=JSON.parse(await readFile(path.join(project,'src/data/seed.json'),'utf8'));
- const mergedCatalogRows=[...seed.DANH_MUC_DV,...baseSeed.DANH_MUC_DV.filter(r=>!seed.DANH_MUC_DV.some(x=>x['Mã dịch vụ mô phỏng']===r['Mã dịch vụ mô phỏng']))];
- const catalog=providedCatalog||mergedCatalogRows.map(r=>({code:r['Mã dịch vụ mô phỏng'],name:r['Tên đơn vị dịch vụ mô phỏng'],group:r['Nhóm'],dept:r['Khoa thực hiện mô phỏng'],price:r['Giá SIM-P2 (VND)']}));
+export async function createBackend({databasePath=process.env.VINMEC_DB||path.join(project,'backend/data/vinmec.sqlite'),dist=path.join(project,'dist'),initialState,catalog:providedCatalog,secureCookie=false}={}){
+ const db=openDatabase(databasePath);
+ const baseCatalogData=JSON.parse(await readFile(path.join(project,'shared/data/baseCatalog.json'),'utf8'));
+ const catalog=providedCatalog||baseCatalogData.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng'],name:r['Tên đơn vị dịch vụ mô phỏng'],group:r['Nhóm'],dept:r['Khoa thực hiện mô phỏng'],price:r['Giá SIM-P2 (VND)']}));
  seedWorkspace(db,initialState||emptyWorkspace());
  const limiter=new LoginRateLimiter();
  const cookie=token=>`vinmec_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${secureCookie?'; Secure':''}`;
@@ -124,15 +120,6 @@ export async function createBackend({databasePath=path.join(project,'backend/dat
      const nextSession=createSession(db,user);
      return send(res,200,{ok:true,csrf:nextSession.csrf,expires:nextSession.expires},{'Set-Cookie':cookie(nextSession.token)});
     }
-    if(route.startsWith('/api/speech/')){
-     const operation=route.slice('/api/speech/'.length);
-     const read=['results','drafts'].includes(operation);
-     if((read&&req.method!=='GET')||(!read&&req.method!=='POST'))throw new HttpError(405,'Phương thức không hợp lệ.');
-     if(!read&&!['admin','editor','reviewer'].includes(user.role))throw new HttpError(403,'Không có quyền lưu hoặc chuyển dữ liệu ca.');
-     speechStore??=openSpeechStore(speechPath);
-     const data=read?undefined:await body(req,32*1024*1024);
-     return send(res,200,speechStore.run(operation,data,user.username));
-    }
     if(route==='/api/calculation/compare'){
      if(req.method!=='POST')throw new HttpError(405,'Dùng POST để đối chiếu phép tính.');
      const payload=await body(req,32*1024*1024);
@@ -157,7 +144,7 @@ export async function createBackend({databasePath=path.join(project,'backend/dat
     if(route==='/api/reviews'&&req.method==='PUT'){
      if(!['admin','editor'].includes(user.role))throw new HttpError(403,'Không có quyền gán nhãn dữ liệu.');
      const b=await body(req,16384),v=b.value;
-     if(typeof b.key!=='string'||!b.key||b.key.length>500||Object.hasOwn(Object.prototype,b.key)||['__proto__','constructor','prototype'].includes(b.key)||!v||!['VU_INTERNAL','VU_OUTBOUND','VU_INBOUND','EXTERNAL_UNRELATED'].includes(v.label)||typeof v.fingerprint!=='string'||typeof v.reason!=='string'||v.reason.trim().length<8||v.reason.length>1000)throw new HttpError(400,'Nhãn hoặc căn cứ xác nhận không hợp lệ.');
+     if(typeof b.key!=='string'||!b.key||b.key.length>500||Object.hasOwn(Object.prototype,b.key)||['__proto__','constructor','prototype'].includes(b.key)||!v||!ROUTES.includes(v.label)||typeof v.fingerprint!=='string'||typeof v.reason!=='string'||v.reason.trim().length<8||v.reason.length>1000)throw new HttpError(400,'Nhãn hoặc căn cứ xác nhận không hợp lệ.');
      const state=transaction(db,()=>{const s=JSON.parse(db.prepare('SELECT payload FROM review_state WHERE id=1').get().payload);if(s.revision!==b.expectedRevision)throw new HttpError(409,'Nhãn đã được cập nhật ở phiên khác.');s.items[b.key]={label:v.label,fingerprint:v.fingerprint,reason:v.reason,profile:v.profile,rulesVersion:v.rulesVersion,reviewer:user.username,reviewedAt:new Date().toISOString()};s.revision++;db.prepare('UPDATE review_state SET revision=?,payload=? WHERE id=1').run(s.revision,JSON.stringify(s));audit(db,user,'REVIEW_SAVED',{key:b.key,label:v.label},s.revision);return s});return send(res,200,state);
     }
     if(route==='/api/snapshots'&&req.method==='GET')return send(res,200,{snapshots:db.prepare('SELECT id,created_at FROM snapshots ORDER BY created_at DESC').all()});
@@ -212,7 +199,7 @@ export async function createBackend({databasePath=path.join(project,'backend/dat
   }catch(e){const status=e.status||500;if(status===500)console.error(`[${requestId}] Backend error:`,e.message);if(!res.headersSent)send(res,status,{error:status===500?'Lỗi hệ thống nội bộ.':e.message,requestId});else res.end();}
  });
  server.requestTimeout=120000;server.headersTimeout=10000;
- return {server,db,close:async()=>{server.closeIdleConnections();if(server.listening)await new Promise(resolve=>server.close(resolve));speechStore?.close();db.close()}};
+ return {server,db,close:async()=>{server.closeIdleConnections();if(server.listening)await new Promise(resolve=>server.close(resolve));db.close()}};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const port=Number(process.env.VINMEC_PORT||4180),host=process.env.VINMEC_HOST||'127.0.0.1';

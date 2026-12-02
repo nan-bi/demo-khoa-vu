@@ -9,9 +9,10 @@ import {createBackend} from '../backend/server.mjs';
 import {createUser} from '../backend/auth.mjs';
 import {openDatabase} from '../backend/database.mjs';
 import {getWorkspace} from '../backend/workspace.mjs';
+import './helpers/pythonRunner.mjs';
 import {saveDataEdit} from '../src/features/dataWorkspace/dataModel.mjs';
-import {saveCalculationConfig,DEFAULT_SERVICE_KINDS} from '../src/features/reports/serviceCalculation.mjs';
-const seed=JSON.parse(await fs.readFile(new URL('../src/data/seed.json',import.meta.url),'utf8'));
+import {pySaveCalculationConfig as saveCalculationConfig,DEFAULT_SERVICE_KINDS} from './helpers/pythonDomain.mjs';
+const seed=JSON.parse(await fs.readFile(new URL('../tests/fixtures/seed.json',import.meta.url),'utf8'));
 const catalog=seed.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng'],name:r['Tên đơn vị dịch vụ mô phỏng'],group:r['Nhóm']}));
 const initialState=()=>({version:1,revision:0,rows:[seed.CANONICAL.find(r=>r.status==='HOANTHANH'&&r.price_mode==='MUALE'&&r.discount_known===1)],excluded:[],imports:[],hashes:[],logs:[],report:null});
 test('Internal backend authentication, persistence, authorization and report integrity',async t=>{
@@ -37,7 +38,7 @@ test('Internal backend authentication, persistence, authorization and report int
   });
   await t.test('Editor saves validated edits, server assigns audit identity and rejects stale versions',async()=>{
    const current=(await call('/api/workspace',{auth:editor})).data;
-   const next=saveDataEdit(current,{index:0,patch:{unit_price_vnd:current.rows[0].unit_price_vnd+1000},reason:'Đối soát giá nguồn nội bộ',expectedRevision:0},catalog);
+   const next=await saveDataEdit(current,{index:0,patch:{unit_price_vnd:current.rows[0].unit_price_vnd+1000},reason:'Đối soát giá nguồn nội bộ',expectedRevision:0},catalog);
    const saved=await call('/api/workspace',{method:'PUT',auth:editor,body:{expectedRevision:0,state:next}});assert.equal(saved.status,200);assert.equal(saved.data.revision,1);assert.equal(saved.data.dataEdits[0].actor,'editor');
    assert.equal((await call('/api/workspace',{method:'PUT',auth:editor,body:{expectedRevision:0,state:next}})).status,409);
    const tampered=structuredClone(saved.data);tampered.rows[0].patient_id='WRONG-PATIENT';assert.equal((await call('/api/workspace',{method:'PUT',auth:editor,body:{expectedRevision:1,state:tampered}})).status,400);

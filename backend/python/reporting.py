@@ -17,7 +17,7 @@ from classification import department, BILLING_NAMES
 
 TEMPLATE_VERSION = 'DATA-KHOAVU-1'
 IMAGING = ['Siêu âm vú', 'Siêu âm vi mạch', 'X-quang vú', 'MRI vú', 'Chẩn đoán hình ảnh khác']
-PENDING_RULES = json.loads(Path(__file__).with_name('pending_rules.json').read_text(encoding='utf-8-sig'))
+PENDING_RULES = json.loads((Path(__file__).resolve().parents[2] / 'shared' / 'data' / 'pendingRules.json').read_text(encoding='utf-8-sig'))
 
 
 def col_name(index):
@@ -249,23 +249,123 @@ def sheet_xml(sheet):
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + f'<dimension ref="A1:{col_name(columns - 1)}{len(sheet["rows"])}"/><sheetViews><sheetView workbookViewId="0" showGridLines="0">{pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="24"/><cols>{cols}</cols><sheetData>' + ''.join(data) + f'</sheetData>{filters}{merges}<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup orientation="landscape" paperSize="8"/></worksheet>'
 
 
-def template_workbook(options):
-    report = template_report(options)
+def pack_workbook(sheets):
     memory = io.BytesIO()
     namespace = 'http://schemas.openxmlformats.org/'
     types = '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-    types += ''.join(f'<Override PartName="/xl/worksheets/sheet{i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' for i in range(len(report['sheets']))) + '</Types>'
+    types += ''.join(f'<Override PartName="/xl/worksheets/sheet{i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' for i in range(len(sheets))) + '</Types>'
     workbook = '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="' + namespace + 'spreadsheetml/2006/main" xmlns:r="' + namespace + 'officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'
-    workbook += ''.join(f'<sheet name="{xml(s["name"])}" sheetId="{i + 1}" r:id="rId{i + 1}"/>' for i, s in enumerate(report['sheets'])) + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'
+    workbook += ''.join(f'<sheet name="{xml(s["name"])}" sheetId="{i + 1}" r:id="rId{i + 1}"/>' for i, s in enumerate(sheets)) + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'
     relationships = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    relationships += ''.join(f'<Relationship Id="rId{i + 1}" Type="{namespace}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{i + 1}.xml"/>' for i in range(len(report['sheets'])))
-    relationships += f'<Relationship Id="rId{len(report["sheets"]) + 1}" Type="{namespace}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'
+    relationships += ''.join(f'<Relationship Id="rId{i + 1}" Type="{namespace}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{i + 1}.xml"/>' for i in range(len(sheets)))
+    relationships += f'<Relationship Id="rId{len(sheets) + 1}" Type="{namespace}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'
     with zipfile.ZipFile(memory, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('[Content_Types].xml', types)
         archive.writestr('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + namespace + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
         archive.writestr('xl/workbook.xml', workbook)
         archive.writestr('xl/_rels/workbook.xml.rels', relationships)
         archive.writestr('xl/styles.xml', Path(__file__).with_name('workbook_styles.xml').read_bytes())
-        for i, sheet in enumerate(report['sheets']):
+        for i, sheet in enumerate(sheets):
             archive.writestr(f'xl/worksheets/sheet{i + 1}.xml', sheet_xml(sheet))
-    return report, memory.getvalue()
+    return memory.getvalue()
+
+
+def template_workbook(options):
+    report = template_report(options)
+    return report, pack_workbook(report['sheets'])
+
+
+def safe_excel_cell(val):
+    if val is None:
+        return None
+    if isinstance(val, bool):
+        return str(val)
+    if type(val) in (int, float):
+        return val if math.isfinite(val) else 0
+    s = str(val)[:2000]
+    return f"'{s}" if re.match(r'^[=+\-@\t\r]', s) else s
+
+
+def safe_file_slug(label):
+    slug = re.sub(r'[^0-9a-zA-Z]+', '_', str(label or 'ky_bao_cao')).strip('_')[:80]
+    return slug or 'ky_bao_cao'
+
+
+def _build_plain_sheet(name, aoa, freeze_header=True):
+    clean_rows = [[safe_excel_cell(c) for c in row] for row in (aoa or [[]])]
+    col_count = max([1] + [len(r) for r in clean_rows])
+    widths = []
+    for ci in range(col_count):
+        max_len = max([10] + [len(str(r[ci])) for r in clean_rows if ci < len(r) and r[ci] is not None])
+        widths.append(min(54, max(14, max_len + 4)))
+    row_count = max(1, len(clean_rows))
+    if not clean_rows:
+        clean_rows = [[]]
+    styles = ([1] + [0] * (row_count - 1)) if freeze_header else [0] * row_count
+    heights = ([30] + [24] * (row_count - 1)) if freeze_header else [24] * row_count
+    return dict(
+        name=str(name or 'Sheet1')[:31],
+        rows=clean_rows,
+        styles=styles,
+        heights=heights,
+        merges=[],
+        widths=widths,
+        freeze=dict(rows=1, columns=0) if freeze_header and row_count > 1 else None,
+    )
+
+
+def _records_to_aoa(records):
+    if not records:
+        return [[]]
+    headers = list(records[0].keys())
+    return [headers] + [[item.get(h) for h in headers] for item in records]
+
+
+def sheets_workbook(payload):
+    raw_sheets = payload.get('sheets')
+    if not isinstance(raw_sheets, list) or not raw_sheets:
+        raise ValueError('Cần ít nhất một sheet để tạo workbook.')
+    built = [_build_plain_sheet(s.get('name'), s.get('rows') or [[]], bool(s.get('freezeHeader', True))) for s in raw_sheets]
+    file_name = str(payload.get('fileName') or 'BAO_CAO.xlsx')
+    if not file_name.lower().endswith('.xlsx'):
+        file_name += '.xlsx'
+    meta = dict(fileName=file_name, sheetNames=[s['name'] for s in built])
+    return meta, pack_workbook(built)
+
+
+def giao_ban_workbook(payload):
+    computed = payload.get('computed') or {}
+    range_label = payload.get('rangeLabel') or ''
+    period_agg = payload.get('periodAgg') or {}
+    perf = payload.get('overviewPerfSummary') or {}
+    vu = perf.get('vu') or {}
+    other = perf.get('other') or {}
+    summary_rows = [
+        ['BÁO CÁO GIAO BAN KHOA VÚ VMTC', range_label],
+        [],
+        ['CHỈ TIÊU DOANH THU', 'GIÁ TRỊ (VND)', 'SO SÁNH'],
+        ['Chỉ tiêu tuần', computed.get('target', 0), f"{computed.get('pctTarget', 0)}%"],
+        ['TB tuần 6 tháng đầu năm', computed.get('baseline', 0), f"{computed.get('pctBaseline', 0)}%"],
+        ['Doanh thu thực đạt', computed.get('totalGross', 0), f"{period_agg.get('qty') or 0} dịch vụ"],
+        ['Khoa Vú trực tiếp thực hiện', vu.get('gross') or 0, f"{vu.get('qty') or 0} dịch vụ"],
+        ['Các khoa khác thực hiện', other.get('gross') or 0, f"{other.get('qty') or 0} dịch vụ"],
+        [],
+        ['TÌNH HÌNH CHUNG', 'SỐ LƯỢNG'],
+        ['Tổng lượt X-Quang', computed.get('xqTotal', 0)],
+        ['Tổng lượt Siêu âm', computed.get('usTotal', 0)],
+        ['Tổng lượt MRI', computed.get('mriTotal', 0)],
+        ['Tổng lượt Khám', computed.get('totalExam', 0)],
+        ['Trong đó Tái khám', f"{computed.get('examRevisit', 0)} ({computed.get('revisitRate', '0.0')}%)"],
+        ['Tổng thủ thuật Can thiệp', computed.get('totalProcedures', 0)],
+    ]
+    sheets = [
+        _build_plain_sheet('1_TONG_QUAN_DOANH_THU', summary_rows, freeze_header=False),
+        _build_plain_sheet('2_BS_LAM_SANG_CHI_DINH', _records_to_aoa(computed.get('clinMatrixRows') or [])),
+        _build_plain_sheet('3_LUOT_KHAM_BS_LS', _records_to_aoa(computed.get('clinVisitRows') or [])),
+        _build_plain_sheet('4_CAN_LAM_SANG_NGUON', _records_to_aoa(computed.get('clsSourceRows') or [])),
+        _build_plain_sheet('5_PHAU_THUAT_CAN_THIEP', _records_to_aoa([computed.get('procedures') or {}])),
+        _build_plain_sheet('6_CONG_VIEC_BS_CDHA', _records_to_aoa(computed.get('cdhaRows') or [])),
+    ]
+    file_name = f"BAO_CAO_GIAO_BAN_KHOA_VU_{safe_file_slug(range_label)}.xlsx"
+    meta = dict(fileName=file_name, sheetNames=[s['name'] for s in sheets])
+    return meta, pack_workbook(sheets)

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {speechAssets} from '../scripts/speechOffline.mjs';
+import {speechAssets} from '../scripts/runtime/speechOffline.mjs';
 import {blank,reducer} from '../src/features/speech/model.mjs';
 import {hasDraftContent,draftSnapshot} from '../src/features/speech/results.mjs';
 

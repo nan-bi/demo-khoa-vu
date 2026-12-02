@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as XLSX from 'xlsx';
 import {checkFileSelection} from '../src/shared/fileSelection.mjs';
-import {prepareReportImport} from '../src/features/reports/prepareImport.mjs';
-const seed=JSON.parse(fs.readFileSync(new URL('../src/data/seed.json',import.meta.url)));
+import './helpers/pythonRunner.mjs';
+import {prepareReportImport} from '../src/features/reports/ingestion/prepareImport.mjs';
+const seed=JSON.parse(fs.readFileSync(new URL('../tests/fixtures/seed.json',import.meta.url)));
 const catalog=seed.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng']}));
 const base=()=>structuredClone(seed.CANONICAL.find(r=>r.status==='HOANTHANH'&&r.price_mode==='MUALE'&&+r.discount_known===1));
 const state=()=>({rows:[],hashes:[],revision:4});
-const randomDemo=JSON.parse(fs.readFileSync(new URL('../src/data/random-demo-v2.json',import.meta.url)));
+const randomDemo=JSON.parse(fs.readFileSync(new URL('../tests/fixtures/random-demo-v2.json',import.meta.url)));
 function file(name,rows){const headers=Object.keys(rows[0]),grid=[headers,[],...rows.map(r=>headers.map(k=>r[k]))],book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(grid),'CANONICAL');const bytes=XLSX.write(book,{type:'array',bookType:'xlsx'});return {name,size:bytes.byteLength,arrayBuffer:async()=>bytes};}
 test('Selection rejects entire batch for unsupported, oversized, empty and excessive files',()=>{
  const limits={accept:'.xlsx,.xls,.csv',maxCount:10,maxMB:10},ok={name:'CĐHA.CSV',size:100};

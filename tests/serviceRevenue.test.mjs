@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {DEFAULT_SERVICE_KINDS,revenueCalculation,serviceCalculation,serviceRevenueSnapshot,validateRates} from '../src/features/reports/serviceCalculation.mjs';
-const demo=JSON.parse(fs.readFileSync(new URL('../src/data/service-demo.json',import.meta.url)));
+import {DEFAULT_SERVICE_KINDS,validateRates} from '../shared/domain/calculationPayload.mjs';
+import {pyRevenueCalculation as revenueCalculation,pyServiceCalculation as serviceCalculation,pyServiceRevenueSnapshot as serviceRevenueSnapshot} from './helpers/pythonDomain.mjs';
+const demo=JSON.parse(fs.readFileSync(new URL('../tests/fixtures/service-demo.json',import.meta.url)));
 const config={packageTypes:demo.packageTypes,serviceKinds:DEFAULT_SERVICE_KINDS};
 test('Demo revenue is price times performed quantity, separately for four families and each package',()=>{
  const r=serviceCalculation(demo.rows,config).revenue;

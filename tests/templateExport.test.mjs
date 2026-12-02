@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
-import {templateReport,templateWorkbook,colName} from '../src/features/reports/templateExport.mjs';
+import './helpers/pythonRunner.mjs';
+import {templateReport,templateWorkbook,colName} from '../src/features/reports/export/templateExport.mjs';
 const catalog=[{code:'US',group:'Siêu âm vú',name:'Siêu âm'},{code:'LAB',group:'Xét nghiệm hỗ trợ',name:'Xét nghiệm'}];
 const row=(id='ORD-1',price=100)=>({order_id:id,patient_id:'BN-01',visit_id:'VIS-01',service_code:'US',service_name:'Siêu âm & kiểm tra',quantity:1,completed_qty:1,unit_price_vnd:price,gross_order_vnd:price,completed_gross_vnd:price,completed_net_vnd:null,discount_known:0,status:'HOANTHANH',in_snapshot:1,price_mode:'MUALE',ordered_at:'2026-10-23T08:00:00+07:00',completed_at:'2026-10-23T09:00:00+07:00',ordering_dept:'VU',performing_dept:'VU',source_file:'Mẫu & file.csv',source_sheet:'S',source_row:2,clinical_doctor:'BS BA',imaging_doctor:'BS TƯ'});
 test('same code with two prices stays two lines; totals use source amounts and do not add sections',async()=>{

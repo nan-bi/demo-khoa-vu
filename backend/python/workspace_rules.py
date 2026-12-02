@@ -15,9 +15,10 @@ from service_catalog import extend_catalog
 
 ALLOWED_STATE = {'version', 'revision', 'rows', 'excluded', 'imports', 'hashes',
                  'logs', 'report', 'archivedReports', 'skippedDuplicates',
-                 'dataEdits', 'serviceCalculation', 'calculationHistory', 'installedDemoBatches'}
+                 'dataEdits', 'serviceCalculation', 'calculationHistory', 'installedDemoBatches',
+                 'deptSummary'}
 SOURCE_KEYS = ['rows', 'excluded', 'imports', 'hashes', 'skippedDuplicates',
-               'serviceCalculation', 'installedDemoBatches']
+               'serviceCalculation', 'installedDemoBatches', 'deptSummary']
 MISSING = object()
 
 
@@ -68,6 +69,13 @@ def transition(current, supplied, user, catalog, expected_revision):
         fail('Cấu trúc dữ liệu không hợp lệ.')
     if set(next_state) - ALLOWED_STATE:
         fail('Trường trạng thái không được hỗ trợ.')
+    if 'deptSummary' in next_state and next_state['deptSummary'] is not None:
+        ds = next_state['deptSummary']
+        if (not isinstance(ds, dict) or set(ds) - {'rows', 'imports', 'hashes'} or
+            any(not isinstance(ds.get(k, []), list) for k in ['rows', 'imports', 'hashes']) or
+            len(ds.get('rows', [])) > 100000 or
+            any(not isinstance(r, dict) for r in ds.get('rows', []))):
+            fail('Cấu trúc phân vùng quản trị khoa (Phần 2) không hợp lệ.')
     if any(not isinstance(r, dict) for r in next_state['rows']):
         fail('Dòng dữ liệu không hợp lệ.')
     catalog = extend_catalog(catalog, next_state.get('serviceCalculation'))
@@ -77,23 +85,33 @@ def transition(current, supplied, user, catalog, expected_revision):
     source_changed = any(not field_equal(next_state, current, key) for key in SOURCE_KEYS)
     if source_changed and (role not in ['admin', 'editor'] or current.get('report')):
         fail('Không được đổi nguồn: thiếu quyền hoặc báo cáo đang khóa.', 403)
-    if len(next_state['rows']) < len(current['rows']):
-        fail('Không được xóa nguồn bằng thao tác ghi trạng thái.')
     edited_indices = []
-    for index, before in enumerate(current['rows']):
-        after = next_state['rows'][index]
-        if equal(before, after):
-            continue
-        if not isinstance(after, dict):
-            fail('Dòng dữ liệu không hợp lệ.')
-        patch = {key: after.get(key) for key in EDIT_FIELDS if not field_equal(before, after, key)}
-        computed = edited_row(before, patch, catalog)
-        if not equal(computed, after):
-            fail('Chỉ được sửa các trường nghiệp vụ; mã liên kết, nguồn và thành tiền phải hợp lệ.')
-        checked = validate([after], catalog)
-        if checked['issues']:
-            fail('; '.join(checked['issues'][0]['reasons']))
-        edited_indices.append(index)
+    if len(next_state['rows']) < len(current['rows']):
+        # Authorized file deletion: surviving rows must be an exact, unmodified subsequence
+        # of current['rows'] (no silent tampering of remaining records during file removal).
+        it_idx = 0
+        cur_rows = current['rows']
+        for surv in next_state['rows']:
+            while it_idx < len(cur_rows) and not equal(cur_rows[it_idx], surv):
+                it_idx += 1
+            if it_idx >= len(cur_rows):
+                fail('Không được sửa đổi dòng còn lại trong cùng thao tác xóa file nguồn.')
+            it_idx += 1
+    else:
+        for index, before in enumerate(current['rows']):
+            after = next_state['rows'][index]
+            if equal(before, after):
+                continue
+            if not isinstance(after, dict):
+                fail('Dòng dữ liệu không hợp lệ.')
+            patch = {key: after.get(key) for key in EDIT_FIELDS if not field_equal(before, after, key)}
+            computed = edited_row(before, patch, catalog)
+            if not equal(computed, after):
+                fail('Chỉ được sửa các trường nghiệp vụ; mã liên kết, nguồn và thành tiền phải hợp lệ.')
+            checked = validate([after], catalog)
+            if checked['issues']:
+                fail('; '.join(checked['issues'][0]['reasons']))
+            edited_indices.append(index)
     for key in ['dataEdits', 'calculationHistory']:
         old, history = current.get(key) or [], next_state.get(key) or []
         suffix = history[len(history) - len(old):] if old else []

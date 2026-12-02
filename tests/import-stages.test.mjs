@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildImportStages,sourceIdOfRow,stageIdForImportedPreview} from '../src/features/reports/importStages.mjs';
+import {buildImportStages,sourceIdOfRow,stageIdForImportedPreview} from '../src/features/reports/ingestion/importStages.mjs';
 
 const mkRow=(file,sheet,hash,startDate,endDate=startDate)=>({
  order_id:`ORD-${file}-${sheet}-${endDate}-${Math.random()}`,

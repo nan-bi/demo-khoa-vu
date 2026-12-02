@@ -1,10 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {aggregate} from '../src/features/reports/core.mjs';
-import {serviceCalculation,selectRevenueRows} from '../src/features/reports/serviceCalculation.mjs';
-import {runPythonData} from '../backend/python-data.mjs';
-const demo=JSON.parse(readFileSync(new URL('../src/data/service-demo.json',import.meta.url)));
+import {pyAggregate as aggregate,pyServiceCalculation as serviceCalculation,pySelectRevenueRows as selectRevenueRows,runPythonData} from './helpers/pythonDomain.mjs';
+const demo=JSON.parse(readFileSync(new URL('../tests/fixtures/service-demo.json',import.meta.url)));
 const base=demo.rows.find(r=>r.service_code==='SYN-DV008'&&r.price_mode==='MUALE');
 const config={packageTypes:demo.packageTypes};
 const row=(id,ordering,performing,patch={})=>({...base,order_id:id,patient_id:id,visit_id:id,ordering_dept:ordering,performing_dept:performing,completed_at:'2026-10-25T09:00:00+07:00',completed_qty:1,unit_price_vnd:100,completed_gross_vnd:100,completed_net_vnd:100,...patch});

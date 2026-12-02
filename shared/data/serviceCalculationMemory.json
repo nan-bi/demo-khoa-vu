@@ -1,0 +1,200 @@
+{
+  "version": "KHOAVU-CALC-MEMORY-V1",
+  "updatedAt": "2026-12-01",
+  "families": [
+    {
+      "id": "EXAM_CLINICAL",
+      "title": "1. Khám & Hội chẩn Lâm sàng PK Vú",
+      "codes": ["E45.02.0001", "E45.02.0006"],
+      "defaultPrices": {
+        "E45.02.0001": 690000,
+        "E45.02.0006": 330000
+      },
+      "orderingDept": "VU",
+      "performingDept": "VU",
+      "quantityRule": "Lấy cột Số lượng; nếu để trống thì tự cộng tổng số ca từ các cột Bác sĩ Lâm sàng (Tiềm, Trang, Nghĩa, Thanh, Trinh, Hoa...). Số 0 tường minh giữ nguyên bằng 0.",
+      "amountRule": "Thành tiền = Số lượng × Đơn giá chuẩn (690.000 đ Khám có hẹn; 330.000 đ Tái khám; hoặc đơn giá danh mục đã nhớ)."
+    },
+    {
+      "id": "IMAGING_RETAIL",
+      "title": "2. Chẩn đoán hình ảnh lẻ tại PK Vú (Siêu âm, X-Quang 2D/3D, CEM, MRI)",
+      "codes": ["FA.04.0126", "FA.04.0027", "FA.04.0084", "FA.04.0142", "FA.04.0143", "FA.04.0144", "FA.04.0145", "FA.05.0077", "FA.05.0055", "FA.05.0097", "FA.05.0098", "FA.05.0116", "FA.01.0013", "FA.01.0066"],
+      "defaultPrices": {
+        "FA.04.0126": 460000,
+        "FA.04.0027": 568000,
+        "FA.04.0084": 1700000,
+        "FA.04.0142": 460000,
+        "FA.04.0143": 710000,
+        "FA.04.0144": 460000,
+        "FA.04.0145": 710000,
+        "FA.05.0077": 648000,
+        "FA.05.0055": 1700000,
+        "FA.05.0097": 920000,
+        "FA.05.0098": 1500000,
+        "FA.05.0116": 2160000,
+        "FA.01.0013": 3700000,
+        "FA.01.0066": 2300000
+      },
+      "orderingDept": "VU",
+      "performingDept": "CDHA",
+      "quantityRule": "Lấy cột Số lượng; nếu trống công thức thì tự lấy Tổng ca BS CĐHA trừ đi phần ca đã tính riêng tại KSKTQ + Upsale + CK khác + Gói SLUT cùng kỹ thuật (chống tính trùng 100%).",
+      "amountRule": "Thành tiền = Số lượng thực lẻ PK Vú × Đơn giá chuẩn đã ghi nhớ."
+    },
+    {
+      "id": "INTERVENTION_CONSUMABLE",
+      "title": "3. Thủ thuật Can thiệp, Sinh thiết & Vật tư / Thuốc đi kèm",
+      "codes": ["E03.0348", "E39.0194", "E39.0195", "FA.07.0059", "FA.06.0162", "E39.0196", "E39.0197", "E39.0198", "FA.06.0151", "FA.06.0152", "GM.0201", "E30.0422", "E30.0430", "E30.0433"],
+      "defaultPrices": {
+        "E03.0348": 3500000,
+        "E39.0194": 1200000,
+        "FA.06.0162": 7400000,
+        "E39.0195": 8400000,
+        "FA.07.0059": 4000000,
+        "E39.0196": 3500000,
+        "E39.0197": 2900000,
+        "GM.0201": 1650000,
+        "FA.06.0151": 2500000,
+        "FA.06.0152": 3000000,
+        "E39.0198": 2100000,
+        "E30.0422": 1110000
+      },
+      "orderingDept": "VU",
+      "performingDept": "CDHA",
+      "quantityRule": "Lấy Số lượng thực hiện (hoặc tổng ca bác sĩ thực hiện nếu trống ô Số lượng). Tách riêng mã tiền công thủ thuật, mã từ u thứ 2 và mã VTTH/thuốc.",
+      "amountRule": "Thành tiền = Số lượng × Đơn giá chuẩn của từng mã thủ thuật / VTTH."
+    },
+    {
+      "id": "PATHOLOGY_GENETICS",
+      "title": "4. Giải phẫu bệnh, Hóa mô miễn dịch (HMMD) & Xét nghiệm Gen",
+      "codes": ["25.3008", "25.3014", "25.3016", "25.3112", "25.1", "25.15", "25.6156", "25.6163", "25.6166", "25.6170", "25.6181", "25.6182", "25.6194", "27.9156", "27.9186", "27.9188", "30.247", "30.25"],
+      "defaultPrices": {
+        "25.3008": 1600000,
+        "25.3014": 920000,
+        "25.3016": 2000000,
+        "25.3112": 3100000,
+        "25.1": 770000,
+        "25.15": 770000,
+        "25.6166": 2500000,
+        "27.9186": 12000000,
+        "30.247": 10000000,
+        "30.25": 145000000
+      },
+      "orderingDept": "VU",
+      "performingDept": "GPB",
+      "quantityRule": "Lấy Số lượng mẫu / dấu ấn thực hiện; tự khôi phục mã bị Excel cắt số 0 cuối (ví dụ 30.2500 → 30.25, 25.10 → 25.1).",
+      "amountRule": "Thành tiền = Số lượng × Đơn giá chuẩn GPB / Di truyền."
+    },
+    {
+      "id": "PACKAGE_SLUT_COMBO",
+      "title": "5. Gói Sàng lọc Ung thư Vú (SLUT 1–4) & Dịch vụ Trong gói (TRONGGOI)",
+      "codes": ["SL.08.0240", "SL.08.0241", "SL.08.0242", "SL.08.0243"],
+      "defaultPrices": {
+        "SL.08.0240": 700000,
+        "SL.08.0241": 1500000,
+        "SL.08.0242": 3500000,
+        "SL.08.0243": 4000000
+      },
+      "orderingDept": "VU",
+      "performingDept": "VU",
+      "quantityRule": "Đếm số gói hoàn thành (trên bảng tổng hợp tuần) hoặc kiểm tra đủ thành phần Khám + SA (+ XQ với SLUT 2) trên dòng chi tiết HIS.",
+      "amountRule": "Bảng tuần: Số lượng gói × Đơn giá gói (700k / 1,5tr / 3,5tr / 4tr). Dòng HIS TRONGGOI: cộng theo Phân bổ gói (package_allocation_vnd) hoặc bảng giá cấu hình."
+    },
+    {
+      "id": "KSKTQ_SCREENING",
+      "title": "6. Siêu âm & X-Quang Khám Sức khỏe Tổng quát (KSKTQ Tầng 4 & 7 tầng)",
+      "codes": ["KSKTQ-SA", "KSKTQ-XQ2D", "KSKTQ-XQ3D"],
+      "defaultPrices": {
+        "KSKTQ-SA": 355000,
+        "KSKTQ-XQ2D": 850000,
+        "KSKTQ-XQ3D": 1500000
+      },
+      "orderingDept": "KSKTQ",
+      "performingDept": "CDHA",
+      "quantityRule": "Lấy cột Số lượng dòng Tổng SA/XQ SKTQ; nếu xóa công thức hoặc xóa dòng tổng thì tự cộng trực tiếp số ca Tầng 4 + 7 tầng (không cộng dòng thống kê Tầng 3 Khoa Vú).",
+      "amountRule": "Áp đơn giá nội bộ KSKTQ cố định: Siêu âm = 355.000 đ/ca · X-Quang 2D = 850.000 đ/ca · X-Quang 3D = 1.500.000 đ/ca."
+    },
+    {
+      "id": "UPSALE_KSKTQ",
+      "title": "7. Dịch vụ UpSale từ khách KSKTQ (Chuyển chuyên sâu sang Khoa Vú)",
+      "codes": ["FA.05.0098", "FA.05.0077", "FA.04.0027", "FA.04.0144", "FA.04.0145", "FA.04.0142", "FA.04.0143", "FA.01.0013", "FA.01.0066", "E03.0348", "E39.0194", "25.1", "FA.06.0162", "E39.0195", "E39.0196", "FA.05.0116"],
+      "defaultPrices": {
+        "Xquang": 1500000,
+        "Xquang 3D 2 bên": 1500000,
+        "Siêu âm vú": 568000,
+        "Vi mạch 1 bên": 460000,
+        "Vi mạch 2 bên": 710000,
+        "ĐHM 1 bên": 460000,
+        "ĐHM 2 bên": 710000,
+        "MRI thường": 3700000,
+        "MRI sàng lọc": 2300000,
+        "CNB": 3500000,
+        "FNA": 1200000,
+        "XNTB": 770000,
+        "VABB": 7400000,
+        "VAE": 8400000,
+        "CAS": 3500000,
+        "CEM": 2160000
+      },
+      "orderingDept": "VU",
+      "performingDept": "CDHA",
+      "quantityRule": "Lấy Số lượng UpSale; nếu trống công thức thì tự cộng từ các cột Bác sĩ Lâm sàng chỉ định.",
+      "amountRule": "Tính theo đơn giá dịch vụ lẻ chuyên sâu (ví dụ XQ 3D = 1.500.000 đ) và cộng vào Tổng doanh thu Ngoại trú PK Vú."
+    },
+    {
+      "id": "INPATIENT_NET",
+      "title": "8. Điều trị & Phẫu thuật Nội trú Khoa Vú (Trừ Dược & VTTH)",
+      "codes": ["NOI-TRU-VU"],
+      "defaultPrices": {},
+      "orderingDept": "VU",
+      "performingDept": "VU",
+      "quantityRule": "Mỗi bệnh án nội trú xuất/điều trị trong kỳ tính là 1 ca hoàn thành.",
+      "amountRule": "Thành tiền Nội trú = Tổng doanh thu bệnh án − Tiền Dược − Tiền VTTH (tự trừ từ 3 con số gốc dù xóa công thức Thành tiền)."
+    },
+    {
+      "id": "OUTPATIENT_BLOOD_AND_OTHER_ORDER",
+      "title": "9. Xét nghiệm máu Ngoại trú & Chỉ định khác của Bác sĩ PK Vú",
+      "codes": ["XN-MAU", "CHI-DINH-KHAC", "24.5098", "GM.0031", "FA.05.0069", "FA.04.0070", "FA.04.0001"],
+      "defaultPrices": {
+        "24.5098": 690000,
+        "GM.0031": 120000,
+        "FA.05.0069": 620000,
+        "FA.04.0070": 320000,
+        "FA.04.0001": 630000
+      },
+      "orderingDept": "VU",
+      "performingDept": "XETNGHIEM",
+      "quantityRule": "Xét nghiệm máu: mỗi dòng có số Tiền dương tính 1 lượt. Chỉ định khác: lấy Số lượng (nếu bỏ trống nhưng có Đơn giá/Thành tiền thì mặc định Số lượng = 1; nếu ô Số lượng chứa PID ≥ 100.000 thì tự hiểu Số lượng = 1).",
+      "amountRule": "Xét nghiệm máu: cộng trực tiếp Tiền xét nghiệm ròng từng ca. Chỉ định khác: Số lượng × Đơn giá chuẩn."
+    },
+    {
+      "id": "OTHER_SPECIALTY_ORDER",
+      "title": "10. Chuyên khoa khác gửi đến (CK khác)",
+      "codes": ["CK-KHAC-1500000", "CK-KHAC-1700000", "CK-KHAC-568000", "CK-KHAC-3700000", "CK-KHAC-2300000"],
+      "defaultPrices": {
+        "Xquang3D": 1500000,
+        "Xquang2D": 1700000,
+        "Xquang": 1700000,
+        "Siêu âm": 568000,
+        "MRI": 3700000,
+        "MRI sàng lọc": 2300000
+      },
+      "orderingDept": "VU",
+      "performingDept": "CDHA",
+      "quantityRule": "Lấy cột Số lượng theo từng kỹ thuật (Xquang3D, Xquang2D, Siêu âm, MRI, hoặc mã dịch vụ cụ thể).",
+      "amountRule": "Thành tiền = Số lượng × Đơn giá chuẩn theo kỹ thuật (chú ý 'Xquang' tại CK khác mặc định là XQ 2D 2 bên = 1.700.000 đ)."
+    },
+    {
+      "id": "ROLE2_DEPT_KPI_STREAM",
+      "title": "11. [VAI TRÒ 2 · LUỒNG DATAKHOA] Bảng Quản trị 5 Nguồn Doanh thu, Chỉ tiêu & Tăng trưởng",
+      "codes": ["DK-NGOAI-TRU", "DK-NOI-TRU", "DK-SKTQ", "DK-UPSALE", "DK-CK-KHAC"],
+      "defaultPrices": {
+        "Chỉ tiêu tuần chuẩn 2026": 768990641,
+        "TB 6 tháng đầu năm 2026": 585951547
+      },
+      "orderingDept": "VU / KSKTQ",
+      "performingDept": "VU / CDHA",
+      "quantityRule": "Mỗi dòng Thời gian (VD: 16/11-21/11 hoặc Tháng 11/2026) là 1 kỳ độc lập thuộc Luồng Quản trị Khoa (ROLE 2) — tách biệt hoàn toàn, KHÔNG BAO GIỜ cộng dồn với Luồng Chi tiết Dịch vụ (ROLE 1).",
+      "amountRule": "Tổng DT = DT Ngoại trú + DT Nội trú + DT SKTQ + DT Upsale + DT CK khác; % Đạt chỉ tiêu = Tổng DT / Chỉ tiêu; % So với TB 6T = Tổng DT / TB 6 tháng đầu năm; tự xếp hạng tỷ trọng % của 5 nguồn thu."
+    }
+  ]
+}

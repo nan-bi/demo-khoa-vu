@@ -10,14 +10,14 @@ from unittest.mock import patch
 import wave
 import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'scripts/runtime'))
 import speech_config
 
 def _load_speech_server(module_name):
     fake = types.ModuleType('faster_whisper')
     fake.WhisperModel = object
     with patch.dict(sys.modules, {'faster_whisper': fake}), patch.dict(os.environ, {'VU_VOICE_KEY': 'unit-test-only'}):
-        spec = importlib.util.spec_from_file_location(module_name, ROOT / 'scripts/speech-server.py')
+        spec = importlib.util.spec_from_file_location(module_name, ROOT / 'scripts/runtime/speech-server.py')
         server = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(server)
     return server

@@ -30,7 +30,10 @@ speech-data/*.sqlite*
 *.key
 /AGENTS.md
 /AI_HANDOFF.md
+/.agent/
+/speech data/
 /docs/*.zip
+docs/demo-video/*.mp4
 /docs/dashboard-*.jpg
 /docs/vu-voice-*.png
 /docs/vu-voice-*.jpg

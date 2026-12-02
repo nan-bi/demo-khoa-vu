@@ -2,11 +2,48 @@
 
 Never train from this evaluation file. A passing subset is not a passing dataset.
 """
+import base64
 from collections import defaultdict
 from decimal import Decimal
 from classification import ROUTES, train_model, predict, validate_config
 from revenue_engine import calculate
 from data_rules import integer, number
+from excel_formula import FILE_LIMIT, csv_grid, value_present, xls_sheets, xlsx_sheets
+
+
+def parse_standards_file(name, content_b64):
+    if not isinstance(name, str) or not isinstance(content_b64, str) or not content_b64:
+        raise ValueError('Thiếu tệp bảng chuẩn để đối chiếu.')
+    raw = base64.b64decode(content_b64)
+    if len(raw) > FILE_LIMIT:
+        raise ValueError('Chọn Excel/CSV tối đa 100 MB.')
+    lower = name.lower()
+    grid = None
+    if lower.endswith('.xlsx'):
+        for _, row_iter, err, _ in xlsx_sheets(raw):
+            if err:
+                raise ValueError(err)
+            grid = list(row_iter)
+            break
+    elif lower.endswith('.xls'):
+        for _, row_iter, err, _ in xls_sheets(raw):
+            if err:
+                raise ValueError(err)
+            grid = list(row_iter)
+            break
+    elif lower.endswith('.csv'):
+        grid = list(csv_grid(raw))
+    else:
+        raise ValueError('Chọn Excel/CSV tối đa 100 MB.')
+    if not grid:
+        raise ValueError('Bảng chuẩn trống.')
+    headers = [str(c).strip() if c is not None else '' for c in grid[0]]
+    records = []
+    for row in grid[1:]:
+        if not any(value_present(c) for c in row):
+            continue
+        records.append({headers[i]: (row[i] if i < len(row) else None) for i in range(len(headers)) if headers[i]})
+    return records
 
 
 def source_key(row):

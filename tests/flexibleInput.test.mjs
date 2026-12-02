@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as XLSX from 'xlsx';
-import {prepareReportImport} from '../src/features/reports/prepareImport.mjs';
+import './helpers/pythonRunner.mjs';
+import {prepareReportImport} from '../src/features/reports/ingestion/prepareImport.mjs';
 import {pythonTask} from '../src/features/backend/pythonClient.mjs';
-const seed=JSON.parse(fs.readFileSync(new URL('../src/data/seed.json',import.meta.url)));
+const seed=JSON.parse(fs.readFileSync(new URL('../tests/fixtures/seed.json',import.meta.url)));
 const catalog=seed.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng']}));
 const base=()=>structuredClone(seed.CANONICAL.find(r=>r.status==='HOANTHANH'&&r.price_mode==='MUALE'&&+r.discount_known===1));
 const state=()=>({rows:[],hashes:[],imports:[],revision:1});
@@ -33,7 +34,7 @@ test('quality action measures four routes against independent expected rows and 
 });
 
 test('confirmed source service extends the authoritative catalog and calculations without changing base entries',async()=>{
- const {extendCatalog}=await import('../src/features/reports/serviceCatalog.mjs');
+ const {extendCatalog}=await import('../shared/domain/serviceCatalog.mjs');
  const {createBackend}=await import('../backend/server.mjs');const {createUser}=await import('../backend/auth.mjs');const {getWorkspace,updateWorkspace}=await import('../backend/workspace.mjs');
  const original=[{code:'BASE',name:'Existing',group:'Khám vú'}],config={packageTypes:{},serviceKinds:{'REAL-US':'US'},additionalServices:[{code:'REAL-US',name:'Siêu âm nguồn mới',group:'Siêu âm vú'}]};
  assert.throws(()=>extendCatalog(original,{additionalServices:[{code:'BASE',name:'Overwrite',group:'Khác'}]}));

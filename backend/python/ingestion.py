@@ -1,45 +1,28 @@
 """Excel/CSV import and repeat-safe reconciliation; uploaded bytes stay in RAM."""
 import base64
-import csv
 import hashlib
 import io
-import json
-import math
 import re
 import zipfile
-import unicodedata
 from datetime import datetime, timezone
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 
-from data_rules import (PROVENANCE, normalize_date, json_text, validate,
-                        gross_amount, integer, number)
 from classification import revenue_scope
+from data_rules import PROVENANCE, json_text, normalize_date, number, validate
+from excel_formula import (FILE_LIMIT, ROW_LIMIT, TOTAL_LIMIT, csv_grid,
+                           value_present, xls_sheets, xlsx_sheets)
+from price_memory import (FIXED_BY_CODE, build_dynamic_lookup,
+                          build_state_price_memory, header_key,
+                          infer_service_group, infer_service_kind,
+                          normalize_incoming)
+from weekly_sheet import (extract_dept_summary_stream,
+                          extract_weekly_summary_rows, parse_sheet_week_range)
 
-FILE_LIMIT = 100 * 1024 * 1024
-TOTAL_LIMIT = 500 * 1024 * 1024
-ROW_LIMIT = 100000
 REQUIRED = ['order_id', 'patient_id', 'visit_id', 'service_code', 'ordering_dept',
             'performing_dept', 'ordered_at', 'quantity', 'completed_qty',
             'unit_price_vnd', 'status', 'price_mode', 'discount_known', 'in_snapshot']
-ALIASES = {'Họ tên': 'patient_name', 'Họ và tên': 'patient_name', 'Tên bệnh nhân': 'patient_name', 'Ngày sinh': 'patient_dob', 'Ngày tháng năm sinh': 'patient_dob', 'Tuổi': 'patient_age', 'Thời điểm trả kết quả': 'result_returned_at', 'Ngày trả kết quả': 'result_returned_at',
-           'Bác sĩ thực hiện': 'performing_doctor_name', 'Mã bác sĩ chỉ định': 'ordering_doctor_id',
-           'Mã bác sĩ thực hiện': 'performing_doctor_id', 'Bác sĩ chỉ định': 'ordering_doctor_name',
-           'Tên gói dịch vụ': 'package_name', 'Tên gói': 'package_name',
-           'Mã chỉ định': 'order_id', 'Mã chỉ định HIS': 'order_id', 'his_order_id': 'order_id',
-           'Mã BN': 'patient_id', 'Mã lượt': 'visit_id', 'Mã DV': 'service_code', 'Tên DV': 'service_name',
-           'Khoa chỉ định': 'ordering_dept', 'Khoa thực hiện': 'performing_dept', 'Phòng thực hiện': 'performing_room',
-           'Ngày chỉ định': 'ordered_at', 'Ngày hoàn thành': 'completed_at', 'Số lượng': 'quantity',
-           'Số lượng hoàn thành': 'completed_qty', 'Đơn giá': 'unit_price_vnd', 'Trạng thái': 'status',
-           'Chế độ giá': 'price_mode', 'Đã biết giảm giá': 'discount_known', 'Trong snapshot': 'in_snapshot',
-           'Thành tiền chỉ định': 'gross_order_vnd', 'Thành tiền hoàn thành': 'completed_gross_vnd',
-           'Sau giảm hoàn thành': 'completed_net_vnd', 'Giảm giá': 'discount_vnd', 'Mã gói': 'package_id',
-           'Phân bổ gói': 'package_allocation_vnd',
-           'SL chỉ định': 'quantity', 'SL hoàn thành': 'completed_qty',
-           'Đơn giá VND': 'unit_price_vnd', 'Trước giảm VND': 'completed_gross_vnd',
-           'Giảm VND': 'discount_vnd', 'Sau giảm đã biết VND': 'completed_net_vnd'}
+ALIASES = {'Họ tên': 'patient_name', 'Họ và tên': 'patient_name', 'Tên bệnh nhân': 'patient_name', 'Ngày sinh': 'patient_dob', 'Ngày tháng năm sinh': 'patient_dob', 'Tuổi': 'patient_age', 'Thời điểm trả kết quả': 'result_returned_at', 'Ngày trả kết quả': 'result_returned_at', 'Bác sĩ thực hiện': 'performing_doctor_name', 'Mã bác sĩ chỉ định': 'ordering_doctor_id', 'Mã bác sĩ thực hiện': 'performing_doctor_id', 'Bác sĩ chỉ định': 'ordering_doctor_name', 'Tên gói dịch vụ': 'package_name', 'Tên gói': 'package_name', 'Mã chỉ định': 'order_id', 'Mã chỉ định HIS': 'order_id', 'his_order_id': 'order_id', 'Mã BN': 'patient_id', 'Mã lượt': 'visit_id', 'Mã DV': 'service_code', 'Tên DV': 'service_name', 'Khoa chỉ định': 'ordering_dept', 'Khoa thực hiện': 'performing_dept', 'Phòng thực hiện': 'performing_room', 'Ngày chỉ định': 'ordered_at', 'Ngày hoàn thành': 'completed_at', 'Số lượng': 'quantity', 'Số lượng hoàn thành': 'completed_qty', 'Đơn giá': 'unit_price_vnd', 'Trạng thái': 'status', 'Chế độ giá': 'price_mode', 'Đã biết giảm giá': 'discount_known', 'Trong snapshot': 'in_snapshot', 'Thành tiền chỉ định': 'gross_order_vnd', 'Thành tiền hoàn thành': 'completed_gross_vnd', 'Sau giảm hoàn thành': 'completed_net_vnd', 'Giảm giá': 'discount_vnd', 'Mã gói': 'package_id', 'Phân bổ gói': 'package_allocation_vnd', 'SL chỉ định': 'quantity', 'SL hoàn thành': 'completed_qty', 'Đơn giá VND': 'unit_price_vnd', 'Trước giảm VND': 'completed_gross_vnd', 'Giảm VND': 'discount_vnd', 'Sau giảm đã biết VND': 'completed_net_vnd'}
 
-
-# Input column labels are independent from the fixed report template.
 OPTIONAL_FIELDS = {'patient_name', 'patient_dob', 'patient_age', 'service_name', 'completed_at', 'result_returned_at',
                    'performing_room', 'ordering_doctor_id', 'ordering_doctor_name',
                    'performing_doctor_id', 'performing_doctor_name', 'package_id',
@@ -112,76 +95,6 @@ def adapt_rows(rows, filename, *, sheet=None, hash_value=None, row_numbers=None,
     return dict(schema=schema, rows=adapted)
 
 
-def value_present(value):
-    return value is not None and value != ''
-
-
-def csv_grid(raw):
-    csv.field_size_limit(FILE_LIMIT)
-    # Try UTF-8 first and retain leading zero identifiers. Numeric business
-    # fields may be strings; the exact-money parser handles them without floats.
-    try:
-        text = raw.decode('utf-8-sig')
-    except UnicodeDecodeError:
-        text = raw.decode('cp1258')
-    sample = text[:65536]
-    try:
-        dialect = csv.Sniffer().sniff(sample, delimiters=',;\t|')
-    except csv.Error:
-        dialect = csv.excel
-    for row in csv.reader(io.StringIO(text), dialect):
-        yield [None if item == '' else item for item in row]
-
-
-def xlsx_sheets(raw):
-    # Read-only/data-only never runs Excel macros or formulas. Reject expanded
-    # archives well beyond configured upload limits before XML is decompressed.
-    from openpyxl import load_workbook
-    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-        if sum(item.file_size for item in archive.infolist()) > 1024 * 1024 * 1024:
-            raise ValueError('Workbook giải nén vượt giới hạn 1 GB.')
-    book = load_workbook(io.BytesIO(raw), read_only=True, data_only=True, keep_links=False)
-    try:
-        for sheet in book.worksheets:
-            if sheet.max_row and sheet.max_row > ROW_LIMIT + 31 or sheet.max_column and sheet.max_column > 301:
-                yield sheet.title, None, 'Phạm vi sheet quá lớn; cần thu gọn vùng dữ liệu.', 0
-                continue
-            def cells(ws=sheet):
-                for row in ws.iter_rows():
-                    values = []
-                    for cell in row:
-                        value = cell.value
-                        values.append(value)
-                    yield values
-            yield sheet.title, cells(), None, 1462 if book.epoch.year == 1904 else 0
-    finally:
-        book.close()
-
-
-def xls_sheets(raw):
-    import xlrd
-    book = xlrd.open_workbook(file_contents=raw, on_demand=True)
-    try:
-        for sheet in book.sheets():
-            if sheet.nrows > ROW_LIMIT + 31 or sheet.ncols > 301:
-                yield sheet.name, None, 'Phạm vi sheet quá lớn; cần thu gọn vùng dữ liệu.', 0
-            else:
-                def cells(ws=sheet):
-                    for i in range(ws.nrows):
-                        yield [xlrd.xldate_as_datetime(cell.value, book.datemode)
-                               if cell.ctype == xlrd.XL_CELL_DATE else
-                               None if cell.value == '' else cell.value
-                               for cell in ws.row(i)]
-                yield sheet.name, cells(), None, 1462 if book.datemode else 0
-    finally:
-        book.release_resources()
-
-
-def header_key(value):
-    text = ''.join(c for c in unicodedata.normalize('NFD', str(value or '').strip().lower()) if not unicodedata.combining(c))
-    return re.sub(r'[^a-z0-9]+', ' ', text.replace('đ', 'd')).strip()
-
-
 def detect_header(grid, first):
     """Score source labels, never require a fully populated financial schema."""
     known = {header_key(k) for k in ALIASES} | {header_key(k) for k in REQUIRED}
@@ -223,16 +136,15 @@ def staged_table(grid, header_index, filename, sheet, digest):
     headers, seen = [], set()
     for c in range(width):
         name = str(header[c]).strip() if c < len(header) and value_present(header[c]) else f'Cột chưa đặt tên {c + 1}'
-        base = name
         while name in seen:
             name += f' ({c + 1})'
-        seen.add(name);headers.append(name)
+        seen.add(name)
+        headers.append(name)
     records, physical = [], []
     for i in range(header_index + 1, len(grid)):
         if not any(value_present(v) for v in grid[i]):
             continue
-        records.append({h: (v.isoformat() if isinstance(v, datetime) else v)
-                        for h, v in zip(headers, grid[i])})
+        records.append({h: (v.isoformat() if isinstance(v, datetime) else v) for h, v in zip(headers, grid[i])})
         physical.append(i + 1)
     kind, label = reference_kind(headers)
     missing = inspect_schema([dict.fromkeys(headers)], True)['missing']
@@ -240,383 +152,6 @@ def staged_table(grid, header_index, filename, sheet, digest):
                 headerRow=header_index + 1, columns=headers, rows=records, sourceRows=physical,
                 missing=missing, reason='Chưa đưa vào doanh thu: cần đủ cột và liên kết nguồn.' if kind == 'FINANCIAL_PENDING'
                 else 'Lưu riêng để tra cứu; không phải dòng dịch vụ đủ điều kiện tính doanh thu.')
-
-
-MONTH_NAMES = {
-    'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
-    'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
-}
-
-_FIXED_SERVICES_PATH = Path(__file__).resolve().parents[2] / 'src' / 'features' / 'reports' / 'fixedSheetServices.json'
-try:
-    FIXED_SHEET_SERVICES = json.loads(_FIXED_SERVICES_PATH.read_text(encoding='utf-8'))
-except OSError:
-    FIXED_SHEET_SERVICES = []
-FIXED_BY_CODE = {str(s['code']).strip(): s for s in FIXED_SHEET_SERVICES if s.get('code')}
-FIXED_BY_NAME = {header_key(s.get('name', '')): s for s in FIXED_SHEET_SERVICES if s.get('name')}
-
-
-def parse_sheet_week_range(sheet_name, filename):
-    year_match = re.search(r'(20\d{2})', str(filename or '') + ' ' + str(sheet_name or ''))
-    year = int(year_match.group(1)) if year_match else datetime.now().year
-    text = str(sheet_name or '').strip()
-    m = re.search(r'(\d{1,2})\s*[-–]\s*(\d{1,2})\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?![a-zA-Z])', text, re.I)
-    if m:
-        d1, d2, mon = int(m.group(1)), int(m.group(2)), MONTH_NAMES[m.group(3).lower()]
-        try:
-            start = datetime(year, mon, d1).strftime('%Y-%m-%d')
-            end = datetime(year, mon, d2).strftime('%Y-%m-%d')
-            return start, end
-        except ValueError:
-            return None
-    m2 = re.search(r'(\d{1,2})[/.](\d{1,2})\s*[-–]\s*(\d{1,2})[/.](\d{1,2})', text)
-    if m2:
-        d1, m1, d2, m2_num = int(m2.group(1)), int(m2.group(2)), int(m2.group(3)), int(m2.group(4))
-        try:
-            start = datetime(year, m1, d1).strftime('%Y-%m-%d')
-            end = datetime(year, m2_num, d2).strftime('%Y-%m-%d')
-            return start, end
-        except ValueError:
-            return None
-    return None
-
-
-def infer_service_group(name='', code=''):
-    text = header_key(f'{code} {name}')
-    if 'kham' in text or 'hoi chan' in text:
-        return 'Khám vú'
-    if 'sieu am' in text or 'vi mach' in text or 'dhm' in text or 'dan hoi mo' in text:
-        return 'Siêu âm vú'
-    if 'x quang' in text or 'xquang' in text or 'nhu anh' in text or 'mammogra' in text or 'tomosynthesis' in text or 'cem' in text:
-        return 'X-quang vú'
-    if 'mri' in text or 'cong huong tu' in text:
-        return 'MRI vú'
-    if 'sinh thiet' in text or 'choc hut' in text or 'hut chan khong' in text or 'vabb' in text or 'cnb' in text or 'fna' in text or 'vae' in text:
-        return 'Sinh thiết'
-    if 'phau thuat' in text or 'tao hinh' in text or 'cat bo' in text:
-        return 'Phẫu thuật'
-    if 'giai phau benh' in text or 'mo benh hoc' in text or 'hoa mo' in text or 'dual ish' in text:
-        return 'Giải phẫu bệnh'
-    if 'xet nghiem' in text or 'di truyen' in text or 'brca' in text:
-        return 'Xét nghiệm'
-    return 'Dịch vụ khác'
-
-
-def infer_service_kind(name='', code=''):
-    text = header_key(f'{code} {name}')
-    if 'kham' in text or 'hoi chan' in text:
-        return 'EXAM'
-    if 'sieu am' in text or 'vi mach' in text or 'dhm' in text or 'dan hoi mo' in text:
-        return 'US'
-    if 'x quang' in text or 'xquang' in text or 'nhu anh' in text or 'mammogra' in text or 'tomosynthesis' in text:
-        return 'XR3' if ('3d' in text or 'tomosynthesis' in text) else 'XR2'
-    return 'OTHER'
-
-
-def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at):
-    date_span = parse_sheet_week_range(sheet_name, filename)
-    if not date_span:
-        return None
-    cols = table['columns']
-    keys = [header_key(c) for c in cols]
-    if any(k in {'patient id', 'ma benh nhan', 'ma bn', 'visit id', 'ma luot'} for k in keys):
-        return None
-    qty_col = next((c for c, k in zip(cols, keys) if k in {'so luong', 'sl', 'quantity'}), None)
-    price_col = next((c for c, k in zip(cols, keys) if k in {'gia tien', 'don gia', 'don gia vnd'}), None)
-    amt_col = next((c for c, k in zip(cols, keys) if k in {'thanh tien', 'doanh thu'}), None)
-    if not qty_col or (not price_col and not amt_col):
-        return None
-
-    week_start, week_end = date_span
-    rows_in = table['rows']
-    source_rows = table['sourceRows']
-    if not rows_in:
-        return None
-
-    cdha_idx = next((i for i, k in enumerate(keys) if 'bac si cdha' in k or 'cdha' in k), None)
-    clin_idx = next((i for i, k in enumerate(keys) if 'bac si lam sang' in k or 'lam sang' in k), None)
-    doctor_map = {}
-    start_idx = 0
-    if rows_in and rows_in[0].get(qty_col) is None and (cdha_idx is not None or clin_idx is not None):
-        first_row = rows_in[0]
-        for idx, col_name in enumerate(cols):
-            if cdha_idx is not None and idx >= cdha_idx and (clin_idx is None or idx < clin_idx):
-                doc = str(first_row.get(col_name) or '').strip()
-                if doc:
-                    doctor_map[col_name] = ('cdha', doc)
-            elif clin_idx is not None and idx >= clin_idx:
-                doc = str(first_row.get(col_name) or '').strip()
-                if doc:
-                    doctor_map[col_name] = ('clin', doc)
-        start_idx = 1
-
-    qty_idx = cols.index(qty_col)
-    meta_cols = cols[:qty_idx]
-    has_template_cols = (
-        len(meta_cols) >= 3
-        and header_key(meta_cols[0]) == 'dich vu'
-        and 'cot chua dat ten' in header_key(meta_cols[1])
-        and header_key(meta_cols[2]) == 'ma dich vu'
-    )
-    slug = re.sub(r'[^a-zA-Z0-9]+', '_', sheet_name).strip('_')[:24] or 'WEEK'
-    extracted = []
-
-    def finite_num(v):
-        n = number(v)
-        return n if n is not None and math.isfinite(n) else None
-
-    section = 'MAIN'
-    for r_i in range(start_idx, len(rows_in)):
-        rec = rows_in[r_i]
-        phys = source_rows[r_i]
-        if has_template_cols:
-            stt_raw = rec.get(meta_cols[0])
-            stt_key = header_key(stt_raw)
-            col1_key = header_key(rec.get(meta_cols[1]))
-            col2_key = header_key(rec.get(meta_cols[2]))
-            if stt_key in {'ngay truc', 'su co', 'benh nhan theo doi', 'dao tao', 'lich lam viec tuan tu', 'lich truc trua tuan'}:
-                break
-            if 'sieu am ksktq' in stt_key:
-                section = 'KSKTQ'
-                continue
-            if stt_key == 'noi tru':
-                section = 'INPATIENT'
-                continue
-            if stt_key == 'ck khac':
-                section = 'OTHER_DEPT'
-                continue
-            if stt_key in {'chi tieu', 'phan tram so voi 6 thang dau nam', 'ty le'} or col1_key in {'chi tieu', 'doanh thu tb tuan 6 thang dau nam', 'phan tram so voi 6 thang dau nam', 'ty le', 'link report', 'link bcgb'}:
-                section = 'SUMMARY_SKIP'
-                continue
-            if stt_key in {'tong', 'tong upsale', 'tong ngoai tru', 'tong noi tru', 'tong ksktq'} or col2_key in {'tong', 'tong upsale', 'tong ngoai tru', 'tong noi tru'}:
-                continue
-
-            if section in {'KSKTQ', 'OTHER_DEPT'}:
-                p_sub = finite_num(rec.get(qty_col))
-                a_sub = finite_num(rec.get(price_col))
-                q_sub = finite_num(rec.get(meta_cols[2]))
-                if p_sub is not None and p_sub >= 100000 and a_sub is not None and a_sub > 0:
-                    if q_sub is None or q_sub <= 0:
-                        q_sub = round(a_sub / p_sub)
-                    if q_sub > 0 and abs(q_sub * p_sub - a_sub) <= max(1000, p_sub):
-                        unit_p = int(round(p_sub))
-                        gross_p = int(round(q_sub * unit_p))
-                        lbl = str(stt_raw or rec.get(meta_cols[1]) or '').strip()
-                        if section == 'KSKTQ':
-                            s_code = 'KSKTQ-SA' if unit_p == 355000 else ('KSKTQ-XQ2D' if unit_p == 850000 else 'KSKTQ-XQ3D')
-                            s_name = 'Siêu âm vú KSKTQ (Tầng 4 & 7)' if unit_p == 355000 else ('X-quang vú 2D KSKTQ (Tầng 4 & 7)' if unit_p == 850000 else 'X-quang vú 3D KSKTQ (Tầng 4 & 7)')
-                            ord_dept = 'KSKTQ'
-                        else:
-                            s_code = f'CK-KHAC-{unit_p}'
-                            s_name = f'Chuyên khoa khác · {lbl or "Cận lâm sàng"} ({unit_p:,} đ)'
-                            ord_dept = 'VU'
-                        order_id = 'LOCAL-WK-' + hashlib.sha256(f'{digest}|{sheet_name}|{phys}|{s_code}'.encode('utf-8')).hexdigest()[:16]
-                        extracted.append({
-                            'order_id': order_id,
-                            'patient_id': f'SUMMARY-{slug}-{phys}',
-                            'visit_id': f'WK-{slug}-{phys}',
-                            'service_code': s_code,
-                            'service_name': s_name,
-                            'quantity': q_sub,
-                            'completed_qty': q_sub,
-                            'unit_price_vnd': unit_p,
-                            'completed_gross_vnd': gross_p,
-                            'completed_net_vnd': None,
-                            'discount_known': 0,
-                            'discount_vnd': None,
-                            'price_mode': 'MUALE',
-                            'package_id': None,
-                            'package_allocation_vnd': None,
-                            'ordered_at': f'{week_start}T08:00:00+07:00',
-                            'completed_at': f'{week_end}T17:00:00+07:00',
-                            'status': 'HOANTHANH',
-                            'in_snapshot': 1,
-                            'ordering_dept': ord_dept,
-                            'performing_dept': 'CDHA',
-                            'clinical_doctor': None,
-                            'imaging_doctor': None,
-                            'source_file': filename,
-                            'source_sheet': sheet_name,
-                            'source_row': phys,
-                            'source_file_hash': digest,
-                            'ingested_at': ingested_at,
-                        })
-                continue
-
-            if section == 'INPATIENT':
-                pid_visit = str(rec.get(meta_cols[2]) or '').strip()
-                tot_rev = finite_num(rec.get(qty_col))
-                drug_cost = finite_num(rec.get(price_col)) or 0.0
-                mat_cost = finite_num(rec.get(amt_col)) or 0.0
-                if pid_visit and tot_rev is not None and tot_rev > 100000 and re.search(r'\d{6,}', pid_visit):
-                    net_rev = int(round(tot_rev - drug_cost - mat_cost))
-                    if net_rev <= 0:
-                        net_rev = int(round(tot_rev))
-                    s_code = 'NOI-TRU-VU'
-                    s_name = 'Điều trị Nội trú Khoa Vú'
-                    order_id = 'LOCAL-WK-' + hashlib.sha256(f'{digest}|{sheet_name}|{phys}|{pid_visit}'.encode('utf-8')).hexdigest()[:16]
-                    extracted.append({
-                        'order_id': order_id,
-                        'patient_id': f'SUMMARY-{slug}-{phys}',
-                        'visit_id': f'WK-{slug}-{phys}',
-                        'service_code': s_code,
-                        'service_name': s_name,
-                        'quantity': 1,
-                        'completed_qty': 1,
-                        'unit_price_vnd': net_rev,
-                        'completed_gross_vnd': net_rev,
-                        'completed_net_vnd': None,
-                        'discount_known': 0,
-                        'discount_vnd': None,
-                        'price_mode': 'MUALE',
-                        'package_id': None,
-                        'package_allocation_vnd': None,
-                        'ordered_at': f'{week_start}T08:00:00+07:00',
-                        'completed_at': f'{week_end}T17:00:00+07:00',
-                        'status': 'HOANTHANH',
-                        'in_snapshot': 1,
-                        'ordering_dept': 'VU',
-                        'performing_dept': 'VU',
-                        'clinical_doctor': None,
-                        'imaging_doctor': None,
-                        'source_file': filename,
-                        'source_sheet': sheet_name,
-                        'source_row': phys,
-                        'source_file_hash': digest,
-                        'ingested_at': ingested_at,
-                    })
-                continue
-
-            if section == 'SUMMARY_SKIP':
-                continue
-
-            stt = finite_num(stt_raw)
-            if stt is None or stt < 1 or stt > 500 or stt != int(stt):
-                continue
-
-        cdha_docs, clin_docs = [], []
-        cdha_sum, clin_sum = 0.0, 0.0
-        for col_name, (kind_doc, doc_name) in doctor_map.items():
-            cnt = finite_num(rec.get(col_name))
-            if cnt is not None and cnt > 0:
-                cnt_fmt = int(cnt) if cnt == int(cnt) else cnt
-                if kind_doc == 'cdha':
-                    cdha_docs.append(f'{doc_name}:{cnt_fmt}')
-                    cdha_sum += cnt
-                else:
-                    clin_docs.append(f'{doc_name}:{cnt_fmt}')
-                    clin_sum += cnt
-
-        qty_val = finite_num(rec.get(qty_col))
-        if (qty_val is None or qty_val <= 0) and (cdha_sum > 0 or clin_sum > 0):
-            qty_val = clin_sum if (clin_sum > 0 and cdha_sum == 0) else (cdha_sum if cdha_sum > 0 else clin_sum)
-        if qty_val is not None and qty_val >= 10000000:
-            qty_val = 1.0
-        if qty_val is None or qty_val <= 0 or qty_val > 100000:
-            continue
-
-        code = None
-        name = None
-        if has_template_cols:
-            raw_code = rec.get(meta_cols[1])
-            raw_name = rec.get(meta_cols[2])
-            code = str(raw_code).strip() if raw_code is not None and str(raw_code).strip() else None
-            name = str(raw_name).strip() if raw_name is not None and str(raw_name).strip() else None
-            if name and header_key(name).startswith('tong'):
-                continue
-        else:
-            for mc in meta_cols:
-                val = rec.get(mc)
-                if val is None or isinstance(val, (int, float)):
-                    continue
-                s = str(val).strip()
-                if not s or re.fullmatch(r'\d+', s):
-                    continue
-                if code is None and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{2,30}', s):
-                    code = s
-                elif name is None:
-                    name = s
-
-        fixed = (FIXED_BY_CODE.get(code) if code else None) or (FIXED_BY_NAME.get(header_key(name)) if name else None) or (FIXED_BY_NAME.get(header_key(code)) if code else None)
-        if fixed:
-            code = fixed['code']
-            if not name or header_key(name) == header_key(code):
-                name = fixed['name']
-
-        if not code and name:
-            code = 'DV-' + hashlib.sha256(name.encode('utf-8')).hexdigest()[:8].upper()
-        if not code:
-            continue
-        if not name:
-            name = code
-
-        p_val = finite_num(rec.get(price_col)) if price_col else None
-        a_val = finite_num(rec.get(amt_col)) if amt_col else None
-        if (p_val is None or p_val <= 0) and fixed and fixed.get('price', 0) > 0:
-            p_val = float(fixed['price'])
-
-        if p_val is not None and 0 <= p_val <= 10_000_000_000:
-            unit_price = int(round(p_val))
-            gross = int(round(qty_val * unit_price))
-        elif a_val is not None and 0 <= a_val <= 9_000_000_000_000_000:
-            unit_price = int(round(a_val / qty_val))
-            gross = int(round(qty_val * unit_price))
-        else:
-            continue
-        if unit_price > 10_000_000_000 or gross > 9_000_000_000_000_000:
-            continue
-        code = re.sub(r'[\x00-\x1f\x7f]', '', str(code)).strip()[:120]
-        name = re.sub(r'[\x00-\x1f\x7f]', '', str(name)).strip()[:280]
-
-        if cdha_docs and not clin_docs:
-            perf_dept = 'CDHA'
-        elif clin_docs:
-            perf_dept = 'VU'
-        elif fixed and fixed.get('dept'):
-            perf_dept = fixed['dept']
-        else:
-            gk = infer_service_group(name, code)
-            if gk in {'Siêu âm vú', 'X-quang vú', 'MRI vú', 'Sinh thiết'}:
-                perf_dept = 'CDHA'
-            elif gk == 'Giải phẫu bệnh':
-                perf_dept = 'GPB'
-            elif gk == 'Xét nghiệm':
-                perf_dept = 'XETNGHIEM'
-            else:
-                perf_dept = 'VU'
-
-        order_id = 'LOCAL-WK-' + hashlib.sha256(f'{digest}|{sheet_name}|{phys}|{code}'.encode('utf-8')).hexdigest()[:16]
-        extracted.append({
-            'order_id': order_id,
-            'patient_id': f'SUMMARY-{slug}-{phys}',
-            'visit_id': f'WK-{slug}-{phys}',
-            'service_code': code,
-            'service_name': name,
-            'quantity': qty_val,
-            'completed_qty': qty_val,
-            'unit_price_vnd': unit_price,
-            'completed_gross_vnd': gross,
-            'completed_net_vnd': None,
-            'discount_known': 0,
-            'discount_vnd': None,
-            'price_mode': 'MUALE',
-            'package_id': None,
-            'package_allocation_vnd': None,
-            'ordered_at': f'{week_start}T08:00:00+07:00',
-            'completed_at': f'{week_end}T17:00:00+07:00',
-            'status': 'HOANTHANH',
-            'in_snapshot': 1,
-            'ordering_dept': 'VU',
-            'performing_dept': perf_dept,
-            'clinical_doctor': ', '.join(clin_docs) if clin_docs else None,
-            'imaging_doctor': ', '.join(cdha_docs) if cdha_docs else None,
-            'source_file': filename,
-            'source_sheet': sheet_name,
-            'source_row': phys,
-            'source_file_hash': digest,
-            'ingested_at': ingested_at,
-        })
-    return extracted if extracted else None
 
 
 def ingest_file(payload):
@@ -641,14 +176,7 @@ def ingest_file(payload):
     ingested_at = datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
     rows, skipped, sheet_names, schema, tables, applied_profiles = [], [], [], None, [], []
     try:
-        if extension == '.csv':
-            sheets = [('Sheet1', csv_grid(raw), None, 0)]
-        elif extension == '.xls':
-            sheets = xls_sheets(raw)
-        else:
-            sheets = xlsx_sheets(raw)
-        # File mode prefers CANONICAL. Loading only sheet descriptors avoids
-        # materializing the entire workbook before sheet selection.
+        sheets = [('Sheet1', csv_grid(raw), None, 0)] if extension == '.csv' else (xls_sheets(raw) if extension == '.xls' else xlsx_sheets(raw))
         if not folder and not analyze_all and extension == '.xlsx':
             from openpyxl import load_workbook
             probe = load_workbook(io.BytesIO(raw), read_only=True, data_only=True, keep_links=False)
@@ -672,8 +200,6 @@ def ingest_file(payload):
                     if i >= ROW_LIMIT + 31 or len(item) > 301:
                         raise ValueError('Phạm vi sheet quá lớn; cần thu gọn vùng dữ liệu.')
                     grid.append(item)
-                # Exclude leading blank spreadsheet rows just as decode_range
-                # begins at the first occupied cell; preserve physical indices.
                 first = next((i for i, r in enumerate(grid) if any(value_present(v) for v in r)), None)
                 if first is None:
                     raise ValueError('Sheet rỗng.')
@@ -699,7 +225,20 @@ def ingest_file(payload):
                     mapped_headers = [mapping.get(key, key) for key in table['columns']]
                     schema_check = inspect_schema([dict.fromkeys(mapped_headers)], True)
                     if schema_check['missing'] or schema_check['collisions']:
-                        weekly_rows = extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at)
+                        dept_stream = extract_dept_summary_stream(table, filename, sheet_name, digest, ingested_at)
+                        if dept_stream:
+                            if len(rows) + len(dept_stream['rows']) > ROW_LIMIT:
+                                raise OverflowError('Vượt giới hạn tổng dòng một lần phân tích.')
+                            rows.extend(dept_stream['rows'])
+                            sheet_names.append(dept_stream['sheet'])
+                            tables.append(dept_stream['kpiTable'])
+                            schema = schema or 'DEPT_KPI_SUMMARY'
+                            continue
+                        weekly_rows = extract_weekly_summary_rows(
+                            table, filename, sheet_name, digest, ingested_at,
+                            known_services=payload.get('knownServices'),
+                            state=payload.get('state'), catalog=payload.get('catalog'),
+                        )
                         if weekly_rows:
                             if len(rows) + len(weekly_rows) > ROW_LIMIT:
                                 raise OverflowError('Vượt giới hạn tổng dòng một lần phân tích.')
@@ -726,8 +265,6 @@ def ingest_file(payload):
                     if any(value_present(value) and (c >= len(headers) or not headers[c]) for c, value in enumerate(values)):
                         raise ValueError(f'Dòng {i + 1} có dữ liệu ở cột không có tiêu đề.')
                     item = {h: values[c] if c < len(values) else None for c, h in enumerate(headers) if h}
-                    # Normalize known date fields before hashing, using the workbook's
-                    # calendar. Never shift numeric identifiers, quantities or prices.
                     for key, value in item.items():
                         date_field = ALIASES.get(mapping.get(key, key), mapping.get(key, key)) in {'ordered_at', 'completed_at', 'result_returned_at'}
                         if isinstance(value, datetime):
@@ -763,34 +300,19 @@ def ingest_file(payload):
     return dict(rows=rows, files=files, skippedSheets=skipped)
 
 
-def normalize_incoming(row):
-    result = dict(row)
-    for key in ['ordered_at', 'completed_at', 'ingested_at']:
-        result[key] = normalize_date(row.get(key))
-    order_id = row.get('order_id')
-    if result.get('his_order_id') is None and order_id and not re.match(r'^(SYN-|SIM-|LOCAL-)', str(order_id)) and not number(row.get('is_synthetic')):
-        result['his_order_id'] = order_id
-    if row.get('status') == 'HOANTHANH':
-        try:
-            if result.get('completed_gross_vnd') is None:
-                result['completed_gross_vnd'] = gross_amount(result.get('completed_qty'), result.get('unit_price_vnd'))
-        except ValueError:
-            pass
-        if result.get('completed_net_vnd') is None and number(result.get('discount_known')) == 1:
-            if result.get('price_mode') == 'TRONGGOI' and integer(result.get('package_allocation_vnd')):
-                result['completed_net_vnd'] = int(number(result['package_allocation_vnd']))
-            elif result.get('price_mode') in ['MUALE', 'THEMNGOAIGOI'] and integer(result.get('completed_gross_vnd')) and integer(result.get('discount_vnd')):
-                result['completed_net_vnd'] = int(number(result['completed_gross_vnd'])) - int(number(result['discount_vnd']))
-    return result
-
-
 def prepare_import(loaded, state, catalog):
-    seen, accepted, skipped = set(state['hashes']), [], []
-    stored = {(f.get('hash'), t.get('sheet')) for f in state.get('imports', []) for t in f.get('referenceTables', [])}
-    handled = {(r.get('source_file_hash'), r.get('source_sheet')) for r in state['rows']}
-    handled.update((f['hash'], sheet) for f in state.get('imports', []) for sheet in f.get('serviceSheets', []))
-    hashes_with_rows = {r.get('source_file_hash') for r in state['rows']}
-    zero_row_imports = {f.get('hash') for f in state.get('imports', []) if f.get('hash') and int(f.get('count') or 0) == 0}
+    ds = state.get('deptSummary') or {}
+    ds_rows, ds_imports, ds_hashes = ds.get('rows') or [], ds.get('imports') or [], ds.get('hashes') or []
+    all_state_hashes = list(dict.fromkeys(list(state['hashes']) + list(ds_hashes)))
+    all_state_imports = list(state.get('imports', [])) + list(ds_imports)
+    all_state_rows = list(state['rows']) + list(ds_rows)
+
+    seen, accepted, skipped = set(all_state_hashes), [], []
+    stored = {(f.get('hash'), t.get('sheet')) for f in all_state_imports for t in f.get('referenceTables', [])}
+    handled = {(r.get('source_file_hash'), r.get('source_sheet')) for r in all_state_rows}
+    handled.update((f['hash'], sheet) for f in all_state_imports for sheet in f.get('serviceSheets', []))
+    hashes_with_rows = {r.get('source_file_hash') for r in all_state_rows}
+    zero_row_imports = {f.get('hash') for f in all_state_imports if f.get('hash') and int(f.get('count') or 0) == 0}
     batch_accepted_hashes = set()
     for file in loaded['files']:
         if file['hash'] in seen:
@@ -805,8 +327,11 @@ def prepare_import(loaded, state, catalog):
             promoted_count = sum(r.get('source_file_hash') == file['hash'] and r.get('source_file') == file['file'] and r.get('source_sheet') in new_sheets for r in loaded['rows'])
             if new_tables or promoted_count or has_new_service_rows:
                 batch_accepted_hashes.add(file['hash'])
-                accepted.append(dict(file, count=promoted_count if new_sheets else file['count'], serviceSheets=new_sheets or file.get('serviceSheets', []), referenceTables=new_tables))
-                handled.update((file['hash'], sheet) for sheet in (new_sheets or file.get('serviceSheets', [])))
+                fallback_all_rows = has_new_service_rows and not new_sheets
+                accepted_sheets = file.get('serviceSheets', []) if fallback_all_rows else new_sheets
+                accepted_count = file['count'] if fallback_all_rows else promoted_count
+                accepted.append(dict(file, count=accepted_count, serviceSheets=accepted_sheets, referenceTables=new_tables))
+                handled.update((file['hash'], sheet) for sheet in accepted_sheets)
                 stored.update((file['hash'], t['sheet']) for t in new_tables)
             else:
                 skipped.append(file)
@@ -816,17 +341,18 @@ def prepare_import(loaded, state, catalog):
             accepted.append(file)
             handled.update((file['hash'], sheet) for sheet in file.get('serviceSheets', []))
             stored.update((file['hash'], t['sheet']) for t in file.get('referenceTables', []))
-    # Index sources once. Never merge two patients merely because names match.
+
     by_source = {}
     for row in loaded['rows']:
         by_source.setdefault((row.get('source_file_hash'), row.get('source_file')), []).append(row)
     incoming = [r for file in accepted for r in ([r for r in by_source.get((file['hash'], file['file']), []) if r.get('source_sheet') in file['serviceSheets']] if 'serviceSheets' in file else by_source.get((file['hash'], file['file']), []))[:file['count']]]
-    rows = [normalize_incoming(row) for row in incoming]
+    price_memory = build_state_price_memory(state, catalog)
+    rows = [normalize_incoming(row, price_memory) for row in incoming]
     known_codes = {c.get('code') for c in catalog if isinstance(c, dict) and c.get('code')}
     discovered = []
     for r in rows:
         code = str(r.get('service_code') or '').strip()
-        is_weekly_or_fixed = str(r.get('order_id') or '').startswith('LOCAL-WK-') or code in FIXED_BY_CODE
+        is_weekly_or_fixed = str(r.get('order_id') or '').startswith(('LOCAL-WK-', 'LOCAL-DK-')) or code in FIXED_BY_CODE or code in price_memory
         if code and code not in known_codes and is_weekly_or_fixed:
             known_codes.add(code)
             fixed_item = FIXED_BY_CODE.get(code)
@@ -838,16 +364,30 @@ def prepare_import(loaded, state, catalog):
                 'price': int(number(r.get('unit_price_vnd')) or 0),
                 'kind': fixed_item['kind'] if fixed_item and fixed_item.get('kind') else infer_service_kind(r.get('service_name', ''), code),
             })
-    checked = validate(state['rows'] + rows, list(catalog) + discovered, suspected_duplicates=True)
-    offset = len(state['rows'])
-    duplicates = [r for r in checked['duplicates'] if r['index'] >= offset]
-    skip = {r['index'] - offset for r in duplicates}
-    retained = [r for i, r in enumerate(rows) if i not in skip]
-    if len(state['rows']) + len(retained) > ROW_LIMIT:
-        raise ValueError(f"Kho dữ liệu tối đa 100.000 dòng; hiện có {len(state['rows'])} dòng. Chưa nhập thêm dữ liệu.")
+    rows_s1 = [r for r in rows if not str(r.get('order_id') or '').startswith('LOCAL-DK-')]
+    rows_s2 = [r for r in rows if str(r.get('order_id') or '').startswith('LOCAL-DK-')]
+    ext_catalog = list(catalog) + discovered
+    checked_s1 = validate(state['rows'] + rows_s1, ext_catalog, suspected_duplicates=True)
+    checked_s2 = validate(ds_rows + rows_s2, ext_catalog, suspected_duplicates=True)
+
+    off_s1 = len(state['rows'])
+    dup_s1 = [r for r in checked_s1['duplicates'] if r['index'] >= off_s1]
+    skip_s1 = {r['index'] - off_s1 for r in dup_s1}
+    ret_s1 = [r for i, r in enumerate(rows_s1) if i not in skip_s1]
+
+    off_s2 = len(ds_rows)
+    dup_s2 = [r for r in checked_s2['duplicates'] if r['index'] >= off_s2]
+    skip_s2 = {r['index'] - off_s2 for r in dup_s2}
+    ret_s2 = [r for i, r in enumerate(rows_s2) if i not in skip_s2]
+
+    retained = ret_s1 + ret_s2
+    duplicates = dup_s1 + dup_s2
+    if len(state['rows']) + len(ret_s1) > ROW_LIMIT or len(ds_rows) + len(ret_s2) > ROW_LIMIT:
+        raise ValueError('Kho dữ liệu tối đa 100.000 dòng mỗi phân vùng. Chưa nhập thêm dữ liệu.')
     scope = revenue_scope(retained, state.get('serviceCalculation'))
+    new_issues = [e for e in checked_s1['issues'] if e['index'] >= off_s1] + [e for e in checked_s2['issues'] if e['index'] >= off_s2]
+    old_conflicts = [e for e in checked_s1['issues'] if e['index'] < off_s1] + [e for e in checked_s2['issues'] if e['index'] < off_s2]
     return dict(classification=dict(included=len(scope['included']), excluded=len(scope['excluded']), pending=len(scope['pending'])),
                 skippedSheets=loaded.get('skippedSheets') or [], referenceTables=[t for f in accepted for t in f.get('referenceTables', [])], rows=retained, files=accepted, skippedFiles=skipped,
-                hashes=list(dict.fromkeys(f['hash'] for f in accepted if f['hash'] not in state['hashes'])), duplicateCount=len(duplicates), readCount=len(loaded['rows']),
-                issues=[e for e in checked['issues'] if e['index'] >= offset],
-                existingConflicts=[e for e in checked['issues'] if e['index'] < offset], discoveredServices=discovered, baseRevision=state['revision'])
+                hashes=list(dict.fromkeys(f['hash'] for f in accepted if f['hash'] not in all_state_hashes)), duplicateCount=len(duplicates), readCount=len(loaded['rows']),
+                issues=new_issues, existingConflicts=old_conflicts, discoveredServices=discovered, baseRevision=state['revision'])

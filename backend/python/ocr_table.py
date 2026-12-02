@@ -15,7 +15,8 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ingestion import FIXED_BY_CODE, FIXED_BY_NAME, header_key, infer_service_group, parse_sheet_week_range
+from price_memory import build_dynamic_lookup, header_key, infer_service_group
+from weekly_sheet import parse_sheet_week_range
 
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
 
@@ -127,7 +128,8 @@ def _parse_vn_int(token: str):
     return val if 0 <= val <= 9_000_000_000_000_000 else None
 
 
-def parse_ocr_table_lines(lines: list[str], filename: str, digest: str, ingested_at: str, date_hint=None):
+def parse_ocr_table_lines(lines: list[str], filename: str, digest: str, ingested_at: str, date_hint=None, known_services=None):
+    by_code, _by_norm, by_name = build_dynamic_lookup(known_services)
     span = date_hint or parse_sheet_week_range(filename, filename)
     today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     week_start, week_end = span if span else (today, today)
@@ -142,13 +144,17 @@ def parse_ocr_table_lines(lines: list[str], filename: str, digest: str, ingested
         if lkey.startswith('tong') or lkey.startswith('chi tieu') or lkey.startswith('doanh thu tb'):
             continue
 
-        matched_fixed = None
-        for code, info in FIXED_BY_CODE.items():
-            if code in line:
-                matched_fixed = info
-                break
+        code_matches = []
+        for code, info in by_code.items():
+            code_text = str(code).strip()
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/-]*', code_text):
+                continue
+            match = re.search(r'(?<!\w)' + re.escape(code_text) + r'(?!\w)', line, re.IGNORECASE)
+            if match:
+                code_matches.append((match.start(), -len(code_text), info))
+        matched_fixed = min(code_matches, key=lambda item: (item[0], item[1]))[2] if code_matches else None
         if not matched_fixed:
-            for nkey, info in FIXED_BY_NAME.items():
+            for nkey, info in sorted(by_name.items(), key=lambda kv: -len(kv[0])):
                 if len(nkey) >= 6 and nkey in lkey:
                     matched_fixed = info
                     break
@@ -275,7 +281,7 @@ def ingest_ocr_payload(payload: dict):
             except OSError:
                 pass
 
-    rows = parse_ocr_table_lines(lines, filename, digest, ingested_at)
+    rows = parse_ocr_table_lines(lines, filename, digest, ingested_at, known_services=payload.get('knownServices'))
     if not rows:
         raise ValueError(f'{filename}: OCR local không tìm thấy dòng bảng số liệu dịch vụ hợp lệ.')
     files = [{

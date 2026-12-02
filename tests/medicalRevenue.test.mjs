@@ -1,11 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {identityReview,patientGroupKey,identityProfile} from '../src/shared/patientIdentity.mjs';
-import {runPythonData} from '../backend/python-data.mjs';
-import {revenueCalculation,serviceCalculation,DEFAULT_SERVICE_KINDS} from '../src/features/reports/serviceCalculation.mjs';
-import {validate} from '../src/features/reports/core.mjs';
-const demo=JSON.parse(readFileSync(new URL('../src/data/service-demo.json',import.meta.url)));
+import {pyIdentityReview as identityReview,pyPatientGroupKey as patientGroupKey,pyIdentityProfile as identityProfile,runPythonData,pyRevenueCalculation as revenueCalculation,pyServiceCalculation as serviceCalculation,pyValidate as validate,DEFAULT_SERVICE_KINDS} from './helpers/pythonDomain.mjs';
+const demo=JSON.parse(readFileSync(new URL('../tests/fixtures/service-demo.json',import.meta.url)));
 const base={...demo.rows.find(r=>r.price_mode==='MUALE'),patient_id:'TEST-PID',patient_name:'Nguyễn Thị A',patient_dob:'1986-10-20',patient_age:40,ordered_at:'2026-10-25',completed_at:'2026-10-25',quantity:1,completed_qty:1,unit_price_vnd:100,completed_gross_vnd:100,completed_net_vnd:100,discount_known:1,discount_vnd:0,in_snapshot:1};
 const row=(n,patch={})=>({...base,order_id:'TEST-'+n,visit_id:'VISIT-'+n,source_row:n+2,...patch});
 const config={serviceKinds:DEFAULT_SERVICE_KINDS,packageTypes:demo.packageTypes};
@@ -73,7 +70,7 @@ test('Identical input rows without HIS order IDs retain distinct source keys for
 });
 test('Confirmed service learning and identity notes persist through authenticated SQLite revisions',async()=>{
  const {createBackend}=await import('../backend/server.mjs');const {createUser}=await import('../backend/auth.mjs');
- const {emptyWorkspace}=await import('../src/features/reports/operationalState.mjs');const {saveCalculationConfig}=await import('../src/features/reports/serviceCalculation.mjs');
+ const {emptyWorkspace}=await import('../shared/domain/operationalState.mjs');const {pySaveCalculationConfig:saveCalculationConfig}=await import('./helpers/pythonDomain.mjs');
  const initial=emptyWorkspace();initial.rows=[row(1),row(2,{service_code:'NEW-US',service_name:'Siêu âm vú 2D'})];
  const app=await createBackend({databasePath:':memory:',initialState:initial,catalog:[{code:base.service_code,name:base.service_name,group:'Khám vú'}]});
  createUser(app.db,{username:'test-editor',password:'Test-Only-123456789',role:'editor'});

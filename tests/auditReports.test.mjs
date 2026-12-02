@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validate,aggregate,normalizeDate} from '../src/features/reports/core.mjs';
-import {normalizeIncomingRows} from '../src/features/reports/importRows.mjs';
+import {spawnSync} from 'node:child_process';
+import {pyValidate as validate,pyAggregate as aggregate,pyNormalizeDate as normalizeDate} from './helpers/pythonDomain.mjs';
 import {grossAmount,businessDate,isTimestamp,sumMoney} from '../src/shared/dataRules.mjs';
-const seed=JSON.parse(fs.readFileSync(new URL('../src/data/seed.json',import.meta.url)));
+const seed=JSON.parse(fs.readFileSync(new URL('../tests/fixtures/seed.json',import.meta.url)));
 const catalog=seed.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng']}));
 const row=()=>structuredClone(seed.CANONICAL[0]);
 const check=changes=>validate([{...row(),...changes}],catalog);
@@ -25,9 +25,9 @@ test('Không đổi thiếu/blank thành 0; không nhận ID số đã mất s�
 test('Đối chiếu gross, net, số lượng và trình tự thời gian từng dòng',()=>{
  for(const c of [{completed_gross_vnd:1},{completed_gross_vnd:NaN},{completed_net_vnd:1},{completed_qty:2},{completed_at:'2026-07-04T10:00:00Z'},{discount_known:0},{status:'HUY'}])assert.equal(check(c).valid.length,0,JSON.stringify(c));
 });
-test('Không sửa ngầm số tiền nguồn khi nhập và không điền sản lượng còn thiếu',()=>{
- const r=row();r.completed_gross_vnd=1;const normalized=normalizeIncomingRows([r],'new.xlsx');assert.equal(normalized[0].completed_gross_vnd,1);assert.equal(validate(normalized,catalog).valid.length,0);
- delete r.completed_qty;delete r.completed_gross_vnd;assert.equal(validate(normalizeIncomingRows([r],'missing.xlsx'),catalog).valid.length,0);
+test('Không chấp nhận số tiền nguồn bị sửa lệch hoặc thiếu sản lượng hoàn thành',()=>{
+ const r=row();r.completed_gross_vnd=1;assert.equal(validate([{...r,source_file:'new.xlsx'}],catalog).valid.length,0);
+ delete r.completed_qty;delete r.completed_gross_vnd;assert.equal(validate([{...r,source_file:'missing.xlsx'}],catalog).valid.length,0);
 });
 test('Cùng bản ghi trong file đổi tên hoặc dòng khác không cộng lại',()=>{
  const r=row(),other={...r,source_file:'different.xlsx',source_row:999,source_file_hash:'new',ingested_at:'2026-07-08T10:00:00Z'};
@@ -50,9 +50,27 @@ test('Phân bổ gói sai hoặc không có mã gói không được cộng',()=
  assert.equal(check({price_mode:'TRONGGOI',package_id:'PKG',package_allocation_vnd:300000}).valid.length,0);
 });
 test('Tổng từng ngày khớp toàn kỳ cho đủ 6 chỉ tiêu và 26 tuần chuẩn',()=>{
- for(const ref of seed.THAM_CHIEU_TUAN){
-  let qty=0,gross=0,net=0,missing=0;const patients=new Set(),visits=new Set();
-  for(let day=ref.week_start;day<ref.week_end_exclusive;){const end=new Date(Date.parse(day)+86400000).toISOString().slice(0,10);const s=aggregate(seed.CANONICAL,catalog,day,end);qty+=s.qty;gross+=s.gross;net+=s.net;missing+=s.missing;s.ordered.forEach(r=>{patients.add(r.patient_id);visits.add(r.visit_id)});day=end;}
-  assert.deepEqual([qty,gross,net,missing,patients.size,visits.size],[ref.completed_qty,ref.completed_gross,ref.known_completed_net,ref.missing_net,ref.patients,ref.visits]);
- }
+ const py=fs.existsSync('.speech-venv/Scripts/python.exe')?'.speech-venv/Scripts/python.exe':'python';
+ const script=[
+  'import json, sys',
+  'from datetime import date, timedelta',
+  'sys.path.insert(0, "backend/python")',
+  'from data_rules import aggregate',
+  'seed = json.load(open("tests/fixtures/seed.json", encoding="utf-8"))',
+  'cat = [{"code": r["Mã dịch vụ mô phỏng"]} for r in seed["DANH_MUC_DV"]]',
+  'for ref in seed["THAM_CHIEU_TUAN"]:',
+  '  qty = gross = net = missing = 0',
+  '  patients, visits = set(), set()',
+  '  d = date.fromisoformat(ref["week_start"])',
+  '  end_all = date.fromisoformat(ref["week_end_exclusive"])',
+  '  while d < end_all:',
+  '    nxt = d + timedelta(days=1)',
+  '    s = aggregate(seed["CANONICAL"], cat, d.isoformat(), nxt.isoformat())',
+  '    qty += s["qty"]; gross += s["gross"]; net += s["net"]; missing += s["missing"]',
+  '    for r in s["ordered"]: patients.add(r["patient_id"]); visits.add(r["visit_id"])',
+  '    d = nxt',
+  '  assert [qty, gross, net, missing, len(patients), len(visits)] == [ref["completed_qty"], ref["completed_gross"], ref["known_completed_net"], ref["missing_net"], ref["patients"], ref["visits"]]',
+ ].join('\n');
+ const res=spawnSync(py,['-c',script],{encoding:'utf8'});
+ assert.equal(res.status,0,res.stderr);
 });

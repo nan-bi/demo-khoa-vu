@@ -1,9 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {calculationStatus} from '../src/features/reports/calculationStatus.mjs';
-import {validate} from '../src/features/reports/core.mjs';
-import {breastAggregate} from '../src/features/reports/breastRevenue.mjs';
+import {pyCalculationStatus as calculationStatus,pyValidate as validate,pyBreastAggregate as breastAggregate} from './helpers/pythonDomain.mjs';
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/python-phase2-golden.json',import.meta.url)));
 function run(rows,from='2026-11-01',to='2026-12-01',imports=[]){
  const state={rows,excluded:[],imports,serviceCalculation:fixture.config};

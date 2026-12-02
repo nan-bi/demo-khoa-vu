@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {compareRevenue,calculationInput,runPythonRevenue} from '../backend/python-revenue.mjs';
-import {DEFAULT_SERVICE_KINDS,revenueCalculation,selectRevenueRows} from '../src/features/reports/serviceCalculation.mjs';
+import {compareRevenue,calculationInput,runPythonRevenue} from '../backend/python-data.mjs';
+import {DEFAULT_SERVICE_KINDS,revenueCalculation} from '../shared/domain/calculationPayload.mjs';
+import {pySelectRevenueRows as selectRevenueRows} from './helpers/pythonDomain.mjs';
 import {createBackend} from '../backend/server.mjs';
 import {createUser} from '../backend/auth.mjs';
-const demo=JSON.parse(readFileSync(new URL('../src/data/service-demo.json',import.meta.url)));
+const demo=JSON.parse(readFileSync(new URL('../tests/fixtures/service-demo.json',import.meta.url)));
 const config={packageTypes:demo.packageTypes,serviceKinds:DEFAULT_SERVICE_KINDS};
 const retail=demo.rows.find(r=>r.service_code==='SYN-DV008'&&r.price_mode==='MUALE');
 const packaged=demo.rows.find(r=>r.service_code==='SYN-DV008'&&r.price_mode==='TRONGGOI');

@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('ultrasound_eval',ROOT/'scripts/evaluate-ultrasound-speech.py')
+spec=importlib.util.spec_from_file_location('ultrasound_eval',ROOT/'scripts/eval/evaluate-ultrasound-speech.py')
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 class EvaluationTests(unittest.TestCase):
     def test_split_by_case_deterministic(self):
@@ -27,7 +27,7 @@ class EvaluationTests(unittest.TestCase):
         s=m.summarize(rows);self.assertEqual(s['wer'],100);self.assertEqual(s['false_speech'],1)
 class ReportTests(unittest.TestCase):
     def test_anchor_flags_separate_side_negation_and_units(self):
-        spec=importlib.util.spec_from_file_location('ultrasound_report_risk',ROOT/'scripts/report-ultrasound-evaluation.py')
+        spec=importlib.util.spec_from_file_location('ultrasound_report_risk',ROOT/'scripts/eval/report-ultrasound-evaluation.py')
         report=importlib.util.module_from_spec(spec);spec.loader.exec_module(report)
         rows=[dict(id='a',reference='vú trái không có khối',anchors='vú trái|không có khối|bi rát bốn a~bi rads 4a|mười hai mi li mét',missing_anchors='vú trái | mười hai mi li mét')]
         flags=report.anchor_risks(rows)
@@ -36,7 +36,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(flags['BI-RADS']['missing_groups'],0)
         self.assertEqual(flags['Số / đơn vị / thời gian']['missing_groups'],1)
     def test_paired_bootstrap_stays_paired_by_case(self):
-        spec=importlib.util.spec_from_file_location('ultrasound_report',ROOT/'scripts/report-ultrasound-evaluation.py')
+        spec=importlib.util.spec_from_file_location('ultrasound_report',ROOT/'scripts/eval/report-ultrasound-evaluation.py')
         report=importlib.util.module_from_spec(spec);spec.loader.exec_module(report)
         baseline=[dict(case_id='a',reference='a',word_edits=1,ref_words=1),dict(case_id='b',reference='b',word_edits=1,ref_words=1)]
         improved=[dict(case_id='b',reference='b',word_edits=0,ref_words=1),dict(case_id='a',reference='a',word_edits=0,ref_words=1)]

@@ -19,6 +19,6 @@ export async function loadReviews(){const next=await request('/api/reviews');if(
 export async function saveBackendReview(expectedRevision,key,value){reviews=await request('/api/reviews',{method:'PUT',body:JSON.stringify({expectedRevision,key,value})});return backendReviews();}
 export async function saveWorkspace(expectedRevision,mutate){
  const current=await loadWorkspace();if(current.revision!==expectedRevision)throw Error('Dữ liệu đã thay đổi ở phiên khác. Tải lại trước khi lưu.');
- const next=mutate(structuredClone(current));
+ const next=await mutate(structuredClone(current));
  cache=await request('/api/workspace',{method:'PUT',body:JSON.stringify({expectedRevision,state:next})});return structuredClone(cache);
 }

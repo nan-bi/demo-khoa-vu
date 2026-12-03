@@ -1,6 +1,6 @@
 # Gap Analysis — Báo cáo, đề xuất và code giống/khác nhau ở đâu
 
-> Status: v1.1 · 19/11/2026 · Đối chiếu ba lớp: (1) quan sát trong báo cáo ngày, (2) đề xuất ĐX 30/10 và các báo cáo tuần, (3) mã nguồn tại `a03239e` (logic tính toán không đổi so với `c352f04`). Quy tắc chi tiết: [BUSINESS_RULES.md](BUSINESS_RULES.md).
+> Status: v1.2 · 28/11/2026 · Đối chiếu ba lớp: (1) quan sát trong báo cáo ngày, (2) đề xuất ĐX 30/10 và các báo cáo tuần, (3) mã nguồn bản 28/11 (`9f11af1`, MN 28/11). Các điểm L1–L6, T1–T12 đã đọc lại trên bản 28/11: **chưa thay đổi**. Quy tắc chi tiết: [BUSINESS_RULES.md](BUSINESS_RULES.md).
 
 ## 1. Tóm tắt
 
@@ -9,9 +9,12 @@
 | Khớp | 10 | Code đã làm đúng điều báo cáo ghi nhận |
 | Lệch | 6 | Code làm khác điều báo cáo ghi nhận; có thể ra số sai |
 | Thiếu | 12 | Báo cáo đã ghi nhận nhu cầu, code chưa có |
-| Vượt phạm vi | 4 | Code có, nhưng báo cáo gần đây đã thu hẹp hoặc hoãn |
+| Vượt phạm vi | 6 | Code có, nhưng báo cáo gần đây đã thu hẹp, hoãn hoặc chưa ghi nhu cầu |
+| Tài liệu ≠ code | 5 | Đọc code 28/11: code làm khác điều README, tài liệu kỹ thuật hoặc giao diện mô tả ([§9](#9-khác-biệt-giữa-tài-liệu-và-code-đọc-code-2811)) |
 
 Kết luận: phần **khung** (nhập, truy vết, chốt số, đối soát, xuất file) khớp tốt với nhu cầu. Phần **quy tắc** và **mẫu đầu ra** lệch nhiều nhất, vì quy tắc thật được ghi nhận dần từ 31/10 đến 16/11, sau khi code đã định hình.
+
+Đọc lại code 28/11: phần thêm mới từ 19/11 chủ yếu là kiểm tra dữ liệu (định danh PID, đơn giá bất thường), doanh thu toàn khoa, sao lưu, bảo mật và hậu xử lý speech. Chưa có thay đổi nào cho các điểm Lệch và Thiếu.
 
 ## 2. Khớp
 
@@ -32,11 +35,11 @@ Kết luận: phần **khung** (nhập, truy vết, chốt số, đối soát, x
 
 | # | Báo cáo ghi nhận | Code đang làm | Hệ quả | Ưu tiên |
 |---|---|---|---|---|
-| L1 | Phạm vi hiện hành: danh mục dịch vụ vú ([BREAST_SERVICES.md](BREAST_SERVICES.md), BR-02; mẹo chữ "vú" chỉ để gợi ý dòng mới), loại bác sĩ IVF (BR-03), nhuộm hoá mô theo khoa thực hiện (BR-04) | Theo cặp khoa chỉ định–thực hiện; chỉ tính khi khoa chỉ định là Vú | Bỏ sót ca khoa khác chỉ định dịch vụ vú; không áp được IVF | Cao |
-| L2 | Tổng doanh thu 4 phần: ngoại trú, nội trú, SKTQ, upsale; chuyên khoa khác = Tổng − (tầng 3 + SKTQ) (BC 16/11) | Tổng theo "giá × số lượng đã cấu hình" trên dòng nhập | Tổng không cùng cấu trúc slide 2 | Cao |
+| L1 | Phạm vi hiện hành: danh mục dịch vụ vú ([BREAST_SERVICES.md](BREAST_SERVICES.md), BR-02; mẹo chữ "vú" chỉ để gợi ý dòng mới), loại bác sĩ IVF (BR-03), nhuộm hoá mô theo khoa thực hiện (BR-04) | Theo cặp khoa chỉ định–thực hiện; chỉ tính khi khoa chỉ định là Nhóm A. 28/11 không đổi; khối doanh thu toàn khoa mới (PRD F16) cho xem riêng luồng "khoa khác chỉ định, Nhóm A thực hiện", nhưng luồng này vẫn không vào phạm vi Nhóm A | Bỏ sót ca khoa khác chỉ định dịch vụ vú; không áp được IVF | Cao |
+| L2 | Tổng doanh thu 4 phần: ngoại trú, nội trú, SKTQ, upsale; chuyên khoa khác = Tổng − (khu A + SKTQ) (BC 16/11) | Tổng theo "giá × số lượng đã cấu hình" trên dòng nhập | Tổng không cùng cấu trúc slide 2 | Cao |
 | L3 | 4 gói SLUT 1–4; SLUT 3–4 có MRI (BC 30/10) | Chỉ có SKTQ, SLUT 1, SLUT 2, "gói khác" | SLUT 3–4 và MRI trong gói bị tính như lẻ | Trung bình |
 | L4 | Nội trú tính tuần ra viện; khách còn nằm chuyển tuần sau (BC 02/11, 03/11) | Lọc theo ngày hoàn thành | Có thể lệch kỳ, đúng loại lỗi bị hỏi ở giao ban 03/11 | Trung bình |
-| L5 | Mẫu PPT thật ~9 slide: doanh thu, SKTQ, upsale, BSLS, lượt khám BSLS, CLS tầng 3, phẫu thuật–can thiệp, CV CĐHA, slide cố định (BC 02/11) | 8 slide: tổng quan, chi tiết dịch vụ, doanh thu, phân loại, đối soát, nghiệp vụ chờ xác nhận | Thư ký vẫn phải tự làm slide giao ban; chưa giảm được 167 phút | Cao |
+| L5 | Mẫu PPT thật ~9 slide: doanh thu, SKTQ, upsale, BSLS, lượt khám BSLS, CLS khu A, phẫu thuật–can thiệp, CV CĐHA, slide cố định (BC 02/11) | 8 slide: tổng quan, chi tiết dịch vụ, doanh thu, phân loại, đối soát, nghiệp vụ chờ xác nhận | Thư ký vẫn phải tự làm slide giao ban; chưa giảm được 167 phút | Cao |
 | L6 | SA lấy OH làm gốc; file Export OH có sẵn một cột 4 nhóm: tổng, SKTQ, OPD + IPD, pack OPD (BC 16/11) | Chưa đọc cột nhóm khách này | Không dùng được file đầu vào ổn định nhất | Trung bình |
 
 ## 4. Thiếu
@@ -63,6 +66,8 @@ Kết luận: phần **khung** (nhập, truy vết, chốt số, đối soát, x
 | V1 | Hành trình người bệnh liên khoa, luồng phòng (`journeys/`, `patients/`) | BC 05/11: dự án đã thu hẹp vào chuẩn hoá Excel tuần và slide giao ban; luồng tiếp đón/khám ngoài phạm vi (BC 03/11, 04/11) | Ẩn khỏi bản demo, ghi là hướng sau |
 | V2 | Speech hoàn chỉnh (thu, chép, lưu, kết quả) | BC 10/11, 16/11 ghi speech "chưa ưu tiên"; nay nhóm đã chốt làm tiếp (check trùng: trùng một phần, được tiếp tục) | Không còn vượt phạm vi; bổ sung bộ dữ liệu giả: [SPEECH_DATASET_PLAN.md](SPEECH_DATASET_PLAN.md) |
 | V3 | Trang thu mẫu giọng (`speech-training`) | Ghi âm bác sĩ/người bệnh cần đồng ý (quy định chương trình) | Dùng để người thân đọc mẫu giả, có giấy đồng ý; đổi mã người đọc `BS01` → `NT01` |
+| V5 | Hàm nhận diện 7 nhóm dịch vụ từ lời đọc (từ khoá); README của code mô tả là "tự động nhận diện" | Báo cáo chưa ghi nhu cầu này; hàm chưa gắn vào giao diện hay tính doanh thu (MN 28/11) | Không trình bày như tính năng đã có |
+| V6 | Script tinh chỉnh PhoWhisper (LoRA) và hướng dẫn thu 200–500 câu giọng bác sĩ tại phòng khám (tài liệu kỹ thuật 25/11) | Ràng buộc hiện tại: chỉ người thân đọc văn bản giả lập; ghi âm thật cần đồng ý và chỉ cấp ở gate cuối ([PROJECT_BRIEF.md §4](PROJECT_BRIEF.md) mục 5) | Ghi nhận khác biệt với ràng buộc; nhóm thống nhất trước khi thu ([RISK_ANALYSIS.md R19](RISK_ANALYSIS.md)) |
 | V4 | Web app nhiều cổng, Node + Python | Báo cáo 02/11, 16/11 đề xuất nhiều việc làm ngay trong Excel (Paste Link, SUMIFS, Freeze Panes, bảng nhật ký upsale) | Tách hai lớp đề xuất: "làm ngay trong Excel" và "công cụ của nhóm" |
 
 ## 6. Đề xuất ban đầu ĐX 30/10 so với hiện tại
@@ -79,11 +84,11 @@ Kết luận: phần **khung** (nhập, truy vết, chốt số, đối soát, x
 
 | # | Nội dung | Báo cáo A | Báo cáo B | Cách xử lý |
 |---|---|---|---|---|
-| M1 | Phạm vi doanh thu | Service line / bác sĩ Vú (31/10) | Dịch vụ vú tính cho Khoa Vú dù khoa nào chỉ định; thư ký nhận ra bằng mẹo chữ "vú" (02/11) | **Đã xử lý:** dùng bản 02/11; phạm vi theo danh mục dịch vụ ([BREAST_SERVICES.md](BREAST_SERVICES.md)), chờ khoa duyệt |
+| M1 | Phạm vi doanh thu | Service line / bác sĩ Nhóm A (31/10) | Dịch vụ vú tính cho Nhóm A dù khoa nào chỉ định; thư ký nhận ra bằng mẹo chữ "vú" (02/11) | **Đã xử lý:** dùng bản 02/11; phạm vi theo danh mục dịch vụ ([BREAST_SERVICES.md](BREAST_SERVICES.md)), chờ khoa duyệt |
 | M2 | Tổng doanh thu | Ngoại trú + nội trú (02/11) | 4 phần gồm SKTQ, upsale (16/11) | **Đã xử lý:** dùng bản 16/11; còn xác minh upsale |
 | M3 | SA 2 bên lẻ | Trừ gói và SKTQ (02/11) | Trừ thêm chuyên khoa khác (16/11) | **Đã xử lý:** dùng bản 16/11 |
 | M4 | Thời gian báo cáo | ~290 phút (T2) | Kéo dài 2 ngày, gồm cuối tuần (16/11) | Đo lại bằng nhật ký thời gian liên tục |
-| M5 | Tầng của phòng siêu âm 04/11 | Tiêu đề "Khoa Vú" | Thân bài "tầng 4, cần xác minh" | Sửa báo cáo gốc |
+| M5 | Tầng của phòng siêu âm 04/11 | Tiêu đề "Nhóm A" | Thân bài "khu B, cần xác minh" | Sửa báo cáo gốc |
 | M6 | Số đo speech | Đoạn đọc–ghi (09/11, 10/11) | Cả lượt (04/11), khám xong → in (11/11) | Thống nhất mốc đo |
 | M7 | Kết quả check trùng | Đánh giá theo dự án gộp; phần trùng là speech | Đề tài doanh thu cũng mang nhãn trùng | **Đã xử lý:** đúng theo dự án gộp. Khi trình bày, tách rõ hai module và giá trị riêng |
 | M8 | Trạng thái prototype | "Chưa làm bản thử" (T2, 12/11) | Code dashboard có từ 11/11; `prototype-local-v8` ghi model 31/10 | Trình bày trung thực mốc thời gian với mentor |
@@ -96,3 +101,15 @@ Kết luận: phần **khung** (nhập, truy vết, chốt số, đối soát, x
 3. L3 thêm SLUT 3–4; T6 số nhận từ bên ngoài.
 4. T1–T3 chuyển kỳ, ghi chú biến động, đơn vị đếm → 3 điểm bị hỏi ở giao ban 03/11.
 5. Speech: bộ dữ liệu giả ([SPEECH_DATASET_PLAN.md](SPEECH_DATASET_PLAN.md)), rồi T10 cảnh báo bên vú, T11 khung Kỹ thuật – Mô tả – Kết luận.
+
+## 9. Khác biệt giữa tài liệu và code (đọc code 28/11)
+
+PM/BA đọc code bản `9f11af1` và thử trực tiếp một số hàm ngày 28/11 (MN 28/11). Bảng chỉ ghi chỗ mô tả và code khác nhau; việc có sửa hay không do Tech Lead quyết định.
+
+| # | Điểm | Tài liệu / giao diện ghi | Code thực tế (28/11) | Hệ quả có thể xảy ra |
+|---|---|---|---|---|
+| C1 | Ngưỡng tin cậy 75% của AI phân loại doanh thu | BCKT 26/11, tài liệu kỹ thuật: dòng có điểm tin cậy < 75% tự gắn cờ cần kiểm tra | Cờ < 75% chỉ áp cho dòng có nguồn "AI gợi ý"; dòng loại này luôn chưa có nhãn nên đã nằm trong hàng chờ | Ngưỡng 75% không gắn cờ thêm dòng nào |
+| C2 | Hậu xử lý speech | README: chỉ sửa lỗi chép rõ ràng, không tự sửa nội dung lâm sàng | "à không", "ừm", "nhé"… bị loại như từ đệm (có ghi log). Thử 28/11: "kích thước 12 à không 13 mm" → "kích thước 12 13 mm" | Mất dấu hiệu bác sĩ tự sửa số; người soát thấy hai số liền nhau |
+| C3 | Sao lưu một tệp (26/11) | Giao diện: sao lưu và khôi phục toàn bộ kho | Tệp JSON chứa toàn bộ kho: dòng nguồn, PID, họ tên, ngày sinh, ghi chú; không mã hoá | Lộ dữ liệu nếu tệp lưu hoặc gửi sai chỗ khi đã dùng dữ liệu thật ([RISK_ANALYSIS.md R20](RISK_ANALYSIS.md)) |
+| C4 | Số kiểm thử và mô tả trong README, tài liệu kỹ thuật | 286 test Node / 99 test Python; "≥ 99,99%"; WER ~5–6% sau tinh chỉnh; "tự động nhận diện 7 nhóm dịch vụ" | Chạy lại 28/11: 283 / 91 test đạt; chưa có số đo cho "≥ 99,99%" và WER sau tinh chỉnh; hàm nhận diện 7 nhóm chưa gắn vào giao diện (V5) | Bị dẫn lại như kết quả khi nộp ([RISK_ANALYSIS.md R21](RISK_ANALYSIS.md)). Hồ sơ BA chỉ dẫn số ở [PRD.md §2.3](PRD.md) |
+| C5 | "Độ tin cậy %" trên màn hình speech | Giao diện: "Độ tin cậy" | Ước tính từ chỉ số nội bộ của mô hình; khi hậu xử lý có sửa thì lấy 96% trừ 5–6% mỗi chỗ sửa (thấp nhất 60%) | Người dùng có thể đọc là xác suất bản chép đúng |

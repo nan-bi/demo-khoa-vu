@@ -1,6 +1,6 @@
 # Data Dictionary — File nguồn và trường dữ liệu
 
-> Status: v2 · 19/11/2026 · Nguồn: T2 (trường cần giả lập), báo cáo ngày, và schema nhập của code (`importSchema.mjs`, `ingestion.py`). Mọi dữ liệu trong repo là giả lập.
+> Status: v2.1 · 28/11/2026 · Nguồn: T2 (trường cần giả lập), báo cáo ngày, và schema nhập của code bản 28/11 (`importSchema.mjs`, `ingestion.py`, `patientIdentity.mjs`; MN 28/11). Mọi dữ liệu trong repo là giả lập.
 
 ## 1. File đầu vào
 
@@ -15,7 +15,7 @@ Số liệu **không có trong hai file trên** được nhập riêng, ghi ngà
 
 | # | Số liệu | Ai cung cấp | Nguồn |
 |---|---|---|---|
-| M1 | File SKTQ tầng 4, khu 7 tầng (BI-RADS, X-quang, X-quang ≥ 40 tuổi) | Bộ phận SKTQ | BC 31/10, 16/11 |
+| M1 | File SKTQ khu B, khu C (BI-RADS, X-quang, X-quang ≥ 40 tuổi) | Bộ phận SKTQ | BC 31/10, 16/11 |
 | M2 | Upsale | Hành chính | BC 16/11 |
 | M3 | Chỉ định khác (Tên bác sĩ, Ngày, Mã dịch vụ, Ngày làm, Tiền) | Bác sĩ tự nhập | BC 02/11 |
 | M4 | Nội trú (tổng, giường, dược, VTTH thường, VTTH y tế; ngày ra viện) | Thư ký tra bill | BC 31/10, 02/11 |
@@ -28,7 +28,7 @@ Số liệu **không có trong hai file trên** được nhập riêng, ghi ngà
 | `DATA_KHOAVU_GIALAP_SO_LIEU.xlsx` | 2.700 dòng chỉ định, 87 dịch vụ; 9 sheet (CANONICAL, DANH_MUC_DV, RAW_NGUON, GIAO_DICH, GOI_PHAN_BO, NHAN_CHUAN, MAU_MAPPING, BAO_CAO_DV, THAM_CHIEU_TUAN). Mã khách, mã dịch vụ, giá đều giả lập | GATE1; `data_gialap/` |
 | `CHI_DINH_LIEN_KHOA.csv`, `KET_QUA_TRA_VE_KHOA_VU.csv`, `KET_LUAN_BENH_AN_KHOA_VU.csv` | Dữ liệu giả lập ngày 30/10: chỉ định liên khoa, kết quả trả về, kết luận | `data_gialap/` |
 | `ket-qua.csv` | Kết quả kiểm thử speech: 486 đoạn giọng máy, câu chuẩn, bản nhận dạng, số từ sai, từ khoá bị mất (bên vú, phủ định…) | KQ 15/11 |
-| Bảng giá công khai VMTC (T1/2026) | Có trong `tailieu/`; code hiện **chưa dùng**. Repo cũ từng dùng bảng giá công khai làm giá giả lập (GĐ-04) | `tailieu/` |
+| Bảng giá công khai (T1/2026) | Lưu ngoài repo; code hiện **chưa dùng**. Repo cũ từng dùng bảng giá công khai làm giá giả lập (GĐ-04) | Tài liệu nội bộ của nhóm |
 
 ## 2. Trường chuẩn hoá (lớp Nhập)
 
@@ -40,6 +40,9 @@ Mỗi dòng là một lượt dịch vụ. Tên trường theo code hiện tại
 | `his_order_id` | chuỗi | Mã chỉ định trên HIS | Không | Thấp | |
 | `visit_id` | chuỗi | Mã lượt khám | Có | Trung bình | Đếm lượt |
 | `patient_id` | chuỗi | PID | Có | **Cao** | Chỉ dùng làm khoá; giả lập bằng mã ngẫu nhiên; không đưa lên slide |
+| `patient_name` | chuỗi | Họ tên người bệnh | Không | **Cao** | Thêm 28/11. Nhận cột "Họ tên", "Họ và tên", "Tên bệnh nhân". So khớp giữ dấu, không bỏ dấu để gộp tên gần giống. Dùng để kiểm tra PID (BUSINESS_RULES CR-03), không dùng để huấn luyện AI |
+| `patient_dob` | ngày | Ngày sinh đầy đủ | Không | **Cao** | Thêm 28/11. Nhận "Ngày sinh", "Ngày tháng năm sinh"; dạng dd/mm/yyyy hoặc yyyy-mm-dd. Năm sinh đơn lẻ không thay ngày sinh |
+| `patient_age` | số | Tuổi tại ngày chỉ định | Không | Trung bình | Thêm 28/11. Số nguyên 0–130; phải khớp ngày sinh, nếu không thì cảnh báo |
 | `service_code`, `service_name` | chuỗi | Dịch vụ | Có | Thấp | `service_code` đối chiếu danh mục dịch vụ vú (BR-02, [BREAST_SERVICES.md](BREAST_SERVICES.md)); chữ "vú" trong tên chỉ để gợi ý |
 | `ordering_dept`, `performing_dept` | chuỗi | Khoa chỉ định, khoa thực hiện | Có | Thấp | Code phân loại theo cặp này |
 | `ordering_doctor_id/_name`, `performing_doctor_id/_name` | chuỗi | Bác sĩ chỉ định, thực hiện | Không | Trung bình | Cần cho BR-03 (IVF), CV bác sĩ |
@@ -64,8 +67,8 @@ Mỗi dòng là một lượt dịch vụ. Tên trường theo code hiện tại
 |---|---|---|
 | `payment_status` (Paid/Unpaid) | BR-10: Unpaid vẫn tính vào số lượng và doanh thu; lý do Report và OH lệch | BC 31/10, 02/11; PM/BA 18/11 |
 | `is_revisit` (tái khám) | BR-07, giá khác | BC 02/11 |
-| `patient_source` (PK Vú / chuyên khoa khác / SKTQ) | Slide CLS tầng 3, chuyên khoa khác | BC 02/11 |
-| `performing_location` (tầng 3 / tầng 4 / khu 7 tầng) | SKTQ, chuyên khoa khác = Tổng − (tầng 3 + SKTQ) | BC 16/11 |
+| `patient_source` (PK Nhóm A / chuyên khoa khác / SKTQ) | Slide CLS khu A, chuyên khoa khác | BC 02/11 |
+| `performing_location` (khu A / khu B / khu C) | SKTQ, chuyên khoa khác = Tổng − (khu A + SKTQ) | BC 16/11 |
 | `is_vip` | Xử lý ca bác sĩ khoa khác khám | BC 02/11 |
 | `admit_at`, `discharge_at` | Nội trú tính tuần ra viện | BC 02/11 |
 | `upsale_origin_service` | Upsale phát sinh từ siêu âm (X-quang ≥ 40 tuổi) | BC 12/11, 16/11 |
@@ -83,7 +86,18 @@ Mỗi dòng là một lượt dịch vụ. Tên trường theo code hiện tại
 | Bộ dữ liệu giả: văn bản mẫu kết quả | Repo (`speech-training/`) | Thấp | Sinh từ cấu trúc quan sát, giá trị ngẫu nhiên, không có ca thật |
 | Bộ dữ liệu giả: bản thu giọng người thân | Ngoài Git, lưu máy nhóm | Trung bình (giọng nói là dữ liệu cá nhân) | Có giấy đồng ý; không công khai: [SPEECH_DATASET_PLAN.md](SPEECH_DATASET_PLAN.md) |
 
+## 3a. Nơi lưu dữ liệu dashboard
+
+| Dữ liệu | Lưu ở đâu | Nhạy cảm | Ghi chú |
+|---|---|---|---|
+| Nguồn nhập, cấu hình, bản chốt, tài khoản, nhật ký | SQLite trên máy chạy backend | **Cao** | Chế độ có đăng nhập |
+| Kho dữ liệu khi chạy không có backend | Bộ nhớ trình duyệt (IndexedDB), từ 26/11 | **Cao** | Chỉ trên máy và trình duyệt đó |
+| Ghi chú định danh (PID trùng, đã xem xét) | Cấu hình và lịch sử của kho | **Cao** | Thêm 28/11; ghi chú không tự gộp hay xoá dòng |
+| Tệp sao lưu một chạm | Tệp JSON người dùng tải về | **Cao** | Thêm 26/11. Chứa toàn bộ kho kể cả PID, họ tên, ngày sinh; không mã hoá ([RISK_ANALYSIS.md R20](RISK_ANALYSIS.md)) |
+
 ## 4. Quy tắc bảo mật dữ liệu
 
 - Theo quy định chương trình: giai đoạn này chỉ dùng dữ liệu giả lập hoặc công khai.
 - Bệnh hiếm, nhóm rất nhỏ có thể làm lộ danh tính: gộp hoặc ẩn nhóm dưới 5 ca khi báo cáo ra ngoài khoa (BC 30/10).
+- Tệp sao lưu chứa dữ liệu định danh: giai đoạn này chỉ tạo từ dữ liệu giả lập; không đưa vào Git, không gửi ra ngoài máy nhóm.
+- Bộ dữ liệu huấn luyện AI phân loại chỉ dùng tên dịch vụ và nhãn; không dùng PID, họ tên, ngày sinh, số tiền (MN 28/11).

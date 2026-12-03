@@ -20,10 +20,10 @@
 flowchart LR
   subgraph Nguon[Nguồn]
     R[Report web]
-    OH[HIS Orion Health]
+    OH[HIS (OH)]
     EMR[EMR]
     EF[eForm]
-    SK[File SKTQ tầng 4, khu 7 tầng]
+    SK[File SKTQ khu B, khu C]
     Q[Quầy: số gói]
     HC[Hành chính: upsale]
     BS[Bác sĩ: chỉ định khác, lượt khám]

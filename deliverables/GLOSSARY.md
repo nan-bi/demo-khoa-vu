@@ -1,6 +1,6 @@
 # Glossary — Thuật ngữ và viết tắt
 
-> Status: v1 · 19/11/2026 · Cho mentor VinUni và người ngoài khoa đọc bộ tài liệu. Cột **Loại**: **Chung** = kiến thức phổ thông hoặc chuẩn công khai, tra được · **Nội bộ** = cách gọi tại khoa hoặc trong nhóm, lấy từ báo cáo quan sát và code, **cần khoa xác nhận** nếu dùng ra ngoài.
+> Status: v1.1 · 28/11/2026 · Cho mentor chương trình và người ngoài khoa đọc bộ tài liệu. Cột **Loại**: **Chung** = kiến thức phổ thông hoặc chuẩn công khai, tra được · **Nội bộ** = cách gọi tại khoa hoặc trong nhóm, lấy từ báo cáo quan sát và code, **cần khoa xác nhận** nếu dùng ra ngoài.
 
 ## 1. Y khoa và bệnh viện
 
@@ -13,16 +13,15 @@
 | BSLS | Bác sĩ lâm sàng (bác sĩ khám trực tiếp, ra chỉ định) | Chung | Slide "BSLS", "lượt khám BSLS" |
 | CĐHA | Chẩn đoán hình ảnh (siêu âm, X-quang, MRI…) | Chung | "CV bác sĩ CĐHA" |
 | CK | Chuyên khoa | Chung | "CK lẻ" trong code = dịch vụ chuyên khoa mua lẻ |
-| CLS | Cận lâm sàng: xét nghiệm, chẩn đoán hình ảnh và các thăm dò hỗ trợ chẩn đoán | Chung | Slide "CLS tầng 3"; phiếu khám không tính vào CLS (BR-11) |
-| ĐKQT | Đa khoa Quốc tế (Bệnh viện ĐKQT Vinmec Times City) | Chung | |
+| CLS | Cận lâm sàng: xét nghiệm, chẩn đoán hình ảnh và các thăm dò hỗ trợ chẩn đoán | Chung | Slide "CLS khu A"; phiếu khám không tính vào CLS (BR-11) |
 | IPD / OPD | *Inpatient / Outpatient Department*: nội trú / ngoại trú | Chung | Một trong 4 nhóm khách của file Export OH (BR-06) |
 | pack OPD | Ngoại trú theo gói | Nội bộ | Tên nhóm khách trong file Export OH (BC 16/11); nghĩa chính xác cần xác nhận |
-| IVF | Thụ tinh trong ống nghiệm (*In Vitro Fertilization*) | Chung | Chỉ định của bác sĩ IVF không tính cho Khoa Vú (BR-03) |
+| IVF | Thụ tinh trong ống nghiệm (*In Vitro Fertilization*) | Chung | Chỉ định của bác sĩ IVF không tính cho Nhóm A (BR-03) |
 | MRI | Chụp cộng hưởng từ | Chung | Có trong Gói 3, Gói 4 |
 | Nhuộm hoá mô | Nhuộm hoá mô miễn dịch: kỹ thuật giải phẫu bệnh trên mẫu mô | Chung | Khoa thực hiện hưởng doanh thu (BR-04) |
 | Nội trú / ngoại trú | Người bệnh nằm viện / khám rồi về trong ngày | Chung | |
 | SA | Siêu âm | Chung | |
-| SKTQ | Sức khoẻ tổng quát (khám sức khoẻ tổng quát) | Chung | Ở Khoa Vú: khách SKTQ được siêu âm/X-quang vú tại tầng 4 và khu 7 tầng |
+| SKTQ | Sức khoẻ tổng quát (khám sức khoẻ tổng quát) | Chung | Ở Nhóm A: khách SKTQ được siêu âm/X-quang vú tại khu B và khu C |
 | Tái khám | Lượt khám tiếp theo của người bệnh cũ | Chung | Cách khoa xác định để áp giá tái khám (≥ 2 lượt) cần xác nhận (BR-07) |
 | Tiểu phẫu | Thủ thuật ngoại khoa nhỏ | Chung | Chỗ lệch "tiểu phẫu 2 vs 1" ở giao ban 03/11 |
 | VTTH | Vật tư tiêu hao | Chung | Nội trú trừ VTTH thường và VTTH y tế (BR-09) |
@@ -48,7 +47,7 @@
 | Viết tắt / thuật ngữ | Nghĩa | Loại | Ghi chú |
 |---|---|---|---|
 | HIS | *Hospital Information System*: hệ thống thông tin bệnh viện | Chung | |
-| OH | **Orion Health**, HIS đang dùng tại bệnh viện | Nội bộ | T1, BC 05/11 |
+| OH | Tên viết tắt của HIS đang dùng tại bệnh viện | Nội bộ | T1, BC 05/11 |
 | EMR | *Electronic Medical Record*: bệnh án điện tử | Chung | Dùng để đếm lượt khám (BR-16) |
 | PACS | *Picture Archiving and Communication System*: hệ thống lưu trữ và truyền ảnh y khoa | Chung | Lưu ảnh đầu/cuối của ca siêu âm (BC 10/11) |
 | eForm | Biểu mẫu điện tử của bệnh viện | Nội bộ | Dùng tra danh sách nội trú (BC 31/10) |
@@ -66,12 +65,12 @@
 | Gói 1–4 / **SLUT 1–4** | 4 gói khám cơ bản của khoa. Báo cáo quan sát gọi là "Gói 1–4"; code và nhóm gọi là SLUT 1–4. Thành phần: [BUSINESS_RULES.md §4](BUSINESS_RULES.md) | Nội bộ | BC 30/10. Nhóm hiểu **SLUT = sàng lọc ung thư** (PM/BA, 18/11), **cần khoa xác nhận**; khi trình bày với khoa nên ghi "Gói 1–4 (SLUT)" |
 | Chỉ định lẻ / dịch vụ lẻ | Dịch vụ khách mua riêng, không nằm trong gói hay SKTQ | Nội bộ | BC 30/10 |
 | Chỉ định khác | Chỉ định bác sĩ tự nhập vào file khoa (tên bác sĩ, ngày, mã, tiền) | Nội bộ | BR-15 |
-| Chuyên khoa khác | Phần doanh thu = Tổng − (tầng 3 + SKTQ) | Nội bộ | BR-13 |
-| Upsale | Chỉ định thêm cho khách SKTQ do bác sĩ Khoa Vú đưa ra; hành chính thống kê | Nội bộ | BR-14 |
+| Chuyên khoa khác | Phần doanh thu = Tổng − (khu A + SKTQ) | Nội bộ | BR-13 |
+| Upsale | Chỉ định thêm cho khách SKTQ do bác sĩ Nhóm A đưa ra; hành chính thống kê | Nội bộ | BR-14 |
 | CV bác sĩ | Bảng **công việc** của bác sĩ (đếm số việc từng bác sĩ làm) | Nội bộ | BC 02/11 |
 | Giao ban | Buổi họp khoa sáng thứ Ba; khoảng 10 phút đầu trình bày số liệu tuần | Nội bộ | BC 03/11 |
 | Chuyển kỳ | Khách nội trú chưa ra viện lúc chốt tuần, được tính sang tuần sau | Nội bộ | BR-09 |
-| Tầng 3 / tầng 4 / khu 7 tầng | Tầng 3: Khoa Vú · Tầng 4: khu SKTQ · Khu 7 tầng: khu VIP | Nội bộ | PROJECT_BRIEF §1 |
+| Khu A / khu B / khu C | Khu A: Nhóm A · Khu B: khu SKTQ · Khu C: khu VIP | Nội bộ | PROJECT_BRIEF §1 |
 | Snapshot / chốt số | Bản số liệu đã khoá tại một thời điểm, dùng để xuất Excel/PPT | Nội bộ (nhóm) | PRD F8 |
 | Đối soát | Bước người kiểm tra xác nhận dòng chưa đủ căn cứ, có ghi lý do | Nội bộ (nhóm) | PRD F9 |
 
@@ -85,6 +84,11 @@
 | TTS | *Text-to-speech*: giọng đọc tổng hợp bằng máy | Chung |
 | WER / CER | Tỉ lệ lỗi theo từ / theo ký tự của bản nhận dạng so với nhãn chuẩn (càng thấp càng tốt) | Chung |
 | Naive Bayes | Mô hình thống kê đơn giản dùng để gợi ý phân loại dòng dữ liệu | Chung |
+| LoRA | Cách tinh chỉnh một phần nhỏ của mô hình có sẵn bằng dữ liệu riêng, tốn ít tài nguyên hơn huấn luyện lại toàn bộ | Chung |
+| Hậu xử lý (speech) | Bước sửa bản chép sau khi mô hình nhận dạng: chuẩn hoá đơn vị, thuật ngữ, loại từ đệm; mỗi chỗ sửa có ghi log | Nội bộ (code) |
+| Mức tin cậy (speech) | Con số code ước tính cho mỗi đoạn chép, từ chỉ số nội bộ của mô hình và số chỗ hậu xử lý đã sửa. Không phải xác suất bản chép đúng | Nội bộ (code) |
+| IQR | Khoảng tứ phân vị; code dùng quy tắc 1,5 × IQR để đánh dấu đơn giá khác thường trong cùng mã dịch vụ | Chung |
+| `PRICE-QTY-2` | Tên phiên bản bộ tính tiền trong code: giá × lượng, làm tròn từng dòng rồi cộng ([BUSINESS_RULES.md](BUSINESS_RULES.md) CR-01) | Nội bộ (code) |
 | LLM, RAG, agent | Mô hình ngôn ngữ lớn; truy xuất tài liệu để trả lời; tác tử AI tự thực hiện nhiều bước | Chung |
 | SHA-256 | Mã băm dùng để nhận ra một file đã được nhập trước đó | Chung |
 | IndexedDB | Kho dữ liệu trong trình duyệt, chỉ có trên máy đó | Chung |
@@ -114,9 +118,9 @@
 | BC dd/mm | Báo cáo ngày / báo cáo thu hoạch của buổi quan sát |
 | T1, T2 | Báo cáo tuần 1, tuần 2 |
 | ĐX 30/10 · ĐXN 16/11 · KB 27/10 | Đề xuất 17 trang · Đơn xin xác nhận · Kịch bản đào tạo của chương trình |
-| GATE1 17/11 · DM17 | Báo cáo Gate 1 đã nộp · Danh mục 17 dự án AI của chương trình |
+| GATE1 17/11 · DM17 | Báo cáo Gate 1 đã nộp · Danh mục dự án AI của chương trình |
 | KS 11/11 · KQ 15/11 · KT 30/10 | Khảo sát quy trình tiếp nhận · Kết quả kiểm thử speech giọng máy · Báo cáo kiểm tra kỹ thuật của code |
-| GĐ-xx | Giả định G1–G20 trong repo PinkPath cũ (30/10–03/11) |
+| GĐ-xx | Giả định G1–G20 trong repo cũ của nhóm (30/10–03/11) |
 | BYT 3128 · BYT SL 2025 | Hướng dẫn chẩn đoán và điều trị ung thư vú (2020) · Hướng dẫn sàng lọc phát hiện sớm ung thư vú (18/12/2025): [README.md](README.md) |
 | Check trùng 15/11 | Kết quả check trùng dự án và trả lời bảo mật của chương trình |
 | TC-14 | Mã nhóm trong chương trình |

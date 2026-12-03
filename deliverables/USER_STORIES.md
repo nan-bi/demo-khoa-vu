@@ -1,6 +1,6 @@
-# User Stories — PinkPath
+# User Stories — TC-14
 
-> Status: v1.1 · 18/11/2026 · Story theo INVEST, AC theo Given–When–Then. Yêu cầu gốc: [PRD.md §3](PRD.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Cột "Code" đối chiếu `a03239e` (logic tính toán không đổi so với `c352f04`).
+> Status: v1.2 · 28/11/2026 · Story theo INVEST, AC theo Given–When–Then. Yêu cầu gốc: [PRD.md §3](PRD.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Cột "Code" đối chiếu bản 28/11 (`9f11af1`, MN 28/11).
 
 ## Epic R — Báo cáo doanh thu tuần
 
@@ -13,12 +13,12 @@ Code: Một phần (nhập được, chưa biết cột thật) · FR-01, FR-02
 - **AC3** Given một file đã nhập, When tôi nhập lại đúng file đó, Then công cụ báo đã có và không cộng thêm dòng.
 - **AC4** Given ô tiền có dấu chấm phân cách hoặc chữ "VND", When nhập, Then giá trị được chuẩn hoá thành số; ô không đọc được bị đánh dấu, không thành 0.
 
-### US-R2 · Phân loại phạm vi Khoa Vú
+### US-R2 · Phân loại phạm vi Nhóm A
 **Là** thư ký, **tôi muốn** mỗi dòng được xếp vào đúng phần doanh thu theo quy tắc khoa đã duyệt **để** không phải lọc bằng mắt.
-Code: Lệch (theo cặp khoa) · FR-03 · BR-02–BR-04, BR-13
+Code: Lệch (theo cặp khoa; 28/11 không đổi) · FR-03 · BR-02–BR-04, BR-13
 
 - **AC1** Given danh mục quy tắc v1 đã duyệt, When nhập dòng có dịch vụ thuộc phạm vi, Then dòng được xếp vào phần tương ứng, kèm tên quy tắc đã áp.
-- **AC2** Given dòng do bác sĩ IVF chỉ định, When phân loại, Then dòng bị loại khỏi doanh thu Khoa Vú với lý do "BR-03".
+- **AC2** Given dòng do bác sĩ IVF chỉ định, When phân loại, Then dòng bị loại khỏi doanh thu Nhóm A với lý do "BR-03".
 - **AC3** Given dòng không khớp quy tắc nào, When phân loại, Then dòng vào hàng chờ đối soát, không cộng vào tổng.
 - **AC4** Given tôi xác nhận một dòng chờ, When lưu, Then bắt buộc nhập lý do và lịch sử ghi người, thời điểm.
 
@@ -64,7 +64,7 @@ Code: Chưa · FR-08 · BR-09
 **Là** thư ký, **tôi muốn** xuất PPT đúng các slide khoa đang dùng **để** không phải copy và chỉnh định dạng mỗi tuần.
 Code: Lệch (cấu trúc slide khác) · FR-09
 
-- **AC1** Given snapshot tuần, When xuất PPT, Then có các slide: doanh thu, SKTQ, upsale, BSLS, lượt khám BSLS, CLS tầng 3, phẫu thuật–can thiệp, CV CĐHA.
+- **AC1** Given snapshot tuần, When xuất PPT, Then có các slide: doanh thu, SKTQ, upsale, BSLS, lượt khám BSLS, CLS khu A, phẫu thuật–can thiệp, CV CĐHA.
 - **AC2** Given mọi bảng số, When xem slide, Then dưới tiêu đề có đơn vị đếm (chỉ định / ca / lượt / khách).
 - **AC3** Given số tiền, When xuất, Then định dạng thống nhất `#,##0`, không cần chỉnh tay.
 
@@ -94,7 +94,7 @@ Code: Có · FR-12
 
 ### US-S2 · Cảnh báo an toàn
 **Là** bác sĩ, **tôi muốn** được cảnh báo khi bản chép thiếu bên vú hoặc có số đo không đơn vị **để** không ký nhầm.
-Code: Chưa · FR-13 · SP-03
+Code: Chưa (28/11 có mức tin cậy ước tính và cờ chung; chưa có AC1–AC3; hậu xử lý loại cụm "à không": GAP C2) · FR-13 · SP-03
 
 - **AC1** Given đoạn kết luận không có "vú phải", "vú trái" hoặc "hai bên", When thư ký bấm hoàn thành, Then hiện cảnh báo và yêu cầu xác nhận.
 - **AC2** Given có số không kèm đơn vị (mm, cm), When hoàn thành, Then số đó được đánh dấu để soát.

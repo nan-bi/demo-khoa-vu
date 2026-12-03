@@ -45,7 +45,7 @@ Mỗi thông tin chỉ có **một nguồn chính**. Tài liệu khác dẫn lin
 | [KPI_ROI.md](KPI_ROI.md) | Chỉ số, baseline, mục tiêu đề xuất, cách đo, ROI ước tính |
 | [USER_TEST_PLAN.md](USER_TEST_PLAN.md) | Kế hoạch đo trước/sau với thư ký và bác sĩ, điều kiện dữ liệu |
 | [RISK_ANALYSIS.md](RISK_ANALYSIS.md) | Ma trận rủi ro L×S, biện pháp, người phụ trách |
-| [RULES_SIGNOFF.md](RULES_SIGNOFF.md) | Phiếu để Trưởng khoa đánh dấu Đúng / Sửa cho từng quy tắc doanh thu |
+| [RULES_SIGNOFF.md](RULES_SIGNOFF.md) | Bảng tra từng quy tắc doanh thu (không cần ký, 03/12) |
 
 ## 4. Tra cứu
 

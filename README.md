@@ -2,6 +2,22 @@
 
 Hệ thống **Dashboard Doanh thu, Đối soát & Báo cáo Giao ban chuẩn 22 Slide** tích hợp **Vú Voice (Đọc kết quả siêu âm)** trên **một địa chỉ nội bộ duy nhất (`http://127.0.0.1:4180/`)**, được tối ưu cho máy tính văn phòng bệnh viện cấu hình phổ thông (**không yêu cầu card đồ họa GPU**).
 
+## Tài liệu dự án
+
+README hướng dẫn cài đặt, vận hành và kiểm chứng. Tra cứu bối cảnh và quy trình tại các tài liệu sau:
+
+| Tài liệu | Nội dung và chủ sở hữu |
+|---|---|
+| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | Bối cảnh, phạm vi và tiêu chí nghiệm thu. BA sở hữu; bản khởi tạo cần BA rà soát |
+| [Bộ tài liệu BA](deliverables/README.md) | Nghiên cứu thực địa, quy tắc nghiệp vụ, PRD, user story và kế hoạch nghiệm thu |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Kiến trúc hiện hành, ranh giới phụ thuộc và điểm đọc code. Phụ trách kỹ thuật sở hữu |
+| [GLOSSARY.md](GLOSSARY.md) | Thuật ngữ miền nghiệp vụ. BA sở hữu |
+| [AGENTS.md](AGENTS.md) | Bản đồ điều phối và quy tắc bắt buộc cho agent |
+| [Quy trình làm việc](docs/agent-workflow.md) | Yêu cầu test, CI, PR và bàn giao theo từng lần agent chạy |
+| [Kiểm soát context](docs/agent-context.md) | Ngưỡng 50%, cấu hình Codex, cách duyệt hook và giới hạn cưỡng chế |
+
+Agent đọc `AI_HANDOFF.md` cục bộ trước khi làm việc, rồi đọc `AGENTS.md` và tài liệu liên quan. File bàn giao được cập nhật sau mỗi lần chạy, kể cả chỉ đọc hoặc không commit; file này không được đưa lên Git.
+
 ---
 
 ## Phần I · Dành cho Cán bộ Vận hành & Bác sĩ tại Khoa
@@ -11,8 +27,8 @@ Hệ thống **Dashboard Doanh thu, Đối soát & Báo cáo Giao ban chuẩn 22
 Yêu cầu máy trạm: **Windows 10/11**, RAM từ `4 GB`, **Node.js >= 22**, **Python 3.12+**, trình duyệt **Chrome** hoặc **Edge**.
 
 ```powershell
-git clone https://github.com/nan-bi/VMTC-KHOA-VU.git
-cd VMTC-KHOA-VU
+git clone https://github.com/prototype-workspace-2026/TC-14.git
+cd TC-14
 
 # 1. Cài đặt thư viện giao diện & động cơ dữ liệu Python (Excel / PPTX / OCR)
 .\CAI-DAT.cmd
@@ -28,12 +44,13 @@ npm run build
 
 Mở trình duyệt tại **`http://127.0.0.1:4180/`**:
 - Toàn bộ **Tổng quan doanh thu**, **Chi tiết & Đối soát**, **Báo cáo Giao ban**, **Quy tắc & Danh mục** và **Đọc kết quả siêu âm (Vú Voice)** đều nằm chung trên cùng một trang web này — không cần mở thêm cổng phụ.
-- *(Tùy chọn cho máy trạm muốn nhận dạng giọng nói hoàn toàn ngoại tuyến không cần mạng: chạy thêm `.\CAI-DAT-SPEECH.cmd` một lần để cài model **PhoWhisper INT8 CPU**; nếu không cài hoặc đặt `DISABLE_LOCAL_AI=1`, mục Vú Voice mặc định chạy chế độ nhẹ **Cloud Voice-Only** không tốn RAM/GPU).*
+- Để nhận dạng bằng **PhoWhisper INT8 CPU** trên máy trạm, chạy `.\CAI-DAT-SPEECH.cmd` để cài phụ thuộc và tải model, rồi khởi động lại dashboard. Chọn **Local PhoWhisper Offline** trong mục Vú Voice. Bước cài đặt cần mạng; nhận dạng local dùng model đã tải.
+- Nếu chưa cài model hoặc đặt `DISABLE_LOCAL_AI=1`, trình khởi chạy chỉ bật dashboard. Vú Voice mặc định chọn **Cloud Voice-Only**, dùng API giọng nói của trình duyệt và phụ thuộc hỗ trợ của trình duyệt/dịch vụ.
 
 ### 2. Nguyên tắc tính toán & Chống cộng dồn sai lệch
 
 1. **Tách biệt 2 phân vùng nghiệp vụ độc lập (*Dual-Stream*):**
-   - **Phần 1 — Kho Chi tiết Dịch vụ:** Đọc bảng số liệu dịch vụ tuần, xuất dữ liệu HIS (`.xlsx`, `.xls`, `.csv`) hoặc ảnh chụp bảng số liệu qua **Windows Media OCR Local** (`.png`, `.jpg`, `.bmp`, `.webp` — chạy dưới `1 giây`, không cần GPU).
+   - **Phần 1 — Kho Chi tiết Dịch vụ:** Đọc bảng số liệu dịch vụ tuần, xuất dữ liệu HIS (`.xlsx`, `.xls`, `.csv`) hoặc ảnh chụp bảng số liệu qua **Windows Media OCR Local** (`.png`, `.jpg`, `.bmp`, `.webp`, không cần GPU).
    - **Phần 2 — Kho Quản trị Nguồn Doanh thu (`datakhoa`):** Đọc bảng tổng hợp 5 nguồn thu & chỉ tiêu tăng trưởng toàn khoa theo kỳ, tách rời hoàn toàn với Phần 1.
 2. **Mỗi file tải lên là một bản độc lập (*Source File Version*):**
    - Hai file Excel khác nhau được lưu thành 2 bản riêng biệt, có thể chuyển đổi hoặc xóa từng file cũ bất kỳ lúc nào mà **tuyệt đối không cộng dồn chồng chéo** sang file khác.
@@ -55,7 +72,8 @@ Mở trình duyệt tại **`http://127.0.0.1:4180/`**:
 
 - Nằm trực tiếp tại mục **Đọc kết quả siêu âm** trên `http://127.0.0.1:4180/`:
   - Đầy đủ quy trình **01 Thông tin ca → 02 Bắt đầu thu & chép lời đọc → 03 Soát 4 điểm cốt lõi (bên vú · số đo/đơn vị · phủ định · BI-RADS) & Lưu kết quả**, kèm tab **Kết quả trên thiết bị**, khôi phục bản nháp tự động, xuất `.txt` và in phiếu.
-  - **Bảo vệ thông tin bệnh nhân (PHI Guard):** Ở chế độ **Cloud Voice-Only**, khóa `assertVoiceOnlyPayload` và `redactPhiForCloudTts` chặn cứng và ẩn mọi thông tin định danh (`PID`, `Họ tên`, `Mã lượt`, `Mã chỉ định`) trước khi gửi luồng giọng nói/đọc TTS. Hồ sơ ca siêu âm chỉ lưu trong **Browser Case Store** (`IndexedDB` trình duyệt tại máy trạm), không đẩy vào CSDL doanh thu.
+  - Hồ sơ ca và bản nháp lưu trong **IndexedDB** của trình duyệt tại máy trạm, tách khỏi CSDL doanh thu. Không xóa dữ liệu trang hoặc dùng cửa sổ ẩn danh nếu cần giữ ca để xem lại.
+  - **Cloud Voice-Only** dùng `SpeechRecognition` và `speechSynthesis` của trình duyệt. `assertVoiceOnlyPayload` chặn các khóa định danh được liệt kê; `redactPhiForCloudTts` lọc văn bản theo giá trị và mẫu có sẵn. Các hàm này không loại thông tin định danh được đọc trong âm thanh và không bảo đảm loại mọi định danh trong văn bản. Việc dùng dịch vụ giọng nói với dữ liệu thực cần được BA/bảo mật xác nhận; thử nghiệm dùng dữ liệu giả lập.
   - Tự động chặn chuyển mục hoặc đăng xuất khi đang bật micro hoặc còn bản nháp chưa lưu xong.
 
 ---
@@ -73,7 +91,7 @@ Chi tiết ngôn ngữ miền và quyết định kiến trúc được ghi nh�
 VinMec-KhoaVu-Local-v8/
 ├── backend/
 │   ├── server.mjs, auth.mjs, workspace.mjs, python-data.mjs   # Cổng HTTP :4180, Auth scrypt, CSRF, SQLite, hàng đợi Python & proxy /speech-api
-│   └── python/                                                # Nguồn chân lý duy nhất (< 400 dòng/module):
+│   └── python/                                                # Nghiệp vụ dữ liệu và xuất file
 │       ├── data_engine.py, dashboard_view.py                  # Điều phối tác vụ JSON & tổng hợp view cho UI
 │       ├── ingestion.py, excel_formula.py, ocr_table.py       # Đọc Excel/CSV, giải công thức RAM, Windows OCR
 │       ├── weekly_sheet.py, weekly_sections.py, datakhoa_stream.py, price_memory.py
@@ -88,11 +106,11 @@ VinMec-KhoaVu-Local-v8/
 │       ├── reports/   # Phân 5 tầng: domain/, ingestion/, storage/, export/, components/
 │       ├── dataWorkspace/
 │       └── speech/    # SpeechApp.jsx, cloudVoice.mjs, local-dictation.mjs, ResultsPanel.jsx
-├── scripts/      # Tách theo 4 vai trò: runtime/, eval/, generators/, setup/
+├── scripts/      # runtime/, eval/, generators/, setup/, agents/
 └── tests/        # Unit & integration tests cho cả Node.js (.test.mjs) và Python (test_*.py)
 ```
 
-- **Đồ thị phụ thuộc một chiều:** `src/` → `shared/` ← `backend/` (kiểm tra tự động bằng `scripts/eval/check-dependencies.mjs`). Toàn bộ thư viện bảng tính/slide nặng phía trình duyệt (`xlsx`, `pptxgenjs`, `jszip`) đã được loại bỏ khỏi runtime frontend (`dist/` chỉ khoảng `3,5 MB`).
+- **Đồ thị phụ thuộc một chiều:** `src/` → `shared/` ← `backend/`, kiểm tra tự động bằng `npm run check:dependencies`. Ứng dụng xuất Excel/PowerPoint qua Python; thư viện phục vụ kiểm thử vẫn có thể xuất hiện trong `package.json`.
 
 ### 2. Bảo mật & Toàn vẹn số liệu
 
@@ -105,7 +123,7 @@ VinMec-KhoaVu-Local-v8/
 
 ```powershell
 # Kiểm tra ranh giới kiến trúc một chiều & cấm thư viện xuất file phía client
-node scripts/eval/check-dependencies.mjs
+npm run check:dependencies
 
 # Chạy toàn bộ kiểm thử tự động (Node.js + Python unittest)
 npm run test:all
@@ -118,3 +136,18 @@ node scripts/eval/audit-revenue.mjs
 .\CHAY-CODE.cmd
 npm run build
 ```
+
+CI dùng Node.js `22.14.0` và Python `3.11`. Khi chuẩn bị môi trường kiểm thử riêng, cài dependency bằng `npm ci` và `python -m pip install -r requirements-ci.txt`. Có thể đặt `VINMEC_PYTHON` để chọn Python cho `npm run test:python`.
+
+Kiểm thử audio tự tạo fixture WAV trong thư mục tạm, không cần tải model hoặc bộ âm thanh local. Khi đã có đủ bộ mẫu cục bộ, kiểm tra riêng bằng `python scripts/eval/check-speech-package.py speech-test-data`.
+
+### 4. Quy tắc đóng góp và agent
+
+- Identifier, tên test và log kỹ thuật dùng tiếng Anh. Docs/note dùng tiếng Việt; UI theo ngôn ngữ người dùng.
+- Code mới hoặc sửa không thêm comment/docstring giải thích. Agent phải đọc code để hiểu hành vi; ngoại lệ license, shebang và pragma theo [quy trình làm việc](docs/agent-workflow.md).
+- Hành vi mới hoặc đổi cần ca test mới. Bug fix cần test hồi quy chứng minh lỗi trước sửa và đạt sau sửa.
+- Mọi thay đổi vào `main` đi qua PR, cập nhật với `main` và đạt bốn check trên HEAD mới nhất: `Node tests`, `Python tests`, `Build`, `Dependency boundaries`. Bảo vệ nhánh phía GitHub chưa bật theo yêu cầu người dùng.
+- Khi có số đo đáng tin cậy cho thấy context vượt 50%, agent cập nhật bàn giao rồi dừng để người dùng compact hoặc mở phiên mới. Cấu hình Codex xét ngưỡng ở cuối lượt; hook cần được tin cậy riêng trên mỗi máy/clone. Xem [cơ chế và giới hạn](docs/agent-context.md).
+- Chỉ dùng lựa chọn miễn phí. Không đưa secret, thông tin bệnh nhân, dữ liệu vận hành hoặc model vào commit; test dùng dữ liệu giả lập.
+
+Quy tắc đầy đủ và cách cập nhật `AI_HANDOFF.md` nằm trong [AGENTS.md](AGENTS.md) và [quy trình làm việc](docs/agent-workflow.md).

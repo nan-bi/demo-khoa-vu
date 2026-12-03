@@ -1,6 +1,6 @@
 # Tài liệu BA — Nhóm A (TC-14)
 
-> Status: v1.4 · 03/12/2026 · **v1.4:** công thức tính của bác sĩ khoa (CT-BS) là chuẩn tính toán ([BUSINESS_RULES.md §10](BUSINESS_RULES.md)); khung bảng số liệu tuần và mẫu giao ban 22 slide ([DATA_DICTIONARY.md §1.1–§1.2](DATA_DICTIONARY.md)). Repo chỉ ghi cấu trúc và công thức, không có file gốc hay số liệu thật · Tổng hợp từ 16 ngày quan sát 29/10–26/11 (15 báo cáo ngày và buổi 29/10 trong T1), báo cáo tuần 1–4, kết quả sàng lọc giữa kỳ 20/11, báo cáo kỹ thuật 26/11, đơn xin xác nhận 16/11, kết quả check trùng 15/11 và mã nguồn ở repo cũ của nhóm. **Từ v1.3, trạng thái code đối chiếu bản 28/11 (commit `9f11af1`)**: PM/BA đọc code và chạy lại bộ kiểm thử ngày 28/11 (mã MN 28/11). Logic phạm vi và bóc tách gói không đổi so với `a03239e`; phần thêm mới ghi ở [PRD.md §2](PRD.md) và [GAP_ANALYSIS.md §5, §9](GAP_ANALYSIS.md). Các chỗ dẫn tên file code (`revenueAI.mjs`…) là theo repo cũ; bản code tổng quát trong repo này đã thay đổi, cần đối chiếu lại. Chưa được khoa xác nhận.
+> Status: v1.4 · 03/12/2026 · **v1.4:** công thức tính của bác sĩ khoa (CT-BS) là chuẩn tính toán ([BUSINESS_RULES.md §10](BUSINESS_RULES.md)); khung bảng số liệu tuần và mẫu giao ban 22 slide ([DATA_DICTIONARY.md §1.1–§1.2](DATA_DICTIONARY.md)). Repo chỉ ghi cấu trúc và công thức, không có số liệu · Tổng hợp từ 16 ngày quan sát 29/10–26/11 (15 báo cáo ngày và buổi 29/10 trong T1), báo cáo tuần 1–4, kết quả sàng lọc giữa kỳ 20/11, báo cáo kỹ thuật 26/11, đơn xin xác nhận 16/11, kết quả check trùng 15/11 và mã nguồn ở repo cũ của nhóm. **Từ v1.3, trạng thái code đối chiếu bản 28/11 (commit `9f11af1`)**: PM/BA đọc code và chạy lại bộ kiểm thử ngày 28/11 (mã MN 28/11). Logic phạm vi và bóc tách gói không đổi so với `a03239e`; phần thêm mới ghi ở [PRD.md §2](PRD.md) và [GAP_ANALYSIS.md §5, §9](GAP_ANALYSIS.md). Các chỗ dẫn tên file code (`revenueAI.mjs`…) là theo repo cũ; bản code tổng quát trong repo này đã thay đổi, cần đối chiếu lại. Chưa được khoa xác nhận.
 
 > **Ẩn danh:** bộ tài liệu BA thay tên đơn vị bằng **Nhóm A**; vị trí thay bằng **khu A** (nơi khoa làm việc), **khu B** (khu SKTQ), **khu C** (khu VIP). Bảng đối chiếu và bản đầy đủ lưu ngoài repo, trong thư mục nội bộ của nhóm.
 
@@ -71,10 +71,10 @@ Các tài liệu trích nguồn theo mã dưới đây. File gốc **không** n�
 | KB 27/10 | Kịch bản đào tạo 27/10 (lộ trình 6 tuần) |
 | BYT 3128 | Quyết định 3128/QĐ-BYT ngày 17/7/2020: *Hướng dẫn chẩn đoán và điều trị ung thư vú*. Tài liệu chuyên môn công khai; chỉ dùng phần chẩn đoán (§3) và theo dõi (§5) làm căn cứ thuật ngữ, **không** dùng để chẩn đoán hay tính doanh thu |
 | BYT SL 2025 | *Hướng dẫn Sàng lọc phát hiện sớm ung thư vú*, Bộ Y tế (Cục Bà mẹ và Trẻ em), ban hành kèm Quyết định của Bộ trưởng Bộ Y tế ngày 18/12/2025 (số quyết định ghi theo trang bìa). Tài liệu chuyên môn công khai; chỉ dùng làm căn cứ **thuật ngữ** (BI-RADS 0–6, mật độ A–D, tên tổn thương), **nội dung hỏi tiền sử** cho dữ liệu giả, và giải thích bối cảnh (X-quang từ 40 tuổi). **Không** dùng để gợi ý BI-RADS, đề nghị xử trí hay tính doanh thu |
-| BSL | Bảng số liệu tuần của khoa (sheet "File mẫu" và các sheet tuần đến 23–28/11). Dữ liệu thật: lưu ngoài repo |
-| GB chuẩn | Mẫu PPT giao ban 22 slide của khoa. Lưu ngoài repo |
-| CT-BS | File tính toán do bác sĩ khoa lập; **công thức là chuẩn tính toán của dự án** (PM/BA xác nhận 03/12). Lưu ngoài repo |
-| TK 03/12 | Ghi chép tay của thư ký khoa về nội dung từng slide số liệu giao ban, nhận 03/12. Lưu ngoài repo; không chép số |
+| BSL | Khung bảng số liệu tuần của khoa (sheet mẫu). Repo chỉ ghi cấu trúc, không có số liệu |
+| GB chuẩn | Khung mẫu PPT giao ban 22 slide của khoa. Repo chỉ ghi cấu trúc |
+| CT-BS | Công thức tính do bác sĩ khoa cung cấp; **là chuẩn tính toán của dự án** (PM/BA xác nhận 03/12). Repo chỉ ghi công thức |
+| TK 03/12 | Ghi chép của thư ký khoa về nội dung từng slide số liệu giao ban (03/12); không có số liệu |
 | GATE1 17/11 | Báo cáo Gate 1 đã nộp |
 | DM17 | Danh mục dự án AI của chương trình |
 | KS 11/11 | Báo cáo khảo sát quy trình tiếp nhận và điều phối người bệnh, PO/Tech Lead |

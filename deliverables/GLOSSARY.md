@@ -6,7 +6,7 @@
 
 | Viết tắt / thuật ngữ | Nghĩa | Loại | Ghi chú |
 |---|---|---|---|
-| BHXH | Bảo hiểm xã hội | Chung | Phần BHXH không tính vào tiền XN máu (BR-08) |
+| BHXH | Bảo hiểm xã hội | Chung | XN máu tính theo giá chưa có BHXH (BR-08) |
 | BI-RADS | *Breast Imaging Reporting and Data System*: hệ thống phân loại kết quả chẩn đoán hình ảnh vú của Hiệp hội Điện quang Hoa Kỳ (ACR); siêu âm và MRI vú dùng cùng thang với X-quang (BYT SL 2025 §III.4.3, §III.5.3). Mức 0 chưa đủ đánh giá · 1 bình thường · 2 lành tính · 3 nhiều khả năng lành tính · 4 nghi ngờ (4A/4B/4C) · 5 rất nghi ngờ ác tính · 6 đã có kết quả sinh thiết ác tính | Chung | Công cụ của nhóm **không** gợi ý hay kết luận BI-RADS. "BR2, BR3…" trong file SKTQ là BI-RADS 2, 3…; file SKTQ ghi BI-RADS cao nhất của mỗi khách, thấy từ 1 trở lên, BI-RADS 4 chia 4A, 4B (PM/BA 18/11) |
 | BI-RADS 0–6 (nguyên văn BYT SL 2025 §III.3.5) | **0:** cần đánh giá thêm bằng chẩn đoán hình ảnh khác và/hoặc so sánh với lần chụp trước · **1:** bình thường, tiếp tục kiểm tra định kỳ · **2:** tổn thương lành tính, vẫn cần theo dõi định kỳ · **3:** khả năng lành tính cao, nguy cơ ung thư thấp (< 2%) · **4:** có yếu tố nghi ngờ ác tính, chia 4A (nguy cơ thấp), 4B (trung bình), 4C (cao) · **5:** nguy cơ cao là ung thư · **6:** đã được chẩn đoán ung thư vú xác định | Chung | Chỉ dùng làm nhãn và từ vựng cho dữ liệu giả. Hướng xử trí đi kèm từng mức (theo dõi, sinh thiết) là quyết định chuyên môn, công cụ không gợi ý |
 | Mật độ tuyến vú A–D | Phân loại mật độ mô vú theo BI-RADS: **A** nhiều mỡ → **D** đặc. Mô vú đặc (C/D) làm X-quang khó phát hiện tổn thương, nên cần siêu âm phối hợp (BYT SL 2025 §I.2.2, §III.3.5) | Chung | Mẫu kết quả của khoa ghi là "Thành phần tuyến vú: Tuýt A–D", tách với dòng "Mật độ mô tuyến: ít / trung bình / nhiều" (BC 18/11). Hai trường này liên hệ với nhau thế nào: cần mentor xác nhận |
@@ -22,7 +22,7 @@
 | Nội trú / ngoại trú | Người bệnh nằm viện / khám rồi về trong ngày | Chung | |
 | SA | Siêu âm | Chung | |
 | SKTQ | Sức khoẻ tổng quát (khám sức khoẻ tổng quát) | Chung | Ở Nhóm A: khách SKTQ được siêu âm/X-quang vú tại khu B và khu C |
-| Tái khám | Lượt khám tiếp theo của người bệnh cũ | Chung | Cách khoa xác định để áp giá tái khám (≥ 2 lượt) cần xác nhận (BR-07) |
+| Tái khám | Lượt khám tiếp theo của người bệnh cũ | Chung | ≥ 2 lượt khám trong tuần đó, ở Nhóm A (BR-07) |
 | Tiểu phẫu | Thủ thuật ngoại khoa nhỏ | Chung | Chỗ lệch "tiểu phẫu 2 vs 1" ở giao ban 03/11 |
 | VTTH | Vật tư tiêu hao | Chung | Nội trú trừ VTTH thường và VTTH y tế (BR-09) |
 | XN | Xét nghiệm | Chung | |

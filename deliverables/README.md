@@ -35,7 +35,7 @@ Mỗi thông tin chỉ có **một nguồn chính**. Tài liệu khác dẫn lin
 | [PRD.md](PRD.md) | Phạm vi tính năng, trạng thái, FR/NFR, ngoài phạm vi |
 | [USER_STORIES.md](USER_STORIES.md) | Story `US-R*` (doanh thu) và `US-S*` (speech), AC Given–When–Then |
 | [DATA_DICTIONARY.md](DATA_DICTIONARY.md) | 2 file Export (OH, Report) và cột cần lọc, số nhập riêng, trường chuẩn hoá, mức nhạy cảm |
-| [BREAST_SERVICES.md](BREAST_SERVICES.md) | Danh mục 127 dịch vụ liên quan đến vú lọc từ bảng giá công khai, kèm CSV, để khoa đánh dấu. Bản repo bỏ mã dịch vụ; bản đủ mã lưu ngoài repo |
+| [BREAST_SERVICES.md](BREAST_SERVICES.md) | Danh mục 127 dịch vụ liên quan đến vú lọc từ bảng giá công khai, kèm CSV: chỉ để tham khảo; danh mục khoa tính là bảng dịch vụ trong File mẫu (03/12). Bản repo bỏ mã dịch vụ; bản đủ mã lưu ngoài repo |
 | [SPEECH_DATASET_PLAN.md](SPEECH_DATASET_PLAN.md) | Bộ dữ liệu giả cho speech: mẫu Kỹ thuật – Mô tả – Kết luận, slot, người thân thu âm, chia tập, đánh giá |
 
 ## 3. Kiểm chứng & quyết định

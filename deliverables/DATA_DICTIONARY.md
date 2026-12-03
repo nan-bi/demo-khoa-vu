@@ -38,7 +38,7 @@ Số liệu **không có trong hai file trên** được nhập riêng, ghi ngà
 | K5 | **Upsale** | Dịch vụ · Số lượng · Giá tiền · Thành tiền; danh sách không cố định; dòng Tổng upsale | Thấp | 5 | BR-14 |
 | K6 | Tổng | Tổng ngoại trú · Tổng nội trú · Tổng (công cụ tính theo CT-01, CT-03) | Thấp | 2 | BUSINESS_RULES §1, §10 |
 | K7 | **Chỉ tiêu – Doanh thu thực đạt** | Cột: Chỉ tiêu · Doanh thu thực đạt · Ngoại trú · Nội trú · CK khác · SKTQ · Upsale. Dòng: TB/tuần 6 tháng đầu năm · tuần này · % so với 6 tháng; Chỉ tiêu; Tỷ lệ | Thấp (số thật chỉ dùng nội bộ) | 1–3 | §1, BR-21 |
-| K8 | **Siêu âm SKTQ** | Dòng theo khu. Cột: Tổng siêu âm · Br 2 · Br 3 · Br 4 · Br 5 · Tổng XQ 2D · Tổng XQ 3D · XQ > 40 tuổi; dòng tiền SA, XQ 2D, XQ 3D × giá | Thấp | 4 | BR-12 |
+| K8 | **Siêu âm SKTQ** | Dòng theo khu (dòng khu A chỉ để so sánh, không cộng vào doanh thu SKTQ). Cột: Tổng siêu âm · Br 2 · Br 3 · Br 4 · Br 5 · Tổng XQ 2D · Tổng XQ 3D · XQ > 40 tuổi; dòng tiền SA, XQ 2D, XQ 3D × giá | Thấp | 4 | BR-12 |
 | K9 | **Nội trú** | STT · Ngày vào viện · Mã khách/lượt · Tổng doanh thu · Dược · Vật tư · Thành tiền; dòng Tổng | **Cao** | 2–3 | BR-09 |
 | K10 | **Số lượt khám bác sĩ LS** | Mỗi bác sĩ LS: số lượt, số ngày làm việc | Trung bình | 7 | BR-07, BR-16 |
 | K11 | **CK khác** | X-quang 3D · X-quang 2D · Siêu âm · MRI · MRI sàng lọc · Khác × Số lượng · Giá · Thành tiền; dòng Tổng | Thấp | 3, 8 | BR-20 |

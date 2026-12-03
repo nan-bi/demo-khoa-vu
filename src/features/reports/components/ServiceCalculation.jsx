@@ -1,7 +1,6 @@
 import {pythonTask} from '../../backend/pythonClient.mjs';
 import FinanceReview from './FinanceReview.jsx';
 import ServiceRevenue from './ServiceRevenue.jsx';
-import PerformingQuickBar from './PerformingQuickBar.jsx';
 import React,{useMemo,useState,useEffect} from 'react';
 import {Button,Drawer,Input,InputNumber,Modal,Popover,Select,Space,Table,Tag,Tabs,message} from 'antd';
 import {money} from '../../../../shared/domain/departmentConstants.mjs';
@@ -71,7 +70,7 @@ export default function ServiceCalculation({completed,allRows,catalog,config,can
   ...['SKTQ','SLUT1','SLUT2','OTHER','UNKNOWN'].map(type=>({title:BILLING_TYPES[type],width:120,render:(_,f)=>cell(f,type)}))
  ];
  async function save(){setBusy(true);try{if(await onSave(draft,reason)){setEditing(false);message.success('Đã lưu phân loại gói và cách tính.')}}finally{setBusy(false)}}
- const calculationHeader=<div className="panel-head"><div><h2>Tính toán doanh thu & Chọn xem Khoa Vú hay Khoa khác thực hiện những gì</h2><div className="subtle">Bấm vào ô bên phải để chọn xem <b>Tất cả</b>, <b>Khoa Vú</b> hay <b>Khoa khác</b> (trỏ chuột vào từng mục để xem nhanh doanh thu & dịch vụ).</div></div><Space wrap><PerformingQuickBar rows={completed} summariesData={view?.perfSummaries} value={dept} onChange={setDept} allValue="ORDERING_ALL"/><Button onClick={()=>{setPythonData(null);setRetry(n=>n+1);}}>Tính lại giá × số lượng</Button><Button onClick={open}>Cấu hình gói & dịch vụ</Button></Space></div>;
+ const calculationHeader=<div className="panel-head"><div><h2>Tính toán doanh thu</h2></div><Space wrap>{dept!=='ORDERING_ALL'&&<Button onClick={()=>setDept('ORDERING_ALL')}>Quay lại tất cả khoa</Button>}<Button onClick={()=>{setPythonData(null);setRetry(n=>n+1);}}>Tính lại giá × số lượng</Button><Button onClick={open}>Cấu hình gói & dịch vụ</Button></Space></div>;
  if(!result)return <section className="panel" style={{marginTop:18}}>{calculationHeader}<div className="mutedbox">{pythonError?.inputKey===inputKey?<>{pythonError.message} <Button size="small" onClick={()=>setRetry(n=>n+1)}>Thử lại</Button></>:'Đang tính dữ liệu dịch vụ bằng Python…'}</div></section>;
  return <section className="panel" style={{marginTop:18}}>
   {calculationHeader}

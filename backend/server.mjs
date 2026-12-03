@@ -11,7 +11,7 @@ import {authenticate,createSession,getSession,hashToken,createUser,changePasswor
 import {getWorkspace,seedWorkspace,updateWorkspace,HttpError} from './workspace.mjs';
 import {emptyWorkspace} from '../shared/domain/operationalState.mjs';
 const project=fileURLToPath(new URL('../',import.meta.url));
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.woff2':'font/woff2'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.woff2':'font/woff2','.ttf':'font/ttf','.json':'application/json; charset=utf-8'};
 
 const CSP_POLICY=[
  "default-src 'self'",
@@ -20,7 +20,7 @@ const CSP_POLICY=[
  "img-src 'self' data: blob:",
  "font-src 'self' data:",
  "connect-src 'self'",
- "frame-src 'self' http://127.0.0.1:4173 http://localhost:4173",
+ "frame-src 'self'",
  "media-src 'self' blob:",
  "object-src 'none'",
  "base-uri 'self'",
@@ -73,14 +73,32 @@ export async function createBackend({databasePath=process.env.VINMEC_DB||path.jo
   res.setHeader('Content-Security-Policy',CSP_POLICY);
   res.setHeader('Cross-Origin-Opener-Policy','same-origin');
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');
-  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  res.setHeader('Permissions-Policy','camera=(), microphone=(self), geolocation=(), payment=(), usb=()');
   res.setHeader('X-Permitted-Cross-Domain-Policies','none');
   if(secureCookie)res.setHeader('Strict-Transport-Security','max-age=31536000; includeSubDomains');
   try{
    const host=req.headers.host||'';
    if(!host||/[\r\n\0\s]/.test(host)||host.length>256)throw new HttpError(400,'Host header không hợp lệ.');
    const url=new URL(req.url,'http://localhost'),route=url.pathname;
-   if(route.startsWith('/api/')&&req.headers['sec-fetch-site']==='cross-site')throw new HttpError(403,'Yêu cầu cross-site bị chặn.');
+   if((route.startsWith('/api/')||route.startsWith('/speech-api/'))&&req.headers['sec-fetch-site']==='cross-site')throw new HttpError(403,'Yêu cầu cross-site bị chặn.');
+   if(route.startsWith('/speech-api/')){
+    const session=getSession(db,req.headers.cookie);if(!session)throw new HttpError(401,'Cần đăng nhập.');
+    if(!['GET','HEAD'].includes(req.method)&&(!req.headers.origin||new URL(req.headers.origin).host!==req.headers.host))throw new HttpError(403,'Nguồn yêu cầu không hợp lệ.');
+    const subRoute=route.slice('/speech-api'.length);
+    if(!process.env.VU_VOICE_KEY)return send(res,503,{error:'Máy chủ PhoWhisper offline chưa bật; hãy chọn Cloud Voice-Only hoặc chạy CAI-DAT-SPEECH.cmd.'});
+    if(!((subRoute==='/health'&&req.method==='GET')||(subRoute==='/transcribe'&&req.method==='POST')))throw new HttpError(404,'Không có đường dẫn speech này.');
+    const length=Number(req.headers['content-length']||0);
+    if(req.method==='POST'&&(!Number.isInteger(length)||length<=44||length>960044))throw new HttpError(413,'Độ dài âm thanh không hợp lệ.');
+    await new Promise(resolve=>{
+     const upstream=http.request({hostname:'127.0.0.1',port:4181,path:subRoute,method:req.method,headers:{'X-Vu-Key':process.env.VU_VOICE_KEY,'X-Vu-Final':req.headers['x-vu-final']==='0'?'0':'1','Content-Type':'audio/wav','Content-Length':length},timeout:120000},uRes=>{
+      res.writeHead(uRes.statusCode,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});uRes.pipe(res);uRes.on('end',resolve);
+     });
+     upstream.on('timeout',()=>upstream.destroy());
+     upstream.on('error',()=>{if(!res.headersSent)send(res,503,{error:'Dịch vụ STT chưa sẵn sàng.'});resolve();});
+     req.pipe(upstream);
+    });
+    return;
+   }
    // No CORS: browser mutations must come from the same origin as the dashboard.
    if(!['GET','HEAD'].includes(req.method)){
     if(!req.headers.origin||new URL(req.headers.origin).host!==req.headers.host)throw new HttpError(403,'Nguồn yêu cầu không hợp lệ.');

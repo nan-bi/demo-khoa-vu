@@ -300,7 +300,16 @@ def ingest_file(payload):
     return dict(rows=rows, files=files, skippedSheets=skipped)
 
 
-def prepare_import(loaded, state, catalog):
+def prepare_import(loaded, state, catalog, target_stream=None):
+    if target_stream not in [None, 'SERVICE_DETAIL', 'DEPT_SUMMARY']:
+        raise ValueError('Kho nhận file không hợp lệ.')
+    if target_stream:
+        loaded = dict(loaded, rows=[dict(row, source_stream=target_stream) for row in loaded['rows']],
+                      files=[dict(file, targetStream=target_stream) for file in loaded['files']])
+        if target_stream == 'DEPT_SUMMARY':
+            state = dict(state, rows=[], imports=[], hashes=[])
+        else:
+            state = dict(state, deptSummary={'rows': [], 'imports': [], 'hashes': []})
     ds = state.get('deptSummary') or {}
     ds_rows, ds_imports, ds_hashes = ds.get('rows') or [], ds.get('imports') or [], ds.get('hashes') or []
     all_state_hashes = list(dict.fromkeys(list(state['hashes']) + list(ds_hashes)))
@@ -364,18 +373,24 @@ def prepare_import(loaded, state, catalog):
                 'price': int(number(r.get('unit_price_vnd')) or 0),
                 'kind': fixed_item['kind'] if fixed_item and fixed_item.get('kind') else infer_service_kind(r.get('service_name', ''), code),
             })
-    rows_s1 = [r for r in rows if not str(r.get('order_id') or '').startswith('LOCAL-DK-')]
-    rows_s2 = [r for r in rows if str(r.get('order_id') or '').startswith('LOCAL-DK-')]
+    def in_dept_partition(row):
+        return row.get('source_stream') == 'DEPT_SUMMARY' if row.get('source_stream') else str(row.get('order_id') or '').startswith('LOCAL-DK-')
+    rows_s1 = [r for r in rows if not in_dept_partition(r)]
+    rows_s2 = [r for r in rows if in_dept_partition(r)]
     ext_catalog = list(catalog) + discovered
-    checked_s1 = validate(state['rows'] + rows_s1, ext_catalog, suspected_duplicates=True)
-    checked_s2 = validate(ds_rows + rows_s2, ext_catalog, suspected_duplicates=True)
+    s1_hashes = {r.get('source_file_hash') for r in state['rows'] if r.get('source_file_hash')}
+    s2_hashes = {r.get('source_file_hash') for r in ds_rows if r.get('source_file_hash')}
+    base_s1 = [] if (state.get('imports') and rows_s1 and all(r.get('source_file_hash') not in s1_hashes for r in rows_s1)) else state['rows']
+    base_s2 = [] if (ds_imports and rows_s2 and all(r.get('source_file_hash') not in s2_hashes for r in rows_s2)) else ds_rows
+    checked_s1 = validate(base_s1 + rows_s1, ext_catalog, suspected_duplicates=True)
+    checked_s2 = validate(base_s2 + rows_s2, ext_catalog, suspected_duplicates=True)
 
-    off_s1 = len(state['rows'])
+    off_s1 = len(base_s1)
     dup_s1 = [r for r in checked_s1['duplicates'] if r['index'] >= off_s1]
     skip_s1 = {r['index'] - off_s1 for r in dup_s1}
     ret_s1 = [r for i, r in enumerate(rows_s1) if i not in skip_s1]
 
-    off_s2 = len(ds_rows)
+    off_s2 = len(base_s2)
     dup_s2 = [r for r in checked_s2['duplicates'] if r['index'] >= off_s2]
     skip_s2 = {r['index'] - off_s2 for r in dup_s2}
     ret_s2 = [r for i, r in enumerate(rows_s2) if i not in skip_s2]

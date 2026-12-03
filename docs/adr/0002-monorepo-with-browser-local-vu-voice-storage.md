@@ -1,14 +1,14 @@
-# Keep Dashboard and Vu Voice in one repository with browser-only speech storage
+# Unify Dashboard and Vu Voice on one local page with browser-only speech storage
 
-We decided to keep the Khoa Vu Dashboard and Vu Voice inside one repository under shared startup scripts while removing `backend/speech-store.mjs` and storing Vu Voice cases solely in browser IndexedDB.
+We decided to keep the Khoa Vu Dashboard and Vu Voice inside one repository and mount Vu Voice directly inside the Dashboard's ultrasound dictation view on `http://127.0.0.1:4180/`, while storing Vu Voice cases solely in browser IndexedDB without backend SQLite persistence.
 
 ## Considered Options
 
-- **One repository with separated directories and browser-only speech storage (chosen).** Keeps one launcher (`CHAY-DASHBOARD-SPEECH.cmd`), one build pipeline, and integrated testing while isolating unverified patient speech transcripts on the clinic browser.
-- **Split Vu Voice into a separate repository.** Doubles dependency management, launcher scripts, and cross-origin bridge maintenance for a small local team.
-- **Persist Vu Voice cases in backend SQLite.** Re-introduces patient transcript storage on the server and maintains unused `/api/speech/*` endpoints after the UI already moved to IndexedDB.
+- **Single local page (`127.0.0.1:4180`) with native React mount and browser-only speech storage (chosen).** Eliminates the cross-origin `4173` iframe and second static server during normal operation, gives clinicians one unified local URL for revenue reporting and ultrasound dictation, proxies optional local PhoWhisper (`4181`) through `:4180/speech-api/*`, and keeps unverified patient transcripts isolated in browser IndexedDB.
+- **Keep a separate `127.0.0.1:4173` server embedded via iframe.** Forces two ports, cross-origin `postMessage` coordination, nested scrollbars, and broken dictation views whenever only `:4180` is started.
+- **Split Vu Voice into a separate repository or persist transcripts in backend SQLite.** Doubles launcher/build maintenance or re-introduces unverified patient transcript storage on the server.
 
 ## Consequences
 
-- Removing `backend/speech-store.mjs` and `/api/speech/*` cuts all imports from `backend/` into `src/features/speech/`.
-- Vu Voice cases remain tied to the workstation browser profile and origin `127.0.0.1:4173` until an explicit hospital EMR integration is approved.
+- `backend/server.mjs` enables `Permissions-Policy: microphone=(self)` on `127.0.0.1:4180` and proxies authenticated `/speech-api/*` requests to local PhoWhisper (`4181`) when available, while Cloud Voice-Only mode works out of the box on GPU-free office PCs.
+- Vu Voice cases live in browser IndexedDB under origin `http://127.0.0.1:4180` (with standalone `speech.html` retained for offline shell tests) until an explicit hospital EMR integration is approved.

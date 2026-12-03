@@ -19,8 +19,24 @@ The reference list of breast clinic medical services with canonical codes, names
 _Avoid_: DANH_MUC_DV, fixed sheet services, additional services
 
 **Service Calculation Memory**:
-The persisted set of per-service pricing rules and learned unit prices applied when an imported **Service Record** lacks an explicit price or formula.
+The persisted set of per-service pricing rules, quantity derivation rules, and learned unit prices applied when an imported **Service Record** or **Weekly Sheet** omits formulas or unit prices; services absent from a sheet evaluate to zero, while newly added well-formed services are priced and added automatically.
 _Avoid_: Price memory, learned services, tariff memory
+
+**Source File Version**:
+A single uploaded spreadsheet or CSV file treated as a self-contained dataset version that is never merged into or cross-contaminated by other uploaded files.
+_Avoid_: Batch upload, merged pool, combined source
+
+**Weekly Sheet**:
+An individual worksheet within a multi-sheet workbook representing one reporting week, evaluated on its own without accumulating totals from sibling weekly worksheets, and compared side by side to identify the active working week.
+_Avoid_: Stage tab, sub-file, sheet le
+
+**Monthly Roll-Up**:
+The monthly revenue view formed by summing non-overlapping **Weekly Sheet** periods within a selected calendar month, pausing for clinician or staff selection whenever two worksheets claim the same week.
+_Avoid_: Auto-sum all sheets, gop thang tu dong
+
+**Duplicate Service Quarantine**:
+The review state holding duplicate or suspected-duplicate **Service Record** entries within the same **Source File Version** or **Weekly Sheet** so clinicians or staff inspect and select valid lines rather than allowing automatic double-counting.
+_Avoid_: Silent dedupe, auto-merge, cong trung
 
 **Ordering Scope**:
 The revenue boundary rule that counts services ordered by Khoa Vu regardless of which hospital department performs them.
@@ -61,5 +77,9 @@ The curated vocabulary of breast ultrasound anatomical terms, measurements, and 
 _Avoid_: Doctor dictionary, word list, tu dien bac si
 
 **Browser Case Store**:
-The device-local browser storage that holds every **Dictation Draft** and completed **Ultrasound Case** so patient audio and transcripts never leave the clinic workstation.
+The device-local browser storage on the unified clinic dashboard origin that holds every **Dictation Draft** and completed **Ultrasound Case** so patient audio and transcripts never leave the clinic workstation.
 _Avoid_: IndexedDB store, speech DB, kho trinh duyet
+
+**Voice Dictation Mode**:
+The clinician-selectable speech capture mode inside Vu Voice: either privacy-guarded cloud speech recognition and read-back that strips patient identifiers for standard office PCs without GPUs, or fully offline workstation transcription.
+_Avoid_: STT toggle, engine switch, che do thu am

@@ -59,7 +59,10 @@ def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at
     price_col = next((c for c, k in zip(cols, keys) if k in {'gia tien', 'don gia', 'don gia vnd'}), None)
     amt_col = next((c for c, k in zip(cols, keys) if k in {'thanh tien', 'doanh thu'}), None)
     has_service_header = any(k in {'dich vu', 'ma dich vu', 'ten dich vu', 'ma dv', 'ten dv'} for k in keys)
-    if not qty_col or (not price_col and not amt_col and not has_service_header):
+    cdha_idx = next((i for i, k in enumerate(keys) if 'bac si cdha' in k or 'cdha' in k), None)
+    clin_idx = next((i for i, k in enumerate(keys) if 'bac si lam sang' in k or 'lam sang' in k), None)
+    has_doctor_cols = cdha_idx is not None or clin_idx is not None
+    if (not qty_col and not (has_service_header and has_doctor_cols)) or (not price_col and not amt_col and not has_service_header):
         return None
 
     rows_in = table['rows']
@@ -68,24 +71,26 @@ def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at
         return None
 
     week_start, week_end = resolve_sheet_week_range(sheet_name, filename, rows_in, cols)
-    cdha_idx = next((i for i, k in enumerate(keys) if 'bac si cdha' in k or 'cdha' in k), None)
-    clin_idx = next((i for i, k in enumerate(keys) if 'bac si lam sang' in k or 'lam sang' in k), None)
     doctor_map = {}
     start_idx = 0
-    if rows_in and rows_in[0].get(qty_col) is None and (cdha_idx is not None or clin_idx is not None):
+    if rows_in and (qty_col is None or rows_in[0].get(qty_col) is None) and has_doctor_cols:
         first_row = rows_in[0]
-        for idx, col_name in enumerate(cols):
-            if cdha_idx is not None and idx >= cdha_idx and (clin_idx is None or idx < clin_idx):
-                doc = str(first_row.get(col_name) or '').strip()
-                if doc and not doc.startswith('='):
-                    doctor_map[idx] = ('cdha', doc)
-            elif clin_idx is not None and clin_idx <= idx < clin_idx + 10:
-                doc = str(first_row.get(col_name) or '').strip()
-                if doc and not doc.startswith('='):
-                    doctor_map[idx] = ('clin', doc)
-        start_idx = 1
+        first_vals_before_doc = [first_row.get(cols[i]) for i in range(min(cdha_idx if cdha_idx is not None else 999, clin_idx if clin_idx is not None else 999, len(cols)))]
+        if not any(v is not None and str(v).strip() for v in first_vals_before_doc):
+            for idx, col_name in enumerate(cols):
+                if cdha_idx is not None and idx >= cdha_idx and (clin_idx is None or idx < clin_idx):
+                    doc = str(first_row.get(col_name) or '').strip()
+                    if doc and not doc.startswith('='):
+                        doctor_map[idx] = ('cdha', doc)
+                elif clin_idx is not None and clin_idx <= idx < clin_idx + 10:
+                    doc = str(first_row.get(col_name) or '').strip()
+                    if doc and not doc.startswith('='):
+                        doctor_map[idx] = ('clin', doc)
+            start_idx = 1
 
-    qty_idx = cols.index(qty_col)
+    has_qty_col = qty_col is not None
+    first_doc_idx = min([i for i in (cdha_idx, clin_idx) if i is not None], default=len(cols))
+    qty_idx = cols.index(qty_col) if has_qty_col else first_doc_idx
     price_idx = cols.index(price_col) if price_col else None
     amt_idx = cols.index(amt_col) if amt_col else None
     has_multi_section_layout = (
@@ -95,11 +100,11 @@ def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at
     )
     slug = re.sub(r'[^a-zA-Z0-9]+', '_', sheet_name).strip('_')[:24] or 'WEEK'
 
-    def make_row(phys, s_code, s_name, qty_v, unit_p, gross_p, *, ord_dept='VU', perf_dept='VU', clin_str=None, cdha_str=None, salt=''):
+    def make_row(phys, s_code, s_name, qty_v, unit_p, gross_p, *, ord_dept='VU', perf_dept='VU', clin_str=None, cdha_str=None, salt='', section_tag='MAIN'):
         clean_code = re.sub(r'[\x00-\x1f\x7f]', '', str(s_code)).strip()[:120]
         clean_name = re.sub(r'[\x00-\x1f\x7f]', '', str(s_name)).strip()[:280]
         order_id = 'LOCAL-WK-' + hashlib.sha256(f'{digest}|{sheet_name}|{phys}|{clean_code}|{salt}'.encode('utf-8')).hexdigest()[:16]
-        return {
+        row_obj = {
             'order_id': order_id, 'patient_id': f'SUMMARY-{slug}-{phys}', 'visit_id': f'WK-{slug}-{phys}',
             'service_code': clean_code, 'service_name': clean_name, 'quantity': qty_v, 'completed_qty': qty_v,
             'unit_price_vnd': int(round(unit_p)), 'completed_gross_vnd': int(round(gross_p)), 'completed_net_vnd': None,
@@ -109,6 +114,9 @@ def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at
             'clinical_doctor': clin_str, 'imaging_doctor': cdha_str, 'source_file': filename, 'source_sheet': sheet_name,
             'source_row': phys, 'source_file_hash': digest, 'ingested_at': ingested_at,
         }
+        if section_tag in {'MAIN', 'UPSALE', 'KSKTQ', 'OTHER_DEPT'}:
+            row_obj['weekly_dup_key'] = f'{digest}|{sheet_name}|{section_tag}|{clean_code}'
+        return row_obj
 
     def row_doctor_counts(vals):
         cdha_docs, clin_docs = [], []
@@ -220,7 +228,7 @@ def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at
     slut1_qty, slut2_qty = 0.0, 0.0
     for _phys, vals in section_rows['MAIN']:
         c_tmp, n_tmp, _ = extract_code_and_name(vals, qty_idx, 'MAIN')
-        q_tmp = finite_num(vals[qty_idx]) if qty_idx < len(vals) else None
+        q_tmp = finite_num(vals[qty_idx]) if has_qty_col and qty_idx < len(vals) else None
         if q_tmp is None:
             _, _, _, cl_s = row_doctor_counts(vals)
             q_tmp = cl_s
@@ -230,12 +238,15 @@ def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at
             elif c_tmp == 'SL.08.0241' or header_key(n_tmp or '') == 'slut 2':
                 slut2_qty += q_tmp
 
+    is_stt_col0 = header_key(cols[0]) == 'stt'
     main_extracted = []
     for phys, vals in section_rows['MAIN']:
-        if has_multi_section_layout:
-            stt = finite_num(vals[0]) if vals else None
-            if stt is None or stt < 1 or stt > 999 or stt != int(stt):
-                continue
+        if has_multi_section_layout and is_stt_col0:
+            raw_c0 = vals[0] if vals else None
+            if raw_c0 is not None and str(raw_c0).strip() != '':
+                stt = finite_num(raw_c0)
+                if stt is None or stt < 1 or stt > 9999 or stt != int(stt):
+                    continue
         cdha_docs, clin_docs, cdha_sum, clin_sum = row_doctor_counts(vals)
         code, name, fixed = extract_code_and_name(vals, qty_idx, 'MAIN')
         if name and is_total_label(header_key(name)):
@@ -244,7 +255,7 @@ def extract_weekly_summary_rows(table, filename, sheet_name, digest, ingested_at
         if not code:
             continue
         name = name or code
-        raw_q_cell = vals[qty_idx] if qty_idx < len(vals) else None
+        raw_q_cell = vals[qty_idx] if has_qty_col and qty_idx < len(vals) else None
         qty_val = finite_num(raw_q_cell)
         if raw_q_cell is not None and qty_val == 0:
             continue

@@ -31,6 +31,7 @@ export const SOURCE_BUCKETS = [
 
 export function streamOfRow(row) {
   if (!row || typeof row !== 'object') return STREAM_SERVICE_DETAIL;
+  if ([STREAM_SERVICE_DETAIL,STREAM_DEPT_SUMMARY].includes(row.source_stream)) return row.source_stream;
   const oid = String(row.order_id || '');
   const code = String(row.service_code || '');
   const sheet = String(row.source_sheet || '');
@@ -42,6 +43,7 @@ export function streamOfRow(row) {
 
 export function streamOfImportFile(imp) {
   if (!imp || typeof imp !== 'object') return STREAM_SERVICE_DETAIL;
+  if ([STREAM_SERVICE_DETAIL,STREAM_DEPT_SUMMARY].includes(imp.targetStream)) return imp.targetStream;
   if (imp.schema === 'DEPT_KPI_SUMMARY') return STREAM_DEPT_SUMMARY;
   const sheets = imp.serviceSheets || [];
   if (sheets.some(s => String(s || '').startsWith('DATAKHOA_'))) return STREAM_DEPT_SUMMARY;
@@ -51,6 +53,10 @@ export function streamOfImportFile(imp) {
 
 export function detectPreviewDirection(preview) {
   if (!preview) return null;
+  if ([STREAM_SERVICE_DETAIL,STREAM_DEPT_SUMMARY].includes(preview.targetStream)) {
+    const part=preview.targetStream===STREAM_DEPT_SUMMARY?'Phần 2 · Quản trị khoa':'Phần 1 · Chi tiết dịch vụ';
+    return {stream:preview.targetStream,badge:`Nơi lưu khi xác nhận: ${part}`,description:'Có thể đổi kho nhận của từng file trước khi xác nhận.'};
+  }
   const allFiles = [...(preview.files || []), ...(preview.skippedFiles || [])];
   const hasS1 = (preview.rows || []).some(r => streamOfRow(r) === STREAM_SERVICE_DETAIL)
     || allFiles.some(f => streamOfImportFile(f) === STREAM_SERVICE_DETAIL && (f.count > 0 || (f.referenceTables || []).length > 0));
@@ -161,7 +167,7 @@ export function partitionWorkspaceStreams(state = {}, {activeServiceFileKey = nu
 
   // Strict single-file isolation: NEVER sum two separate uploaded files together!
   const chosenServiceFile = serviceFileGroups.find(g => g.key === activeServiceFileKey) || serviceFileGroups.find(g => g.rowCount > 0) || serviceFileGroups[0] || null;
-  const chosenDeptFile = deptFileGroups.find(g => g.key === activeDeptFileKey) || deptFileGroups.find(g => g.rowCount > 0) || deptFileGroups[0] || null;
+  const chosenDeptFile = deptFileGroups.find(g => g.key === activeDeptFileKey) || deptFileGroups[0] || null;
 
   const matchesFileGroup = (row, group) => {
     if (!group) return false;
@@ -176,11 +182,13 @@ export function partitionWorkspaceStreams(state = {}, {activeServiceFileKey = nu
   // Deduplicate periods inside the chosen dept file if same period appeared twice
   const periodVisitWinner = new Map();
   scopedDeptRows.forEach((row, idx) => {
+    if (!String(row.service_code||'').startsWith('DK-')) return;
     const startD = businessDate(row.ordered_at) || String(row.ordered_at || '').slice(0, 10);
     const endD = businessDate(row.completed_at) || String(row.completed_at || '').slice(0, 10);
     periodVisitWinner.set(`${startD}__${endD}`, row.visit_id);
   });
   const activeDeptRows = scopedDeptRows.filter(row => {
+    if (!String(row.service_code||'').startsWith('DK-')) return true;
     const startD = businessDate(row.ordered_at) || String(row.ordered_at || '').slice(0, 10);
     const endD = businessDate(row.completed_at) || String(row.completed_at || '').slice(0, 10);
     return periodVisitWinner.get(`${startD}__${endD}`) === row.visit_id;
@@ -232,6 +240,7 @@ export function partitionWorkspaceStreams(state = {}, {activeServiceFileKey = nu
   }
 
   for (const r of activeDeptRows) {
+    if (!String(r.service_code||'').startsWith('DK-')) continue;
     const from = businessDate(r.ordered_at) || String(r.ordered_at || '').slice(0, 10);
     const to = businessDate(r.completed_at) || String(r.completed_at || '').slice(0, 10);
     const pKey = `${from}__${to}`;
@@ -252,7 +261,7 @@ export function partitionWorkspaceStreams(state = {}, {activeServiceFileKey = nu
       target: 768990641,
       baseline6m: 585951547
     };
-    for (const sub of activeDeptRows.filter(x => (businessDate(x.ordered_at) || String(x.ordered_at || '').slice(0, 10)) === from && (businessDate(x.completed_at) || String(x.completed_at || '').slice(0, 10)) === to)) {
+    for (const sub of activeDeptRows.filter(x => String(x.service_code||'').startsWith('DK-') && (businessDate(x.ordered_at) || String(x.ordered_at || '').slice(0, 10)) === from && (businessDate(x.completed_at) || String(x.completed_at || '').slice(0, 10)) === to)) {
       const g = Number(sub.completed_gross_vnd || 0);
       if (sub.service_code === 'DK-NGOAI-TRU') item.dtNgoaiTru += g;
       else if (sub.service_code === 'DK-NOI-TRU') item.dtNoiTru += g;

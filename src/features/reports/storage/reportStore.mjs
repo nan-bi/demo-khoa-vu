@@ -54,7 +54,7 @@ export const initializeReport=base=>isBackend()?loadWorkspace():lock(async()=>{
  return s;
 });
 
-export const saveReport=(expected,fn)=>isBackend()?saveWorkspace(expected,fn):lock(async()=>{
+export const saveReport=(expected,fn,operation)=>isBackend()?saveWorkspace(expected,fn,operation):lock(async()=>{
  const local=readLocalRaw(localStorage);
  const current=(local&&!local.idbMirror)?local:validateWorkspaceState(await readWorkspaceIdb());
  if(!current||current.revision!==expected)throw Error('Báo cáo đã thay đổi ở tab khác hoặc đã bị xóa. Kiểm tra dữ liệu mới trước khi thao tác lại.');

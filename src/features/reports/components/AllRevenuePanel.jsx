@@ -2,13 +2,11 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {Alert,Button,Modal,Popover,Table,Tabs,Tag} from 'antd';
 import {pythonTask} from '../../backend/pythonClient.mjs';
 import ServiceRevenue from './ServiceRevenue.jsx';
-import PerformingQuickBar,{HoverPreviewContent,summarizePerformingGroup} from './PerformingQuickBar.jsx';
+import {HoverPreviewContent,summarizePerformingGroup} from './PerformingQuickBar.jsx';
 import {money,DEPARTMENT_NAMES,departmentKey,resolveDeptCode} from '../../../../shared/domain/departmentConstants.mjs';
 
 export default function AllRevenuePanel({rows,catalog=[],config={},frozenValue=null,precomputed=null,perfSummaries=null,externalFilter,onExternalFilterChange}){
- const [internalFilter,setInternalFilter]=useState('ALL');
- const filter=externalFilter!==undefined?externalFilter:internalFilter;
- const setFilter=v=>{setInternalFilter(v);if(onExternalFilterChange)onExternalFilterChange(v);};
+ const filter=externalFilter??'ALL';
 
  const [retry,setRetry]=useState(0),[response,setResponse]=useState(null),[failure,setFailure]=useState(null);
  const [drillGroup,setDrillGroup]=useState(null);
@@ -127,10 +125,9 @@ export default function AllRevenuePanel({rows,catalog=[],config={},frozenValue=n
  return <section className="panel">
   <div className="panel-head">
    <div>
-    <h2>Doanh thu & Chọn xem Khoa Vú hay Khoa khác thực hiện những gì</h2>
-    <div className="subtle">Bấm vào ô chọn bên phải để chọn xem <b>Tất cả</b>, <b>Khoa Vú</b> hay <b>Khoa khác</b>. Đang hiển thị: <b>{filterTitle} ({byPerformedServices.length} dịch vụ · {money(byPerformedServices.reduce((s,r)=>s+r.qty,0))} đơn vị · {money(byPerformedServices.reduce((s,r)=>s+r.knownRevenue,0))} VND)</b>.</div>
+    <h2>Doanh thu theo khoa thực hiện</h2>
+    <div className="subtle"><b>{filterTitle} ({byPerformedServices.length} dịch vụ · {money(byPerformedServices.reduce((s,r)=>s+r.qty,0))} đơn vị · {money(byPerformedServices.reduce((s,r)=>s+r.knownRevenue,0))} VND)</b>.</div>
    </div>
-   <PerformingQuickBar rows={source} summariesData={perfSummaries} value={filter} onChange={setFilter} allValue="ALL"/>
   </div>
   {value?.error?<Alert type="error" message={value.error}/>:!value?<div className="mutedbox">{failure?.key===key?<>{failure.message} <Button size="small" onClick={()=>setRetry(n=>n+1)}>Thử lại</Button></>:'Đang tổng hợp doanh thu các khoa…'}</div>:<>
    <Tabs items={[

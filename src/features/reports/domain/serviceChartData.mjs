@@ -1,8 +1,14 @@
 import {SERVICE_KINDS,sumMoney,sumQuantity} from '../../../../shared/domain/calculationPayload.mjs';
+
+export function isInpatientAggregate(line){
+ return ['NOI-TRU-VU','DK-NOI-TRU'].includes(line.code||line.service_code);
+}
+
 // Aggregate the existing calculated lines, never recompute price or package allocations.
 export function revenueChartRows(lines=[]){
  const services=new Map();
  for(const line of lines){
+  if(isInpatientAggregate(line))continue;
   if(!services.has(line.code))services.set(line.code,{key:line.code,label:line.name,kind:line.kind||'OTHER',lines:[]});
   services.get(line.code).lines.push(line);
  }
@@ -21,6 +27,7 @@ export function serviceGroupChartRows(lines=[],catalog=[]){
  const deptByCode=new Map(catalog.map(c=>[c.code,c.dept]));
  const services=new Map();
  for(const line of lines){
+  if(isInpatientAggregate(line))continue;
   const groupName=groupByCode.get(line.code)||SERVICE_KINDS[line.kind]||'Chỉ định chuyên khoa khác';
   const deptName=deptByCode.get(line.code)||'';
   if(!services.has(line.code))services.set(line.code,{key:line.code,label:line.name,groupName,subLabel:`${line.code} · ${groupName}${deptName?` (${deptName})`:''}`,lines:[]});

@@ -1,109 +1,120 @@
-# Dashboard Khoa Vú · VMTC-KHOA-VU
+# Dashboard Doanh Thu & Vú Voice · Khoa Vú VMTC
 
-Hệ thống Dashboard vận hành & Báo cáo giao ban nội bộ cho **Khoa Vú VMTC**, được thiết kế tối ưu cho **máy tính văn phòng bệnh viện cấu hình thấp (không cần card đồ họa GPU)**:
-
-- **Không dùng AI Local sinh số liệu:** Toàn bộ đầu vào (Excel, CSV và ảnh chụp bảng số liệu qua **OCR Local**) đều được bóc tách bằng **quy tắc định dạng cố định + kiểm tra toán học chính xác 100%**, loại bỏ hoàn toàn rủi ro bịa số (*hallucination*) và không tốn RAM/GPU.
-- **Tách riêng Voice / TTS sang Cloud Voice-Only:** Chức năng đọc kết quả siêu âm (STT) và đọc lại văn bản (TTS) chạy tách biệt qua cơ chế **Cloud Voice-Only**, **chỉ truyền luồng giọng nói** — tự động chặn và ẩn tuyệt đối mọi thông tin định danh bệnh nhân (`PID`, `Họ tên`, `Mã lượt`, `Mã chỉ định`) ngay trên trình duyệt.
+Hệ thống **Dashboard Doanh thu, Đối soát & Báo cáo Giao ban chuẩn 22 Slide** tích hợp **Vú Voice (Đọc kết quả siêu âm)** trên **một địa chỉ nội bộ duy nhất (`http://127.0.0.1:4180/`)**, được tối ưu cho máy tính văn phòng bệnh viện cấu hình phổ thông (**không yêu cầu card đồ họa GPU**).
 
 ---
 
-## 1. Kiến trúc & Tính năng cốt lõi
+## Phần I · Dành cho Cán bộ Vận hành & Bác sĩ tại Khoa
 
-### 1.1. Nhập số liệu chuẩn xác 100% (Excel / CSV + OCR Local không cần GPU)
-- **Đọc đa sheet tuần độc lập (`importStages.mjs`, `ingestion.py`):**
-  - Tự động nhận diện từng sheet tuần (ví dụ `19-24 Oct`, `26-31 Oct`, `02-07 Nov_BS Trinh`, `9 - 14 Nov`, `16 - 21 Nov`, `23 - 28 Nov`).
-  - **Tuần nào tính đúng tuần ấy**, tách riêng từng file/sheet, chống cộng dồn chồng chéo giữa các file hoặc các tuần.
-- **OCR Local nhẹ cho ảnh bảng số liệu (`backend/python/ocr_table.py`):**
-  - Hỗ trợ nạp trực tiếp ảnh chụp bảng số liệu (`.png`, `.jpg`, `.bmp`, `.webp`) bằng nhân **Windows Media OCR** có sẵn trên Windows 10/11 (0 MB tải model, không cần GPU, tốc độ `< 1 s`).
-  - Tự động đối chiếu với **155 mã dịch vụ & đơn giá cố định** (`fixedSheetServices.json`), kiểm tra khớp `Số lượng × Giá tiền = Thành tiền`, tuyệt đối không suy đoán hay bịa số.
-- **Công thức Tổng doanh thu đủ 4 bảng chuẩn như Excel:**
-  1. **Bảng 1:** Dịch vụ chính Ngoại trú PK Vú + Khác + Chỉ định khác + Xét nghiệm máu + UpSale KSKTQ.
-  2. **Bảng 2:** Gói KSKTQ (Siêu âm & X-Quang 2D/3D Tầng 4 & 7 tầng).
-  3. **Bảng 3:** Điều trị Nội trú Khoa Vú (`Tổng doanh thu nội trú − Dược − VTTH`).
-  4. **Bảng 4:** Chuyên khoa khác (`CK khác`: X-Quang 2D/3D, Siêu âm, MRI, Khác).
-  - Nếu đẩy lên một sheet mới chưa tính sẵn `Số lượng`, `Giá tiền` hoặc `Thành tiền`, hệ thống tự cộng lượt từ các cột bác sĩ, tra đơn giá cố định và tính ra doanh thu ngay lập tức.
+### 1. Cài đặt & Khởi chạy nhanh trên Windows
 
-### 1.2. Tổng quan & Bộ lịch Giai đoạn Tuần / Theo Tháng
-- **Bộ chọn lịch trực quan (`DateControls.jsx`):**
-  - **`Giai đoạn tuần`:** Chọn trực tiếp từng tuần (`Thứ 2 – Chủ nhật`) trên lịch kèm nút chuyển nhanh Tuần trước / Tuần sau.
-  - **`Theo tháng`:** Mở bảng lịch chọn trọn tháng (`Tháng MM/YYYY`) để xem tổng hợp cả tháng.
-- **Phân bổ Khoa Vú & Khoa khác (`PerformingQuickBar.jsx`, `AllRevenuePanel.jsx`):**
-  - Lọc nhanh 1 chạm hoặc trỏ chuột xem ngay doanh thu & danh sách dịch vụ theo **Tất cả**, **Khoa Vú trực tiếp thực hiện**, **Các khoa khác thực hiện**, kèm biểu đồ cột trực quan và kho dữ liệu nguồn ở cuối trang.
-
-### 1.3. Báo cáo Giao ban Chuẩn 22 Slide Khoa Vú VMTC (`StandardGiaoBanReport.jsx`)
-- Gắn cố định mẫu **22 slide giao ban chuẩn**:
-  - **Slide 1–3:** Bìa giao ban, Doanh thu thực đạt 4 nguồn so với Chỉ tiêu năm & TB tuần 6 tháng đầu năm, Cơ cấu dịch vụ phát sinh.
-  - **Slide 4–8:** Tình hình chung Siêu âm & X-Quang, UpSale cận lâm sàng, Ma trận chỉ định chuyên sâu theo Bác sĩ lâm sàng, Tổng lượt khám & Tỷ lệ tái khám.
-  - **Slide 9–11:** Cận lâm sàng theo nguồn (`PK Vú`, `CK Khác`, `SKTQ`), Phẫu thuật & Thủ thuật Can thiệp (`VAE`, `VABB`, `FNA`, `CNB`, `CAS`, `Hút Abces`, `Định vị/Marker`...), Công việc Bác sĩ CĐHA.
-  - **Slide 12–22:** Trực nội trú, Bệnh nhân theo dõi/phẫu thuật, Sự cố, Đào tạo, Lịch làm việc tuần, Lịch trực trưa, Lịch khám SKTQ, Việc cần làm.
-- **Hỏi Chỉ tiêu Năm & Xác nhận Doanh thu lần cuối trước khi xuất:**
-  - Trước mọi thao tác xuất (**PowerPoint 22 Slide `.pptx`**, **Excel `.xlsx`**, **In / Lưu PDF**), hệ thống bật hộp thoại hỏi **`"Chỉ tiêu năm là bao nhiêu?"`**, cho phép nhập **Chỉ tiêu cả Năm** (tự chia 52 tuần) hoặc **Chỉ tiêu Tuần**, kiểm tra/sửa lại Doanh thu thực đạt lần cuối rồi mới tính toán các chỉ số `% đạt chỉ tiêu` để xuất file.
-
-### 1.4. Module Voice & TTS tách riêng — Cloud Voice-Only (`cloudVoice.mjs`)
-- Thiết kế riêng cho máy văn phòng bệnh viện không có card đồ họa:
-  - **Chế độ mặc định `Cloud Voice-Only`:** Sử dụng luồng nhận dạng giọng nói & đọc lại văn bản (`Cloud STT / Cloud TTS`) trực tiếp qua trình duyệt mà không cần nạp model AI nặng vào RAM/CPU.
-  - **Bảo vệ dữ liệu bệnh nhân (`assertVoiceOnlyPayload`, `redactPhiForCloudTts`):** Chặn cứng mọi trường định danh (`pid`, `patient_id`, `name`, `visit`, `order`, `phone`) và tự động xóa/ẩn mã số, họ tên bệnh nhân khỏi văn bản trước khi đọc TTS. Hồ sơ ca bệnh vẫn chỉ lưu cục bộ trên máy bệnh viện.
-
----
-
-## 2. Yêu cầu hệ thống & Cài đặt
-
-- **Máy tính văn phòng thông thường:** CPU phổ thông, RAM từ `4 GB`, **không yêu cầu GPU rời**.
-- **Node.js:** `>= 22.14` (kèm `npm`)
-- **Python:** `3.12` (chạy bộ đọc Excel & Windows OCR local)
-- **Trình duyệt:** Chrome hoặc Edge
+Yêu cầu máy trạm: **Windows 10/11**, RAM từ `4 GB`, **Node.js >= 22**, **Python 3.12+**, trình duyệt **Chrome** hoặc **Edge**.
 
 ```powershell
 git clone https://github.com/nan-bi/VMTC-KHOA-VU.git
 cd VMTC-KHOA-VU
-npm ci
+
+# 1. Cài đặt thư viện giao diện & động cơ dữ liệu Python (Excel / PPTX / OCR)
+.\CAI-DAT.cmd
 .\CAI-DAT-DU-LIEU-PYTHON.cmd
 npm run build
+
+# 2. Tạo tài khoản đăng nhập nội bộ lần đầu
+.\TAO-TAI-KHOAN.cmd
+
+# 3. Khởi chạy toàn bộ Dashboard + Vú Voice trên 1 trang duy nhất
+.\CHAY-DASHBOARD-SPEECH.cmd
 ```
 
+Mở trình duyệt tại **`http://127.0.0.1:4180/`**:
+- Toàn bộ **Tổng quan doanh thu**, **Chi tiết & Đối soát**, **Báo cáo Giao ban**, **Quy tắc & Danh mục** và **Đọc kết quả siêu âm (Vú Voice)** đều nằm chung trên cùng một trang web này — không cần mở thêm cổng phụ.
+- *(Tùy chọn cho máy trạm muốn nhận dạng giọng nói hoàn toàn ngoại tuyến không cần mạng: chạy thêm `.\CAI-DAT-SPEECH.cmd` một lần để cài model **PhoWhisper INT8 CPU**; nếu không cài hoặc đặt `DISABLE_LOCAL_AI=1`, mục Vú Voice mặc định chạy chế độ nhẹ **Cloud Voice-Only** không tốn RAM/GPU).*
+
+### 2. Nguyên tắc tính toán & Chống cộng dồn sai lệch
+
+1. **Tách biệt 2 phân vùng nghiệp vụ độc lập (*Dual-Stream*):**
+   - **Phần 1 — Kho Chi tiết Dịch vụ:** Đọc bảng số liệu dịch vụ tuần, xuất dữ liệu HIS (`.xlsx`, `.xls`, `.csv`) hoặc ảnh chụp bảng số liệu qua **Windows Media OCR Local** (`.png`, `.jpg`, `.bmp`, `.webp` — chạy dưới `1 giây`, không cần GPU).
+   - **Phần 2 — Kho Quản trị Nguồn Doanh thu (`datakhoa`):** Đọc bảng tổng hợp 5 nguồn thu & chỉ tiêu tăng trưởng toàn khoa theo kỳ, tách rời hoàn toàn với Phần 1.
+2. **Mỗi file tải lên là một bản độc lập (*Source File Version*):**
+   - Hai file Excel khác nhau được lưu thành 2 bản riêng biệt, có thể chuyển đổi hoặc xóa từng file cũ bất kỳ lúc nào mà **tuyệt đối không cộng dồn chồng chéo** sang file khác.
+3. **Đọc đa Sheet theo Giai đoạn Tuần & Gộp Tháng có kiểm soát (*Weekly Sheet & Monthly Roll-Up*):**
+   - Khi 1 file Excel có nhiều sheet tuần (ví dụ `19-24 Oct`, `26-31 Oct`, `02-07 Nov`, `16-21 Nov`), thanh **Sheet giai đoạn tuần** cho phép xem và **bảng so sánh song song** các sheet để nhận biết ngay tuần hiện tại đang làm.
+   - **Chế độ `Giai đoạn tuần`:** Chỉ tính riêng đúng 1 sheet tuần đang chọn, **không cộng dồn tổng doanh thu giữa các tuần**.
+   - **Chế độ `Theo tháng`:** Cộng gộp các sheet tuần không trùng kỳ trong tháng thành **1 tổng doanh thu tháng**. Nếu phát hiện 2 sheet rơi vào cùng 1 tuần trong tháng, hệ thống tự động tạm dừng cộng cặp trùng đó và hiển thị hộp chọn để bác sĩ/nhân viên chỉ định bản chuẩn (chống cộng đôi).
+4. **Xử lý dịch vụ thiếu, dịch vụ thêm mới & dịch vụ trùng (*Service Calculation Memory & Quarantine*):**
+   - **Dịch vụ không được nhắc tới / thiếu cột tổng trên sheet mới:** Quy về số lượng bằng **`0` (`không có`)** — tuyệt đối không tự suy diễn hay kéo số từ tuần khác sang.
+   - **Dịch vụ mới thêm vào từng sheet đúng định dạng:** Hệ thống tự nhận diện là dịch vụ mới phát sinh, áp đơn giá trên dòng (hoặc bộ nhớ đơn giá chuẩn đã lưu từ các file mẫu trước đó tại `shared/data/serviceCalculationMemory.json` & `fixedSheetServices.json`) để tính tiền cộng thêm vào sheet và ghi nhớ vào danh mục.
+   - **Dịch vụ bị trùng trong cùng 1 sheet / 1 bản:** Tuyệt đối **không cộng dồn** và không tự xóa âm thầm — toàn bộ các dòng trùng được cách ly vào mục **Đối soát dữ liệu** để bác sĩ/nhân viên kiểm tra nguồn và xác nhận.
+
+### 3. Xuất Báo cáo Giao ban Chuẩn 22 Slide & Excel 6 Sheet
+
+- Tại mục **Báo cáo giao ban**, hệ thống dựng sẵn mẫu **Giao ban Khoa Vú VMTC chuẩn 22 mục** (Doanh thu 4 nguồn so với Chỉ tiêu năm & TB 6 tháng đầu năm, Cơ cấu dịch vụ, Siêu âm/X-Quang/MRI, UpSale, Ma trận BS Lâm sàng, Tái khám, Cận lâm sàng theo nguồn, Thủ thuật can thiệp `VAE/VABB/FNA/CNB/CAS`, Công việc BS CĐHA, Trực nội trú, Bệnh nhân theo dõi, Sự cố, Đào tạo, Lịch làm việc & Lịch trực trưa).
+- Trước khi xuất **PowerPoint (`.pptx`)**, **Excel 6 sheet không công thức (`.xlsx`)** hoặc **In PDF**, hộp thoại xác nhận cho phép điền/kiểm tra lại **Chỉ tiêu Năm** (tự chia 52 tuần) và **Doanh thu thực đạt** để tính chính xác `% đạt chỉ tiêu`.
+
+### 4. Đọc kết quả siêu âm — Vú Voice tích hợp sẵn
+
+- Nằm trực tiếp tại mục **Đọc kết quả siêu âm** trên `http://127.0.0.1:4180/`:
+  - Đầy đủ quy trình **01 Thông tin ca → 02 Bắt đầu thu & chép lời đọc → 03 Soát 4 điểm cốt lõi (bên vú · số đo/đơn vị · phủ định · BI-RADS) & Lưu kết quả**, kèm tab **Kết quả trên thiết bị**, khôi phục bản nháp tự động, xuất `.txt` và in phiếu.
+  - **Bảo vệ thông tin bệnh nhân (PHI Guard):** Ở chế độ **Cloud Voice-Only**, khóa `assertVoiceOnlyPayload` và `redactPhiForCloudTts` chặn cứng và ẩn mọi thông tin định danh (`PID`, `Họ tên`, `Mã lượt`, `Mã chỉ định`) trước khi gửi luồng giọng nói/đọc TTS. Hồ sơ ca siêu âm chỉ lưu trong **Browser Case Store** (`IndexedDB` trình duyệt tại máy trạm), không đẩy vào CSDL doanh thu.
+  - Tự động chặn chuyển mục hoặc đăng xuất khi đang bật micro hoặc còn bản nháp chưa lưu xong.
+
 ---
 
-## 3. Khởi chạy hệ thống
+## Phần II · Kiến trúc Kỹ thuật, Bảo mật & Kiểm thử
 
-### 3.1. Tạo tài khoản và chạy Dashboard (Chế độ nhẹ mặc định — Không AI Local)
+### 1. Kiến trúc nguồn chân lý duy nhất bằng Python
 
-```powershell
-node backend/manage.mjs create-user
-node scripts/start-dashboard-speech.mjs
+Chi tiết ngôn ngữ miền và quyết định kiến trúc được ghi nhận tại:
+- Từ điển miền nghiệp vụ: [GLOSSARY.md](GLOSSARY.md)
+- [ADR 0001 — Giữ cổng HTTP Node.js và hội tụ toàn bộ logic nghiệp vụ/xuất file về Python](docs/adr/0001-python-single-source-of-truth-behind-node-gateway.md)
+- [ADR 0002 — Hợp nhất Dashboard & Vú Voice trên một trang local với kho ca lưu trình duyệt](docs/adr/0002-monorepo-with-browser-local-vu-voice-storage.md)
+
+```text
+VinMec-KhoaVu-Local-v8/
+├── backend/
+│   ├── server.mjs, auth.mjs, workspace.mjs, python-data.mjs   # Cổng HTTP :4180, Auth scrypt, CSRF, SQLite, hàng đợi Python & proxy /speech-api
+│   └── python/                                                # Nguồn chân lý duy nhất (< 400 dòng/module):
+│       ├── data_engine.py, dashboard_view.py                  # Điều phối tác vụ JSON & tổng hợp view cho UI
+│       ├── ingestion.py, excel_formula.py, ocr_table.py       # Đọc Excel/CSV, giải công thức RAM, Windows OCR
+│       ├── weekly_sheet.py, weekly_sections.py, datakhoa_stream.py, price_memory.py
+│       ├── data_rules.py, classification.py, revenue_engine.py, workspace_rules.py
+│       └── reporting.py, presentation.py, quality_check.py    # Xuất Excel (.xlsx) & Giao ban PowerPoint (.pptx) bằng openpyxl / python-pptx
+├── shared/
+│   ├── data/     # baseCatalog.json, fixedSheetServices.json, serviceCalculationMemory.json, pendingRules.json
+│   └── domain/   # Hằng số khoa, catalog helper & schema dùng chung một chiều
+├── src/
+│   ├── main.jsx, components/, styles/
+│   └── features/
+│       ├── reports/   # Phân 5 tầng: domain/, ingestion/, storage/, export/, components/
+│       ├── dataWorkspace/
+│       └── speech/    # SpeechApp.jsx, cloudVoice.mjs, local-dictation.mjs, ResultsPanel.jsx
+├── scripts/      # Tách theo 4 vai trò: runtime/, eval/, generators/, setup/
+└── tests/        # Unit & integration tests cho cả Node.js (.test.mjs) và Python (test_*.py)
 ```
 
-Hoặc dùng `TAO-TAI-KHOAN.cmd` và `CHAY-BACKEND.cmd`, sau đó mở trình duyệt tại **`http://127.0.0.1:4180/`**:
+- **Đồ thị phụ thuộc một chiều:** `src/` → `shared/` ← `backend/` (kiểm tra tự động bằng `scripts/eval/check-dependencies.mjs`). Toàn bộ thư viện bảng tính/slide nặng phía trình duyệt (`xlsx`, `pptxgenjs`, `jszip`) đã được loại bỏ khỏi runtime frontend (`dist/` chỉ khoảng `3,5 MB`).
 
-| Cổng | Thành phần | Vai trò |
-| :--- | :--- | :--- |
-| `4180` | Dashboard Backend (Node.js + SQLite + OCR Local) | Xác thực, phân quyền, đọc Excel/OCR, tính doanh thu & xuất Giao ban |
-| `4173` | Giao diện Ghi kết quả Siêu âm (Cloud Voice-Only) | Thu giọng đọc, đọc lại Cloud TTS (chỉ gửi voice), lưu nháp cục bộ |
+### 2. Bảo mật & Toàn vẹn số liệu
 
-*(Tùy chọn: Nếu máy trạm chuyên dụng đã cài `.speech-venv` và muốn bật thêm server offline cổng `4181`, có thể tắt bằng biến môi trường `DISABLE_LOCAL_AI=1` để luôn ép chạy chế độ nhẹ).*
+- **Xác thực & Phiên (`backend/auth.mjs`):** Băm mật khẩu `scrypt` + `timingSafeEqual`, mật khẩu tối thiểu 12 ký tự, tối đa 5 phiên hoạt động/tài khoản, giới hạn tần suất đăng nhập 2 lớp (theo IP và tài khoản).
+- **Bảo vệ HTTP & Chống Formula Injection (`backend/server.mjs`, `backend/python/reporting.py`):**
+  - Chặn `Sec-Fetch-Site: cross-site` trên `/api/*` và `/speech-api/*`, kiểm tra `Origin`/`Host`, `X-CSRF-Token`, `Content-Security-Policy` và `SQLite secure_delete`.
+  - Mọi ô chuỗi bắt đầu bằng `=`, `+`, `-`, `@` khi xuất Excel đều được vô hiệu hóa thực thi công thức (CWE-1236); số tiền VND tính bằng số nguyên chính xác.
 
----
-
-## 4. Bảo mật & Toàn vẹn dữ liệu
-
-- **Xác thực & Phiên (`backend/auth.mjs`):** Băm mật khẩu `scrypt` ($N=16384, r=8, p=1$), tối thiểu 12 ký tự (NIST SP 800-63B), giới hạn tối đa 5 phiên/tài khoản, chống brute-force theo cả IP và tài khoản.
-- **Chống Cross-Site & Formula Injection (`backend/server.mjs`, `exportSanitizer.mjs`):**
-  - Chặn mọi request `/api/*` có `Sec-Fetch-Site: cross-site` (`403`), kiểm tra chặt `CSRF`, `Origin`, `Host` và `Content-Security-Policy`.
-  - Vô hiệu hóa thực thi công thức độc hại (`=`, `+`, `-`, `@`) khi xuất file Excel (CWE-1236) và làm sạch tên file chống path traversal.
-- **Bảo vệ thông tin định danh bệnh nhân (PHI):**
-  - Không lưu thông tin bệnh nhân theo dõi vào `localStorage` dài hạn trên máy dùng chung.
-  - Khóa cứng `assertVoiceOnlyPayload` đảm bảo không có bất kỳ trường định danh bệnh nhân nào đi kèm luồng Cloud Voice.
-
----
-
-## 5. Kiểm thử & Đóng gói
+### 3. Lệnh Kiểm thử, Kiểm toán & Đóng gói
 
 ```powershell
-# Chạy toàn bộ bộ kiểm thử tự động (Excel, OCR Local, Cloud Voice PHI Guard, Doanh thu & Bảo mật)
-npm test
+# Kiểm tra ranh giới kiến trúc một chiều & cấm thư viện xuất file phía client
+node scripts/eval/check-dependencies.mjs
 
-# Kiểm toán độ chính xác số học doanh thu (sai số 0%)
+# Chạy toàn bộ kiểm thử tự động (Node.js + Python unittest)
+npm run test:all
+
+# Kiểm toán đối chiếu độ chính xác doanh thu (sai số 0%)
 npm run audit
+node scripts/eval/audit-revenue.mjs
 
-# Build giao diện production
+# Chế độ phát triển giao diện (Vite) hoặc đóng gói production vào dist/
+.\CHAY-CODE.cmd
 npm run build
 ```

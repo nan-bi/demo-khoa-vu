@@ -68,7 +68,7 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
             continue
         gk = infer_service_group(name, code)
         perf = 'GPB' if gk == 'Giải phẫu bệnh' else ('XETNGHIEM' if gk == 'Xét nghiệm' else (fixed['dept'] if fixed and fixed.get('dept') else ('VU' if gk == 'Dịch vụ khác' else 'CDHA')))
-        sub_extracted.append(make_row(phys, code, name, q_val, unit_p, gross_p, ord_dept='VU', perf_dept=perf, clin_str=f'{cur_clin_doc}:{int(q_val) if q_val == int(q_val) else q_val}' if cur_clin_doc else None))
+        sub_extracted.append(make_row(phys, code, name, q_val, unit_p, gross_p, ord_dept='VU', perf_dept=perf, clin_str=f'{cur_clin_doc}:{int(q_val) if q_val == int(q_val) else q_val}' if cur_clin_doc else None, section_tag='OTHER_ORDER'))
 
     bt_money_idx = price_idx if price_idx is not None else qty_idx
     for phys, vals in section_rows['BLOOD_TEST']:
@@ -81,7 +81,7 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
         amt_bt = finite_num(vals[bt_money_idx]) if bt_money_idx is not None and bt_money_idx < len(vals) else None
         if amt_bt is not None and 0 < amt_bt <= 10_000_000_000:
             amt_int = int(round(amt_bt))
-            sub_extracted.append(make_row(phys, 'XN-MAU', 'Xét nghiệm máu ngoại trú PK Vú', 1, amt_int, amt_int, ord_dept='VU', perf_dept='XETNGHIEM'))
+            sub_extracted.append(make_row(phys, 'XN-MAU', 'Xét nghiệm máu ngoại trú PK Vú', 1, amt_int, amt_int, ord_dept='VU', perf_dept='XETNGHIEM', section_tag='BLOOD_TEST'))
 
     up_qty_idx, up_price_idx, up_amt_idx = qty_idx, price_idx, amt_idx
     for phys, vals in section_rows['UPSALE']:
@@ -127,7 +127,7 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
             continue
         upsale_qty_by_code[code] = upsale_qty_by_code.get(code, 0.0) + q_val
         disp_name = name if 'upsale' in header_key(name) else f'{name} · Upsale KSKTQ'
-        sub_extracted.append(make_row(phys, code, disp_name, q_val, unit_p, gross_p, ord_dept='VU', perf_dept=(fixed['dept'] if fixed and fixed.get('dept') else 'CDHA'), clin_str=', '.join(clin_docs) if clin_docs else None, cdha_str=', '.join(cdha_docs) if cdha_docs else None, salt='UPSALE'))
+        sub_extracted.append(make_row(phys, code, disp_name, q_val, unit_p, gross_p, ord_dept='VU', perf_dept=(fixed['dept'] if fixed and fixed.get('dept') else 'CDHA'), clin_str=', '.join(clin_docs) if clin_docs else None, cdha_str=', '.join(cdha_docs) if cdha_docs else None, salt='UPSALE', section_tag='UPSALE'))
 
     sa_floor_idx = xq2d_floor_idx = xq3d_floor_idx = floor_anchor_phys = None
     floor_sa = floor_xq2d = floor_xq3d = 0.0
@@ -179,7 +179,7 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
                 s_code = 'KSKTQ-SA' if mod == 'SA' else ('KSKTQ-XQ2D' if mod == 'XQ2D' else 'KSKTQ-XQ3D')
                 s_name = 'Siêu âm vú KSKTQ (Tầng 4 & 7)' if mod == 'SA' else ('X-quang vú 2D KSKTQ (Tầng 4 & 7)' if mod == 'XQ2D' else 'X-quang vú 3D KSKTQ (Tầng 4 & 7)')
                 ksktq_qty[mod] += q_sub
-                sub_extracted.append(make_row(phys, s_code, s_name, q_sub, unit_p, gross_p, ord_dept='KSKTQ', perf_dept='CDHA'))
+                sub_extracted.append(make_row(phys, s_code, s_name, q_sub, unit_p, gross_p, ord_dept='KSKTQ', perf_dept='CDHA', section_tag='KSKTQ'))
 
     for mod, fl_qty, def_p, s_code, s_name in (
         ('SA', floor_sa, 355000, 'KSKTQ-SA', 'Siêu âm vú KSKTQ (Tầng 4 & 7)'),
@@ -188,7 +188,7 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
     ):
         if not seen_ksktq_summary[mod] and fl_qty > 0 and floor_anchor_phys is not None:
             ksktq_qty[mod] += fl_qty
-            sub_extracted.append(make_row(floor_anchor_phys, s_code, s_name, fl_qty, def_p, int(round(fl_qty * def_p)), ord_dept='KSKTQ', perf_dept='CDHA', salt=mod))
+            sub_extracted.append(make_row(floor_anchor_phys, s_code, s_name, fl_qty, def_p, int(round(fl_qty * def_p)), ord_dept='KSKTQ', perf_dept='CDHA', salt=mod, section_tag='KSKTQ'))
 
     inp_pid_idx, inp_tot_idx, inp_drug_idx, inp_vtth_idx = (2 if qty_idx >= 3 else 1), qty_idx, price_idx, amt_idx
     inp_net_idx = (amt_idx + 1) if amt_idx is not None else None
@@ -216,7 +216,7 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
         net_col_val = finite_num(vals[inp_net_idx]) if inp_net_idx is not None and inp_net_idx < len(vals) else None
         net_rev = (int(round(tot_rev - drug_cost - mat_cost)) if int(round(tot_rev - drug_cost - mat_cost)) > 0 else int(round(tot_rev))) if (tot_rev is not None and tot_rev > 50000) else (int(round(net_col_val)) if (net_col_val is not None and net_col_val > 50000) else None)
         if net_rev is not None and 0 < net_rev <= 10_000_000_000:
-            sub_extracted.append(make_row(phys, 'NOI-TRU-VU', 'Điều trị Nội trú Khoa Vú', 1, net_rev, net_rev, ord_dept='VU', perf_dept='VU', salt=pid_visit or str(phys)))
+            sub_extracted.append(make_row(phys, 'NOI-TRU-VU', 'Điều trị Nội trú Khoa Vú', 1, net_rev, net_rev, ord_dept='VU', perf_dept='VU', salt=pid_visit or str(phys), section_tag='INPATIENT'))
 
     ck_qty_idx = 2 if qty_idx >= 3 else 1
     ck_price_idx, ck_amt_idx = ck_qty_idx + 1, ck_qty_idx + 2
@@ -263,6 +263,6 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
             ck_khac_qty['MRI'] += q_sub
         if fixed_ck:
             ck_khac_qty['BY_CODE'][fixed_ck['code']] = ck_khac_qty['BY_CODE'].get(fixed_ck['code'], 0.0) + q_sub
-        sub_extracted.append(make_row(phys, f'CK-KHAC-{unit_p}', f'Chuyên khoa khác · {lbl or "Cận lâm sàng"} ({unit_p:,} đ)', q_sub, unit_p, gross_p, ord_dept='VU', perf_dept='CDHA'))
+        sub_extracted.append(make_row(phys, f'CK-KHAC-{unit_p}', f'Chuyên khoa khác · {lbl or "Cận lâm sàng"} ({unit_p:,} đ)', q_sub, unit_p, gross_p, ord_dept='VU', perf_dept='CDHA', section_tag='OTHER_DEPT'))
 
     return sub_extracted, upsale_qty_by_code, ck_khac_qty, ksktq_qty

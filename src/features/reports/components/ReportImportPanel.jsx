@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Alert, Button, Checkbox, Space, Steps, Table, Tag} from 'antd';
-import {DeleteOutlined, SwapOutlined} from '@ant-design/icons';
+import {SwapOutlined} from '@ant-design/icons';
 import ReferenceTables from './ReferenceTables.jsx';
 import LocalFilePicker from '../../../components/LocalFilePicker.jsx';
 import {prepareReportImport} from '../ingestion/prepareImport.mjs';
@@ -12,10 +12,7 @@ export default function ReportImportPanel({
   canEdit,
   frozen,
   onCommit,
-  onTemplate,
-  serviceFiles = [],
-  deptFiles = [],
-  onDeleteFile
+  targetStream=STREAM_SERVICE_DETAIL
 }) {
   const [files, setFiles] = useState([]);
   const [preview, setPreview] = useState(null);
@@ -23,6 +20,7 @@ export default function ReportImportPanel({
   const [error, setError] = useState('');
   const [columnMappings, setColumnMappings] = useState([]);
   const [replaceOldFiles, setReplaceOldFiles] = useState(false);
+  const [destinations,setDestinations]=useState({});
   const running = useRef(false);
 
   const stale = preview && preview.baseRevision !== state.revision;
@@ -43,14 +41,11 @@ export default function ReportImportPanel({
       const stateForInspect = replaceFlag
         ? {
             ...state,
-            rows: [],
-            excluded: [],
-            imports: [],
-            hashes: [],
-            deptSummary: {rows: [], imports: [], hashes: []}
+            rows:[],excluded:[],imports:[],hashes:[],deptSummary:{rows:[],imports:[],hashes:[]}
           }
         : state;
-      setPreview(await prepareReportImport(targetFiles, stateForInspect, catalog, mappings));
+      const prepared=await prepareReportImport(targetFiles, stateForInspect, catalog, mappings,{autoRoute:true,defaultStream:targetStream,destinations});
+      setPreview(prepared);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -63,14 +58,14 @@ export default function ReportImportPanel({
   useEffect(() => {
     if (!files.length || locked) return;
     inspect(columnMappings, files, replaceOldFiles);
-  }, [files, replaceOldFiles, state.revision]);
+  }, [files, replaceOldFiles, state.revision, targetStream, destinations]);
 
   async function commit() {
     if (running.current || locked || !preview || stale) return;
     running.current = true;
     setBusy(true);
     try {
-      if (await onCommit(preview, {replaceOldFiles})) {
+      if (await onCommit(preview, {replaceOldFiles,targetStream:preview.targetStream})) {
         setFiles([]);
         setPreview(null);
         setColumnMappings([]);
@@ -90,67 +85,13 @@ export default function ReportImportPanel({
     <section className="panel report-import-panel">
       <div className="panel-head">
         <div>
-          <h2>Nhập file Excel / CSV hoặc Ảnh bảng số liệu (Tự động phân luồng Phần 1 & Phần 2)</h2>
+          <h2>Đọc file mới & xác nhận nơi lưu</h2>
           <div className="subtle">
-            Hệ thống tự đọc cấu trúc file ngay khi chọn để đưa vào đúng Phần 1 (Chi tiết Dịch vụ) hoặc Phần 2 (Quản trị 5 nguồn datakhoa), tuyệt đối không cộng dồn chéo.
+            Nhận diện theo cấu trúc dữ liệu, không yêu cầu tên file giống mẫu.
           </div>
         </div>
-        <Tag color="cyan">Tự nhận diện 2 Phần độc lập</Tag>
+        <Tag color="cyan">Đọc mẫu dữ liệu từ file mới</Tag>
       </div>
-
-      {(serviceFiles.length > 0 || deptFiles.length > 0) && (
-        <div className="mutedbox" style={{marginBottom: 14, background: '#fdfbfd', border: '1px solid #eadce3'}}>
-          <div style={{fontWeight: 600, color: '#74445b', marginBottom: 6}}>
-            Quản lý các file cũ đã đẩy (bấm Xoá để gỡ file cũ trước hoặc sau khi đẩy file mới):
-          </div>
-          <div style={{display: 'flex', flexDirection: 'column', gap: 6}}>
-            <div style={{display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center'}}>
-              <Tag color="purple" style={{margin: 0}}>Phần 1 · Chi tiết DV ({serviceFiles.length} file):</Tag>
-              {serviceFiles.length === 0 && <span className="subtle">Đang trống</span>}
-              {serviceFiles.map(fg => (
-                <Tag key={fg.key} style={{display: 'inline-flex', alignItems: 'center', gap: 6, padding: '2px 8px'}}>
-                  <span><b>{fg.fileName}</b> ({fg.rowCount} dòng)</span>
-                  {onDeleteFile && (
-                    <Button
-                      type="link"
-                      danger
-                      size="small"
-                      disabled={locked || busy}
-                      style={{padding: 0, height: 'auto', fontSize: 12}}
-                      icon={<DeleteOutlined />}
-                      onClick={() => onDeleteFile(STREAM_SERVICE_DETAIL, fg)}
-                    >
-                      Xoá
-                    </Button>
-                  )}
-                </Tag>
-              ))}
-            </div>
-            <div style={{display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center'}}>
-              <Tag color="blue" style={{margin: 0}}>Phần 2 · Quản trị datakhoa ({deptFiles.length} file):</Tag>
-              {deptFiles.length === 0 && <span className="subtle">Đang trống</span>}
-              {deptFiles.map(fg => (
-                <Tag key={fg.key} style={{display: 'inline-flex', alignItems: 'center', gap: 6, padding: '2px 8px'}}>
-                  <span><b>{fg.fileName}</b> ({fg.rowCount} dòng nguồn)</span>
-                  {onDeleteFile && (
-                    <Button
-                      type="link"
-                      danger
-                      size="small"
-                      disabled={locked || busy}
-                      style={{padding: 0, height: 'auto', fontSize: 12}}
-                      icon={<DeleteOutlined />}
-                      onClick={() => onDeleteFile(STREAM_DEPT_SUMMARY, fg)}
-                    >
-                      Xoá
-                    </Button>
-                  )}
-                </Tag>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       <Steps
         size="small"
@@ -171,6 +112,7 @@ export default function ReportImportPanel({
         reason={reason}
         onChange={next => {
           setFiles(next);
+          setDestinations({});
           setPreview(null);
           setColumnMappings([]);
           setError('');
@@ -189,7 +131,6 @@ export default function ReportImportPanel({
           <Button type="primary" loading={busy} disabled={locked || !files.length} onClick={() => inspect()}>
             Kiểm tra & đọc lại file
           </Button>
-          <Button onClick={onTemplate}>Tải mẫu tham khảo</Button>
         </Space>
       </div>
 
@@ -245,7 +186,7 @@ export default function ReportImportPanel({
           <div className="mutedbox">
             <b>
               {preview.readCount} dòng đã đọc · {preview.rows.length} dòng hợp lệ sẽ lưu vào{' '}
-              {direction?.stream === STREAM_DEPT_SUMMARY ? 'Phần 2 (datakhoa)' : 'Phần 1 (Chi tiết DV)'} ·{' '}
+              {preview.targetStream===STREAM_DEPT_SUMMARY?'Phần 2':preview.targetStream===STREAM_SERVICE_DETAIL?'Phần 1':'từng kho đã chọn'} ·{' '}
               {(preview.referenceTables || []).reduce((n, t) => n + t.rows.length, 0)} dòng bảng tham chiếu
             </b>
             <div>
@@ -278,6 +219,7 @@ export default function ReportImportPanel({
             scroll={{x: 550}}
             columns={[
               {title: 'File đã chọn', dataIndex: 'file'},
+              {title:'Kho nhận khi xác nhận',render:(_,file)=><select className="data-filter-select" aria-label={`Nơi lưu ${file.file}`} disabled={locked||busy} value={file.targetStream} onChange={event=>setDestinations(current=>({...current,[file.hash]:event.target.value}))}><option value={STREAM_SERVICE_DETAIL}>Phần 1 · Chi tiết dịch vụ</option><option value={STREAM_DEPT_SUMMARY}>Phần 2 · Quản trị khoa</option></select>},
               {
                 title: 'Sheet / Nguồn',
                 render: (_, f) => [f.sheet, ...(f.serviceSheets || []), ...(f.referenceTables || []).map(t => t.sheet)].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ')
@@ -327,8 +269,8 @@ export default function ReportImportPanel({
             onClick={commit}
           >
             {replaceOldFiles
-              ? `Xoá file cũ & Lưu vào ${direction?.stream === STREAM_DEPT_SUMMARY ? 'Phần 2 (datakhoa)' : 'Phần 1 (Chi tiết Dịch vụ)'}`
-              : `Xác nhận lưu vào ${direction?.stream === STREAM_DEPT_SUMMARY ? 'Phần 2 (datakhoa)' : 'Phần 1 (Chi tiết Dịch vụ)'} & Mở Dashboard`}
+              ? `Xoá file cũ & Lưu vào ${preview.targetStream===STREAM_DEPT_SUMMARY?'Phần 2':preview.targetStream===STREAM_SERVICE_DETAIL?'Phần 1':'các kho đã chọn'}`
+              : `Xác nhận lưu vào ${preview.targetStream===STREAM_DEPT_SUMMARY?'Phần 2':preview.targetStream===STREAM_SERVICE_DETAIL?'Phần 1':'các kho đã chọn'}`}
           </Button>
         </div>
       )}

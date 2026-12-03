@@ -1,16 +1,22 @@
 import React, {useMemo, useState} from 'react';
-import {Button, Empty, Select, Space, Table, Tag} from 'antd';
+import {Button, Space, Table, Tag, message} from 'antd';
 import {BarChartOutlined, CloudUploadOutlined, RiseOutlined, TrophyOutlined} from '@ant-design/icons';
 import {money} from '../../../../shared/domain/departmentConstants.mjs';
 import {aggregateDeptKpiByMonth, rankRevenueSources, STREAM_META, STREAM_DEPT_SUMMARY} from '../domain/dualStream.mjs';
+import {downloadSheetsWorkbook} from '../export/templateExport.mjs';
+import ReferenceTables from './ReferenceTables.jsx';
+import DeptCurrentOverview from './DeptCurrentOverview.jsx';
 
-export default function DeptGrowthDashboard({records = [], dateRange = [], onSelectPeriod, onUpload}) {
+export default function DeptGrowthDashboard({records = [], dateRange = [], onSelectPeriod, onUpload, referenceTables=[], sourceRows=[],catalog=[]}) {
   const [timeMode, setTimeMode] = useState('week'); // 'week' | 'month' | 'selected'
+  const [comparisonOpen, setComparisonOpen] = useState(false);
+  const [selectedPeriodKey, setSelectedPeriodKey] = useState(null);
+  const [exporting, setExporting] = useState(false);
 
   const inSelectedRange = useMemo(() => {
     if (!dateRange?.[0] || !dateRange?.[1]) return records;
     const matched = records.filter(r => r.to >= dateRange[0] && r.from <= dateRange[1]);
-    return matched.length ? matched : records;
+    return matched;
   }, [records, dateRange]);
 
   const series = useMemo(() => {
@@ -19,7 +25,21 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
     return records;
   }, [timeMode, records, inSelectedRange]);
 
-  const activeSummaryRecords = timeMode === 'selected' ? inSelectedRange : series;
+  const selectedPeriod=series.find(record=>record.key===selectedPeriodKey)||null;
+  const activeSummaryRecords = selectedPeriod?[selectedPeriod]:series;
+  const selectPeriod=period=>{
+    setSelectedPeriodKey(period.key);
+    onSelectPeriod?.([period.from,period.to]);
+  };
+  async function exportComparison(){
+    setExporting(true);
+    try{
+      await downloadSheetsWorkbook({fileName:'DOANH_THU_QUAN_TRI_KHOA.xlsx',sheets:[{name:'SO_SANH_KY',rows:[
+        ['Kỳ','Từ ngày','Đến ngày','DT Ngoại trú','DT Nội trú','DT SKTQ','DT Upsale','DT CK khác','Tổng doanh thu','Chỉ tiêu','TB 6 tháng đầu năm'],
+        ...series.map(record=>[record.periodLabel,record.from,record.to,record.dtNgoaiTru,record.dtNoiTru,record.dtSktq,record.dtUpsale,record.dtCkKhac,record.totalRevenue,record.target,record.baseline6m])
+      ]}]});
+    }catch(error){message.error(error.message);}finally{setExporting(false);}
+  }
 
   const summary = useMemo(() => {
     const totalRevenue = activeSummaryRecords.reduce((s, r) => s + r.totalRevenue, 0);
@@ -31,20 +51,6 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
     const latest = series.at(-1) || null;
     return {totalRevenue, target, baseline6m, pctTarget, pctBaseline6m, ranked, latest};
   }, [activeSummaryRecords, series]);
-
-  if (!records.length) {
-    return (
-      <section className="panel">
-        <Empty
-          description="Chưa có file tổng hợp nguồn doanh thu Khoa (định dạng datakhoa.csv / Excel 5 nguồn). Hãy tải file lên để phân tích Chỉ tiêu, Tăng trưởng Tuần/Tháng và Nguồn thu chủ lực."
-        >
-          <Button type="primary" icon={<CloudUploadOutlined />} onClick={onUpload}>
-            Tải file datakhoa.csv / Excel Quản trị Khoa
-          </Button>
-        </Empty>
-      </section>
-    );
-  }
 
   const maxBar = Math.max(
     1,
@@ -64,24 +70,17 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
             <div className="subtle">{STREAM_META[STREAM_DEPT_SUMMARY].formulaSummary}</div>
           </div>
           <Space wrap>
-            <Select
-              aria-label="Chế độ xem thời gian Quản trị Khoa"
-              value={timeMode}
-              onChange={setTimeMode}
-              style={{width: 230}}
-              options={[
-                {value: 'week', label: 'So sánh qua các Tuần / Kỳ'},
-                {value: 'month', label: 'Gộp tăng trưởng theo Tháng'},
-                {value: 'selected', label: 'Chỉ kỳ đang chọn trên lịch'}
-              ]}
-            />
+            <Button disabled={!records.length} aria-expanded={comparisonOpen} aria-controls="dept-period-comparison" onClick={()=>setComparisonOpen(open=>!open)}>
+              {comparisonOpen?'Ẩn so sánh tuần / kỳ':'So sánh qua các Tuần / Kỳ'}
+            </Button>
+            <Button disabled={!series.length} loading={exporting} onClick={exportComparison}>Xuất Excel</Button>
             <Button type="primary" icon={<CloudUploadOutlined />} onClick={onUpload}>
               Nạp thêm kỳ mới
             </Button>
           </Space>
         </div>
 
-        <div className="metrics" style={{marginTop: 14}}>
+        {comparisonOpen&&<div className="metrics" style={{marginTop: 14}}>
           <div className="metric">
             <div className="metric-top">Tổng doanh thu thực đạt <BarChartOutlined className="metric-icon" /></div>
             <div className="metric-value">{money(summary.totalRevenue)}<span>VND</span></div>
@@ -102,10 +101,19 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
             <div className="metric-value">{summary.ranked[0]?.sharePct || 0}%<span>tỷ trọng</span></div>
             <div className="metric-note">{summary.ranked[0]?.label}: {money(summary.ranked[0]?.amount || 0)} VND</div>
           </div>
-        </div>
+        </div>}
       </section>
 
-      <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 16, marginTop: 16}}>
+      <DeptCurrentOverview rows={sourceRows} records={records} catalog={catalog} dateRange={dateRange}/>
+      <div id="dept-period-comparison" hidden={!comparisonOpen}>
+      <div className="toolbar" style={{marginTop:16}}>
+        <select className="data-filter-select" aria-label="Chế độ xem thời gian Quản trị Khoa" value={timeMode} onChange={event=>{setTimeMode(event.target.value);setSelectedPeriodKey(null);}}>
+          <option value="week">So sánh các tuần / kỳ</option>
+          <option value="month">Gộp theo tháng</option>
+          <option value="selected">Kỳ đang chọn trên lịch</option>
+        </select>
+      </div>
+      <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: 16, marginTop: 16}}>
         {/* Biểu đồ 1: Doanh thu vs Chỉ tiêu & Tăng trưởng */}
         <section className="panel">
           <div className="panel-head">
@@ -127,8 +135,12 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
               return (
                 <div
                   key={item.key}
-                  onClick={() => onSelectPeriod?.([item.from, item.to])}
-                  style={{padding: 12, borderRadius: 8, border: '1px solid #eee', cursor: 'pointer', background: '#fafafa'}}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Xem kỳ ${item.periodLabel}`}
+                  onClick={() => selectPeriod(item)}
+                  onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPeriod(item);}}}
+                  style={{padding: 12, borderRadius: 8, border: selectedPeriodKey===item.key?'2px solid #74445b':'1px solid #eee', cursor: 'pointer', background: '#fafafa'}}
                 >
                   <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 6}}>
                     <b>{item.periodLabel}</b>
@@ -208,6 +220,10 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
         </section>
       </div>
 
+      {selectedPeriod&&<section className="panel" style={{marginTop:16}} aria-label="Chi tiết kỳ đang chọn">
+        <div className="panel-head"><h2>Chi tiết kỳ {selectedPeriod.periodLabel}</h2><Button onClick={()=>setSelectedPeriodKey(null)}>Xem lại toàn bộ kỳ</Button></div>
+        <div className="dw-metrics">{rankRevenueSources([selectedPeriod]).map(source=><div key={source.key}><span>{source.label}</span><b>{money(source.amount)} <small>VND</small></b></div>)}</div>
+      </section>}
       <section className="panel" style={{marginTop: 16}}>
         <div className="panel-head">
           <h2>3. Bảng tổng hợp Nguồn doanh thu, Chỉ tiêu & Tăng trưởng theo Kỳ ({series.length} kỳ)</h2>
@@ -219,7 +235,7 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
           dataSource={series}
           pagination={{pageSize: 10}}
           columns={[
-            {title: 'Thời gian', dataIndex: 'periodLabel', fixed: 'left', width: 120, render: x => <b>{x}</b>},
+            {title: 'Thời gian', dataIndex: 'periodLabel', fixed: 'left', width: 120, render: (label,record) => <Button type="link" className="text-action" onClick={()=>selectPeriod(record)}>{label}</Button>},
             {title: 'DT Ngoại trú', dataIndex: 'dtNgoaiTru', align: 'right', render: money},
             {title: 'DT Nội trú', dataIndex: 'dtNoiTru', align: 'right', render: money},
             {title: 'DT SKTQ', dataIndex: 'dtSktq', align: 'right', render: money},
@@ -232,6 +248,11 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
             {title: '% vs TB 6T', dataIndex: 'pctBaseline6m', align: 'right', render: v => <Tag color={v >= 100 ? 'cyan' : 'default'}>{Math.round(v)}% ({v}%)</Tag>}
           ]}
         />
+      </section>
+      </div>
+      <section className="panel" style={{marginTop:16}}>
+        <div className="panel-head"><h2>Kho dữ liệu, bảng nguồn · Phần 2</h2><Button onClick={onUpload}>Nhập dữ liệu / quản lý file</Button></div>
+        <ReferenceTables tables={referenceTables} embedded/>
       </section>
     </>
   );

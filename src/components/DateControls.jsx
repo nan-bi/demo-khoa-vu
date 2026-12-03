@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {Button, ConfigProvider, DatePicker, Segmented, Tooltip} from 'antd';
 import {LeftOutlined, RightOutlined} from '@ant-design/icons';
 import viVN from 'antd/locale/vi_VN';
@@ -27,8 +27,7 @@ const isExactMonth=range=>{
 };
 
 export default function DateControls({range,onChange,disabled=false,hint}) {
-  const [mode,setMode]=useState(()=>isExactMonth(range)?'month':'week');
-  const activeMode=isExactMonth(range)?'month':mode;
+  const activeMode=isExactMonth(range)?'month':'week';
   const baseDate=safeDay(range?.[0]);
   const shiftWeek=weeks=>{
     const [mon]=weekSpan(range[0]);
@@ -40,7 +39,7 @@ export default function DateControls({range,onChange,disabled=false,hint}) {
   return <ConfigProvider locale={viVN}><div className="date-controls">
     <Segmented aria-label="Cách chọn thời gian" value={activeMode} disabled={disabled}
       options={[{value:'week',label:'Giai đoạn tuần'},{value:'month',label:'Theo tháng'}]}
-      onChange={next=>{setMode(next);onChange(next==='month'?monthSpan(range[0]):weekSpan(range[0]));}}/>
+      onChange={next=>onChange(next==='month'?monthSpan(range[0]):weekSpan(range[0]))}/>
     <div className="date-inputs">
       {activeMode==='week'?<>
         <Tooltip title="Tuần trước"><Button aria-label="Tuần trước" icon={<LeftOutlined/>} disabled={disabled} onClick={()=>shiftWeek(-1)}/></Tooltip>

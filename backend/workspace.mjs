@@ -4,9 +4,9 @@ export class HttpError extends Error{constructor(status,message){super(message);
 const json=value=>JSON.stringify(value);
 export function getWorkspace(db){const r=db.prepare('SELECT payload FROM workspace WHERE id=1').get();return r?JSON.parse(r.payload):null;}
 export function seedWorkspace(db,state){if(!getWorkspace(db))db.prepare('INSERT INTO workspace VALUES(1,?,?,?)').run(state.revision||0,json(state),new Date().toISOString());}
-export async function updateWorkspace(db,{expectedRevision,state},user,catalog){
+export async function updateWorkspace(db,{expectedRevision,state,operation},user,catalog){
  const current=getWorkspace(db);
- const result=await runPythonData('transition',{current,state,user,catalog,expectedRevision});
+ const result=await runPythonData('transition',{current,state,user,catalog,expectedRevision,operation});
  return transaction(db,()=>{
   // The subprocess ran outside the SQLite write lock. Recheck the revision
   // inside BEGIN IMMEDIATE so two clients cannot commit the same base state.

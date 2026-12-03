@@ -15,6 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def dispatch(action, payload):
+    if action == 'dept-current-overview':
+        from dept_current_overview import current_overview
+        return current_overview(payload)
+    if action == 'doctor-breakdown':
+        from doctor_breakdown import doctor_breakdown
+        return doctor_breakdown(payload.get('entries') or [])
     if action == 'department-revenue':
         from department_revenue import department_revenue
         from dashboard_view import filter_rows_by_perf
@@ -121,7 +127,7 @@ def dispatch(action, payload):
         return apply_data_edit(payload)
     if action == 'transition':
         from workspace_rules import transition
-        return transition(payload['current'], payload['state'], payload['user'], payload['catalog'], payload['expectedRevision'])
+        return transition(payload['current'], payload['state'], payload['user'], payload['catalog'], payload['expectedRevision'], payload.get('operation'))
     if action == 'evaluate-quality':
         from quality_check import evaluate_quality, parse_standards_file
         standards = payload['standards'] if 'standards' in payload else parse_standards_file(payload.get('name', ''), payload.get('content', ''))
@@ -134,7 +140,7 @@ def dispatch(action, payload):
         return ingest_ocr_payload(payload)
     if action == 'prepare-import':
         from ingestion import prepare_import
-        return prepare_import(payload['loaded'], payload['state'], payload['catalog'])
+        return prepare_import(payload['loaded'], payload['state'], payload['catalog'], payload.get('targetStream'))
     if action in ['template-model', 'template-workbook']:
         from reporting import template_report, template_workbook, sheets_workbook, giao_ban_workbook
         if action == 'template-model':

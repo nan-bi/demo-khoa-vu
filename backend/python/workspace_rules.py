@@ -55,7 +55,7 @@ def field_equal(a, b, key):
     return equal(a.get(key, MISSING), b.get(key, MISSING))
 
 
-def transition(current, supplied, user, catalog, expected_revision):
+def transition(current, supplied, user, catalog, expected_revision, operation=None):
     if expected_revision != current['revision']:
         fail('Dữ liệu đã đổi ở phiên khác. Tải lại trước khi lưu.', 409)
     role = user.get('role')
@@ -85,8 +85,21 @@ def transition(current, supplied, user, catalog, expected_revision):
     source_changed = any(not field_equal(next_state, current, key) for key in SOURCE_KEYS)
     if source_changed and (role not in ['admin', 'editor'] or current.get('report')):
         fail('Không được đổi nguồn: thiếu quyền hoặc báo cáo đang khóa.', 403)
+    if operation not in [None, 'replace-service-files']:
+        fail('Thao tác cập nhật không được hỗ trợ.')
     edited_indices = []
-    if len(next_state['rows']) < len(current['rows']):
+    if operation == 'replace-service-files':
+        if role not in ['admin', 'editor'] or current.get('report'):
+            fail('Không được thay file: thiếu quyền hoặc báo cáo đang khóa.', 403)
+        files = {item.get('hash'): item.get('file') or item.get('name')
+                 for item in next_state['imports'] if isinstance(item, dict) and item.get('hash')}
+        if not files or not next_state['hashes'] or set(files) != set(next_state['hashes']):
+            fail('Danh sách file thay thế không khớp nguồn nhập.')
+        for row in next_state['rows']:
+            file_hash = row.get('source_file_hash')
+            if not file_hash or files.get(file_hash) != row.get('source_file'):
+                fail('Dòng trong file thay thế thiếu thông tin nguồn nhập hợp lệ.')
+    elif len(next_state['rows']) < len(current['rows']):
         # Authorized file deletion: surviving rows must be an exact, unmodified subsequence
         # of current['rows'] (no silent tampering of remaining records during file removal).
         it_idx = 0
@@ -166,18 +179,30 @@ def transition(current, supplied, user, catalog, expected_revision):
         if role not in ['admin', 'editor'] or report.get('status') != 'draft' or source_changed:
             fail('Không được tạo snapshot bằng thao tác này.', 403)
         active = [r for i, r in enumerate(current['rows']) if i not in set(current['excluded'])]
+        src_key = report.get('sourceFileKey')
+        src_sheets = report.get('sourceSheets')
+        if isinstance(src_key, str) and src_key:
+            active = [r for r in active if (r.get('source_file_hash') or r.get('file_hash') or r.get('source_file') or 'current') == src_key]
+        if isinstance(src_sheets, list) and src_sheets:
+            allowed_sheets = {str(s) for s in src_sheets if isinstance(s, str)}
+            active = [r for r in active if (r.get('source_sheet') or '') in allowed_sheets]
         checked = validate(active, catalog, suspected_duplicates=True)
         if checked['issues']:
             fail('Cần xử lý lỗi trước khi chốt.')
         stats = breast_aggregate(checked['valid'], catalog, report.get('week'), report.get('end'), current.get('serviceCalculation'))
         if stats['classification']['pending']:
             fail('Còn dòng chưa xác định khoa trong kỳ; xác nhận hoặc loại có lý do trước khi chốt.')
-        next_state['report'] = dict(id='SN-' + str(uuid4()), version=1, rulesVersion='SIM-2', timezone='Asia/Ho_Chi_Minh',
-                                    sourceRevision=current['revision'], excludedCount=len(current['excluded']), week=report['week'], end=report['end'],
-                                    createdAt=stamp(), status='draft', creator=user['username'], stats=stats,
-                                    allRevenue=all_revenue_snapshot(aggregate(checked['valid'], catalog, report['week'], report['end'])['completed'], current.get('serviceCalculation')),
-                                    serviceRevenue=revenue_snapshot(stats['completed'], current.get('serviceCalculation')),
-                                    narrative='', ack=False)
+        snap = dict(id='SN-' + str(uuid4()), version=1, rulesVersion='SIM-2', timezone='Asia/Ho_Chi_Minh',
+                    sourceRevision=current['revision'], excludedCount=len(current['excluded']), week=report['week'], end=report['end'],
+                    createdAt=stamp(), status='draft', creator=user['username'], stats=stats,
+                    allRevenue=all_revenue_snapshot(aggregate(checked['valid'], catalog, report['week'], report['end'])['completed'], current.get('serviceCalculation')),
+                    serviceRevenue=revenue_snapshot(stats['completed'], current.get('serviceCalculation')),
+                    narrative='', ack=False)
+        if isinstance(src_key, str) and src_key:
+            snap['sourceFileKey'] = src_key
+        if isinstance(src_sheets, list) and src_sheets:
+            snap['sourceSheets'] = [str(s) for s in src_sheets if isinstance(s, str)]
+        next_state['report'] = snap
     elif old and not report:
         if role not in ['admin', 'editor']:
             fail('Không được mở kỳ mới.', 403)

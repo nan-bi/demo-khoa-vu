@@ -14,7 +14,7 @@ from revenue_engine import (numeric, integer, safe, scaled_quantity, sum_quantit
                             gross_amount, MAX_SAFE)
 
 PROVENANCE = {'source_file', 'source_sheet', 'source_row', 'source_file_hash',
-              'file_hash', 'source_hash', 'ingested_at'}
+              'file_hash', 'source_hash', 'ingested_at', 'weekly_dup_key'}
 AMOUNTS = {'quantity', 'completed_qty', 'unit_price_vnd', 'completed_gross_vnd',
            'completed_net_vnd', 'discount_vnd', 'discount_known', 'in_snapshot',
            'package_allocation_vnd', 'gross_order_vnd', 'net_order_vnd', 'revision',
@@ -204,13 +204,19 @@ def validate(rows, catalog, suspected_duplicates=False):
         if len({signature(e['row']) for e in group}) > 1:
             for entry in group:
                 entry['reasons'].append('Trùng mã chỉ định nhưng khác nội dung; cách ly toàn bộ nhóm')
-    events = {}
+    events, weekly_dups = {}, {}
     for entry in entries:
         row = entry['row']
+        if isinstance(row, dict) and row.get('weekly_dup_key'):
+            weekly_dups.setdefault(str(row['weekly_dup_key']), []).append(entry)
         if not isinstance(row, dict) or not identifier(row.get('patient_id')) or not identifier(row.get('visit_id')) or not is_timestamp(row.get('ordered_at')):
             continue
         key = json_text([row.get(k) for k in ['patient_id', 'visit_id', 'service_code', 'ordered_at']])
         events.setdefault(key, []).append(entry)
+    for group in weekly_dups.values():
+        if len(group) > 1:
+            for entry in group:
+                entry['reasons'].append('Trùng dịch vụ trong cùng sheet tuần; không cộng dồn — để bác sĩ / nhân viên kiểm tra')
     if suspected_duplicates:
         for group in events.values():
             if len({e['row'].get('order_id') for e in group}) > 1:

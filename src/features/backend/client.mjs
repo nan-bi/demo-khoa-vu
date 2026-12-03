@@ -17,8 +17,8 @@ export async function logout(){await request('/api/auth/logout',{method:'POST',b
 export async function loadWorkspace(){const next=await request('/api/workspace');if(!cache||next.revision>=cache.revision)cache=next;return structuredClone(cache);}
 export async function loadReviews(){const next=await request('/api/reviews');if(!reviews||next.revision>=reviews.revision)reviews=next;return backendReviews();}
 export async function saveBackendReview(expectedRevision,key,value){reviews=await request('/api/reviews',{method:'PUT',body:JSON.stringify({expectedRevision,key,value})});return backendReviews();}
-export async function saveWorkspace(expectedRevision,mutate){
+export async function saveWorkspace(expectedRevision,mutate,operation){
  const current=await loadWorkspace();if(current.revision!==expectedRevision)throw Error('Dữ liệu đã thay đổi ở phiên khác. Tải lại trước khi lưu.');
  const next=await mutate(structuredClone(current));
- cache=await request('/api/workspace',{method:'PUT',body:JSON.stringify({expectedRevision,state:next})});return structuredClone(cache);
+ cache=await request('/api/workspace',{method:'PUT',body:JSON.stringify({expectedRevision,state:next,operation})});return structuredClone(cache);
 }

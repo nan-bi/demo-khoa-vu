@@ -1,6 +1,6 @@
 # Gap Analysis — Báo cáo, đề xuất và code giống/khác nhau ở đâu
 
-> Status: v1.2 · 28/11/2026 · Đối chiếu ba lớp: (1) quan sát trong báo cáo ngày, (2) đề xuất ĐX 30/10 và các báo cáo tuần, (3) mã nguồn bản 28/11 (`9f11af1`, MN 28/11). Các điểm L1–L6, T1–T12 đã đọc lại trên bản 28/11: **chưa thay đổi**. Quy tắc chi tiết: [BUSINESS_RULES.md](BUSINESS_RULES.md).
+> Status: v1.3 · 03/12/2026 · L2, L5 cập nhật, thêm L7 theo bảng số liệu tuần, mẫu giao ban 22 slide và công thức bác sĩ (CT-BS) · Đối chiếu ba lớp: (1) quan sát trong báo cáo ngày, (2) đề xuất ĐX 30/10 và các báo cáo tuần, (3) mã nguồn bản 28/11 (`9f11af1`, MN 28/11). Các điểm L1–L6, T1–T12 đã đọc lại trên bản 28/11: **chưa thay đổi**. Quy tắc chi tiết: [BUSINESS_RULES.md](BUSINESS_RULES.md).
 
 ## 1. Tóm tắt
 
@@ -36,11 +36,12 @@ Kết luận: phần **khung** (nhập, truy vết, chốt số, đối soát, x
 | # | Báo cáo ghi nhận | Code đang làm | Hệ quả | Ưu tiên |
 |---|---|---|---|---|
 | L1 | Phạm vi hiện hành: danh mục dịch vụ vú ([BREAST_SERVICES.md](BREAST_SERVICES.md), BR-02; mẹo chữ "vú" chỉ để gợi ý dòng mới), loại bác sĩ IVF (BR-03), nhuộm hoá mô theo khoa thực hiện (BR-04) | Theo cặp khoa chỉ định–thực hiện; chỉ tính khi khoa chỉ định là Nhóm A. 28/11 không đổi; khối doanh thu toàn khoa mới (PRD F16) cho xem riêng luồng "khoa khác chỉ định, Nhóm A thực hiện", nhưng luồng này vẫn không vào phạm vi Nhóm A | Bỏ sót ca khoa khác chỉ định dịch vụ vú; không áp được IVF | Cao |
-| L2 | Tổng doanh thu 4 phần: ngoại trú, nội trú, SKTQ, upsale; chuyên khoa khác = Tổng − (khu A + SKTQ) (BC 16/11) | Tổng theo "giá × số lượng đã cấu hình" trên dòng nhập | Tổng không cùng cấu trúc slide 2 | Cao |
+| L2 | Doanh thu 5 nguồn và 22 chỉ số slide theo **công thức bác sĩ CT-01 – CT-22** ([BUSINESS_RULES.md §10](BUSINESS_RULES.md)): nội trú không trừ giường, SA Nhóm A trừ cả CK khác và upsale, bệnh lý = BR2–BR5 | Tổng theo "giá × số lượng đã cấu hình"; luồng nhập 5 nguồn tổng hợp; chỉ tiêu chia năm/52 | Số chưa tính từ dòng chi tiết theo CT-BS | Cao |
 | L3 | 4 gói SLUT 1–4; SLUT 3–4 có MRI (BC 30/10) | Chỉ có SKTQ, SLUT 1, SLUT 2, "gói khác" | SLUT 3–4 và MRI trong gói bị tính như lẻ | Trung bình |
 | L4 | Nội trú tính tuần ra viện; khách còn nằm chuyển tuần sau (BC 02/11, 03/11) | Lọc theo ngày hoàn thành | Có thể lệch kỳ, đúng loại lỗi bị hỏi ở giao ban 03/11 | Trung bình |
-| L5 | Mẫu PPT thật ~9 slide: doanh thu, SKTQ, upsale, BSLS, lượt khám BSLS, CLS khu A, phẫu thuật–can thiệp, CV CĐHA, slide cố định (BC 02/11) | 8 slide: tổng quan, chi tiết dịch vụ, doanh thu, phân loại, đối soát, nghiệp vụ chờ xác nhận | Thư ký vẫn phải tự làm slide giao ban; chưa giảm được 167 phút | Cao |
+| L5 | Mẫu giao ban chuẩn **22 slide**: 10 slide số liệu + 12 slide nhập tay ([DATA_DICTIONARY.md §1.2](DATA_DICTIONARY.md)). BC 02/11 trước đây ghi ~9 slide số liệu | 22 slide nhưng thứ tự và nội dung khác mẫu (vd. slide 3 là cơ cấu theo dịch vụ, mẫu là 5 nguồn) | Thư ký vẫn phải sửa slide; chưa giảm được 167 phút | Cao |
 | L6 | SA lấy OH làm gốc; file Export OH có sẵn một cột 4 nhóm: tổng, SKTQ, OPD + IPD, pack OPD (BC 16/11) | Chưa đọc cột nhóm khách này | Không dùng được file đầu vào ổn định nhất | Trung bình |
+| L7 | Excel tuần theo khung "File mẫu" 15 khối | Workbook riêng của công cụ | Thư ký vẫn phải chép số sang file khoa | Cao |
 
 ## 4. Thiếu
 
@@ -96,8 +97,8 @@ Kết luận: phần **khung** (nhập, truy vết, chốt số, đối soát, x
 
 ## 8. Thứ tự sửa đề xuất
 
-1. L1 + L2 + L6: phạm vi BR-02/03/04, tổng 4 phần, đọc cột nhóm khách trong Export OH (quy tắc hiện hành đã đủ để sửa).
-2. L5 + T7 mẫu PPT đúng 9 slide thật → mục tiêu trực tiếp giảm 167 phút.
+1. L1 + L2 + L6: phạm vi BR-02/03/04, tổng 5 nguồn theo CT-BS, đọc cột nhóm khách trong Export OH (quy tắc hiện hành đã đủ để sửa).
+2. L5 + L7 + T7: PPT đúng 22 slide GB chuẩn và Excel đúng khung "File mẫu" → mục tiêu trực tiếp giảm 167 phút.
 3. L3 thêm SLUT 3–4; T6 số nhận từ bên ngoài.
 4. T1–T3 chuyển kỳ, ghi chú biến động, đơn vị đếm → 3 điểm bị hỏi ở giao ban 03/11.
 5. Speech: bộ dữ liệu giả ([SPEECH_DATASET_PLAN.md](SPEECH_DATASET_PLAN.md)), rồi T10 cảnh báo bên vú, T11 khung Kỹ thuật – Mô tả – Kết luận.

@@ -17,7 +17,7 @@ import baseCatalogData from '../shared/data/baseCatalog.json';
 import fixedSheetServicesData from '../shared/data/fixedSheetServices.json';
 import CALCULATION_MEMORY_SPEC from '../shared/data/serviceCalculationMemory.json';
 import {emptyWorkspace,initialDateRange} from '../shared/domain/operationalState.mjs';
-import {money} from '../shared/domain/departmentConstants.mjs';
+import {money,resolveDeptCode} from '../shared/domain/departmentConstants.mjs';
 import {REPORT_KEY,readReport,initializeReport,saveReport} from './features/reports/storage/reportStore.mjs';
 import {createBackupPayload,parseBackupPayload,applyBackupToWorkspace} from './features/reports/storage/workspaceBackup.mjs';
 import ReportImportPanel from './features/reports/components/ReportImportPanel.jsx';
@@ -31,6 +31,7 @@ import {saveDataEdit} from './features/dataWorkspace/dataModel.mjs';
 import CalculationStatus from './features/reports/components/CalculationStatus.jsx';
 import ServiceCalculation from './features/reports/components/ServiceCalculation.jsx';
 import ServiceRevenue from './features/reports/components/ServiceRevenue.jsx';
+import CalculationBreakdown from './features/reports/components/CalculationBreakdown.jsx';
 import ServiceBarChart from './features/reports/components/ServiceBarChart.jsx';
 import {serviceGroupChartRows,serviceGroupLegend} from './features/reports/domain/serviceChartData.mjs';
 import {PendingRules,FinanceRoutes} from './features/reports/components/ReportScope.jsx';
@@ -161,6 +162,8 @@ function App(){
  const overviewAgg=overview.overviewAgg;
  const allLiveRevenue=overview.allLiveRevenue;
  const overviewPerfSummary=overview.overviewPerfSummary;
+ const performingRows=filter=>periodAgg.completed.filter(row=>filter==='ALL'||(filter==='PERFORMING_VU'?resolveDeptCode(row.performing_dept)==='VU':resolveDeptCode(row.performing_dept)!=='VU'));
+ const openPerformingCalculation=(filter,title)=>{setOverviewPerfFilter(filter);setTrace({name:`Cách tính · ${title}`,rows:performingRows(filter)});};
 
  useEffect(()=>{
   if(boot.error)return;
@@ -376,22 +379,21 @@ function App(){
      <Button icon={<CloudUploadOutlined/>} disabled={!canEdit||frozen} onClick={()=>backupInput.current?.click()}>Khôi phục sao lưu</Button>
     </Space>
    </div>
-   <div className="dw-metrics">
-    <div style={{cursor:'pointer',border:overviewPerfFilter==='ALL'?'2px solid #74445b':undefined}} onClick={()=>setOverviewPerfFilter('ALL')}>
-     <span>Tất cả các khoa thực hiện</span>
-     <b>{money(overviewPerfSummary.all.gross)} <small>VND</small></b>
-     <div className="subtle">{money(overviewPerfSummary.all.qty)} dịch vụ ({money(overviewPerfSummary.all.records)} dòng) · Sau giảm: {money(overviewPerfSummary.all.net)} VND</div>
-    </div>
-    <div style={{cursor:'pointer',border:overviewPerfFilter==='PERFORMING_VU'?'2px solid #74445b':undefined}} onClick={()=>setOverviewPerfFilter('PERFORMING_VU')}>
-     <span>Khoa Vú trực tiếp thực hiện</span>
-     <b>{money(overviewPerfSummary.vu.gross)} <small>VND</small></b>
-     <div className="subtle">{money(overviewPerfSummary.vu.qty)} dịch vụ ({money(overviewPerfSummary.vu.records)} dòng) · Sau giảm: {money(overviewPerfSummary.vu.net)} VND</div>
-    </div>
-    <div style={{cursor:'pointer',border:overviewPerfFilter==='PERFORMING_OTHER'?'2px solid #74445b':undefined}} onClick={()=>setOverviewPerfFilter('PERFORMING_OTHER')}>
-     <span>Các khoa khác thực hiện</span>
-     <b>{money(overviewPerfSummary.other.gross)} <small>VND</small></b>
-     <div className="subtle">{money(overviewPerfSummary.other.qty)} dịch vụ ({money(overviewPerfSummary.other.records)} dòng) · Sau giảm: {money(overviewPerfSummary.other.net)} VND</div>
-    </div>
+   <div className="dw-metrics performing-metrics">
+    {[
+     ['ALL','Tất cả các khoa thực hiện','all'],
+     ['PERFORMING_VU','Khoa Vú trực tiếp thực hiện','vu'],
+     ['PERFORMING_OTHER','Các khoa khác thực hiện','other']
+    ].map(([filter,label,summaryKey])=>{
+     const value=overviewPerfSummary[summaryKey];
+     const hasNet=performingRows(filter).some(row=>row.completed_net_vnd!=null);
+     return <button type="button" className="performing-metric" key={filter} style={{border:overviewPerfFilter===filter?'2px solid #74445b':undefined}} onClick={()=>openPerformingCalculation(filter,label)}>
+      <span>{label}</span>
+      <b>{money(value.gross)} <small>VND</small></b>
+      <div className="subtle">{money(value.qty)} đơn vị ({money(value.records)} dòng){hasNet?` · Sau giảm đã biết: ${money(value.net)} VND`:''}</div>
+      <small className="metric-drill-hint">Xem cách tính</small>
+     </button>;
+    })}
    </div>
   </section>
 
@@ -463,7 +465,7 @@ function App(){
  </div><footer className="footer"><span>Khoa Vú · Dashboard báo cáo giao ban</span><span>Dashboard nội bộ · Lưu dữ liệu trên máy · {showDate?rangeLabel:'Khoa Vú'}</span></footer></div></main></div>
  <Drawer title="Nhập dữ liệu & Sao lưu (2 Kho Lưu Trữ Độc Lập)" width="min(920px, 96vw)" open={importOpen} onClose={()=>setImportOpen(false)} forceRender className="detail-import-drawer"><><input ref={backupInput} type="file" accept=".json,.khoavu.json" style={{display:'none'}} onChange={importBackup}/><div className="mutedbox" style={{marginBottom:12}}><Space wrap><span><b>Phần 1 (Chi tiết DV):</b> {streams.serviceFileGroups.length} file ({money(streams.allServiceRowsCount)} dòng) · <b>Phần 2 (Quản trị datakhoa):</b> {streams.deptFileGroups.length} file ({money(streams.allDeptRowsCount)} dòng nguồn / {streams.deptKpiRecords.length} kỳ đang chọn).</span><Button size="small" icon={<DownloadOutlined/>} onClick={exportBackup}>Sao lưu (.khoavu.json)</Button><Button size="small" icon={<CloudUploadOutlined/>} disabled={!canEdit||frozen} onClick={()=>backupInput.current?.click()}>Khôi phục bản sao lưu</Button></Space></div><ReportImportPanel key={activeStream} targetStream={activeStream} state={state} catalog={catalog} canEdit={canEdit} frozen={frozen} onCommit={commitImport}/><details className="panel disclosure-panel"><summary>Lịch sử các file đã đẩy ({(state.imports?.length||0)+(state.deptSummary?.imports?.length||0)} bản ghi · cho phép xoá file cũ)</summary><Table rowKey={(r,i)=>`${r._partition}-${r.hash||r.name||i}-${i}`} columns={[{title:'Nguồn / tên file',render:(_,r)=><b>{r.file||r.name}</b>},{title:'Kho lưu trữ',render:(_,r)=>r._partition===STREAM_DEPT_SUMMARY?<Tag color="blue">Phần 2 · Quản trị datakhoa</Tag>:<Tag color="purple">Phần 1 · Chi tiết dịch vụ</Tag>},{title:'Số dòng',render:(_,r)=>`${money(r.count||0)} dòng · ${money((r.referenceTables||[]).reduce((n,t)=>n+t.rows.length,0))} tham chiếu`},{title:'Thời điểm',dataIndex:'date'},{title:'Trạng thái',render:(_,r)=>r.status==='CHUA_NHAP'?<Tooltip title={r.reason}><Tag color="gold">Chưa nhập</Tag></Tooltip>:<Tag color="cyan">Đang lưu riêng</Tag>},{title:'Thao tác',width:110,render:(_,r)=>r.hash||r.file||r.name?<Button danger size="small" icon={<DeleteOutlined/>} disabled={!canEdit||frozen} onClick={()=>deleteUploadedFile(r._partition,{key:r.hash||r.file||r.name,hash:r.hash||null,fileName:r.file||r.name})}>Xoá file</Button>:null}]} dataSource={[...(state.imports||[]).map(r=>({...r,_partition:streamOfImportFile(r)})),...(state.deptSummary?.imports||[]).map(r=>({...r,_partition:STREAM_DEPT_SUMMARY}))]} pagination={{pageSize:6}} scroll={{x:780}}/></details><details className="panel disclosure-panel"><summary>Bảng tham chiếu đã lưu (cả 2 Phần)</summary><ReferenceTables tables={[...(state.imports||[]),...(state.deptSummary?.imports||[])].flatMap(f=>f.referenceTables||[])}/></details></></Drawer>
  <Drawer title="Điều hướng Khoa Vú" placement="left" width={300} open={mobileMenu} onClose={()=>setMobileMenu(false)} className="mobile-navigation">{navigation}</Drawer>
- <Drawer title={trace?.name||'Truy nguồn số liệu'} width={860} open={!!trace} onClose={()=>setTrace(null)}><Table rowKey="order_id" dataSource={trace?.rows||[]} scroll={{x:1000}} pagination={{pageSize:10}} columns={[{title:'DÒNG / LƯỢT',width:170,render:(_,r)=><><span className="mono">Dòng {r.source_row}</span><div className="subtle">{r.visit_id}</div></>},{title:'Nguồn',width:190,render:(_,r)=><>{r.source_file}<div className="subtle">Dòng {r.source_row}</div></>},{title:'KHOA CĐ / TH',width:140,render:(_,r)=>`${r.ordering_dept} → ${r.performing_dept}`},{title:'HOÀN THÀNH',dataIndex:'completed_at',width:130,render:x=>x?.slice(0,10)||'—'},{title:'SL',dataIndex:'completed_qty',width:60},{title:'TRƯỚC GIẢM',dataIndex:'completed_gross_vnd',width:120,render:money},{title:'SAU GIẢM',dataIndex:'completed_net_vnd',width:130,render:x=>x==null?<Tag color="gold">Chưa biết</Tag>:money(x)}]}/></Drawer>
+ <Drawer title={trace?.name||'Truy nguồn số liệu'} width="min(1180px, 96vw)" open={!!trace} onClose={()=>setTrace(null)}>{trace&&<CalculationBreakdown rows={trace.rows||[]}/>} {!!trace?.rows?.length&&<details className="calculation-source-rows"><summary>Dữ liệu gốc ({trace.rows.length} dòng)</summary><Table rowKey="order_id" dataSource={trace?.rows||[]} scroll={{x:1000}} pagination={{pageSize:10}} columns={[{title:'DÒNG / LƯỢT',width:170,render:(_,r)=><><span className="mono">Dòng {r.source_row}</span><div className="subtle">{r.visit_id}</div></>},{title:'Nguồn',width:190,render:(_,r)=><>{r.source_file}<div className="subtle">Dòng {r.source_row}</div></>},{title:'KHOA CĐ / TH',width:140,render:(_,r)=>`${r.ordering_dept} → ${r.performing_dept}`},{title:'HOÀN THÀNH',dataIndex:'completed_at',width:130,render:x=>x?.slice(0,10)||'—'},{title:'SL',dataIndex:'completed_qty',width:60},{title:'TRƯỚC GIẢM',dataIndex:'completed_gross_vnd',width:120,render:money},{title:'SAU GIẢM',dataIndex:'completed_net_vnd',width:130,render:x=>x==null?<Tag color="gold">Chưa biết</Tag>:money(x)}]}/></details>}</Drawer>
  <Modal title="Xử lý ngoại lệ" open={!!editing} onCancel={()=>setEditing(null)} okText="Loại dòng khỏi tổng hợp" okButtonProps={{danger:true}} onOk={async()=>{const v=await form.validateFields();const target=editing.row;const index=state.rows.indexOf(target);if(!canEdit||frozen||index<0)return message.error('Không còn quyền sửa hoặc dòng nguồn đã thay đổi.');const saved=await write(s=>{s.excluded.push(index);return s},`Loại ${target.order_id}, nguồn ${target.source_file} dòng ${target.source_row}. Lý do: ${v.reason}`);if(saved){setEditing(null);message.success('Đã loại dòng lỗi; giữ lại trong lịch sử nguồn.')}}}><Alert type="error" message={editing?.reasons.join('; ')} style={{marginBottom:18}}/><div className="subtle">{editing?.row.order_id} · {editing?.row.service_code}</div><Form form={form} layout="vertical" style={{marginTop:16}}><Form.Item name="reason" label="Lý do loại dòng" rules={[{required:true,message:'Cần ghi lý do xử lý.'},{min:8,message:'Ghi lý do tối thiểu 8 ký tự.'}]}><Input.TextArea rows={3} placeholder="Ghi rõ căn cứ loại dòng khỏi báo cáo."/></Form.Item></Form></Modal>
  </ConfigProvider>;
 }

@@ -15,6 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def dispatch(action, payload):
+    if action == 'calculation-breakdown':
+        from calculation_breakdown import breakdown
+        return breakdown(payload.get('rows') or [])
     if action == 'dept-current-overview':
         from dept_current_overview import current_overview
         return current_overview(payload)

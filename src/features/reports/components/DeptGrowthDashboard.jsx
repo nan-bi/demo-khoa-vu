@@ -2,7 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {Button, Space, Table, Tag, message} from 'antd';
 import {BarChartOutlined, CloudUploadOutlined, RiseOutlined, TrophyOutlined} from '@ant-design/icons';
 import {money} from '../../../../shared/domain/departmentConstants.mjs';
-import {aggregateDeptKpiByMonth, rankRevenueSources, STREAM_META, STREAM_DEPT_SUMMARY} from '../domain/dualStream.mjs';
+import {aggregateDeptKpiByMonth, rankRevenueSources} from '../domain/dualStream.mjs';
 import {downloadSheetsWorkbook} from '../export/templateExport.mjs';
 import ReferenceTables from './ReferenceTables.jsx';
 import DeptCurrentOverview from './DeptCurrentOverview.jsx';
@@ -58,16 +58,11 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
   );
 
   return (
-    <>
+    <div className="dept-growth-dashboard">
       <section className="panel" style={{borderLeft: '4px solid #2b6cb0'}}>
         <div className="panel-head">
           <div>
-            <Space wrap>
-              <Tag color="blue">{STREAM_META[STREAM_DEPT_SUMMARY].roleBadge}</Tag>
-              <Tag color="green">Tách biệt · Không cộng dồn với Bảng chi tiết dịch vụ</Tag>
-            </Space>
-            <h2 style={{marginTop: 6}}>Dashboard Phân tích Doanh thu vs Chỉ tiêu, Tăng trưởng & Nguồn thu Chủ lực</h2>
-            <div className="subtle">{STREAM_META[STREAM_DEPT_SUMMARY].formulaSummary}</div>
+            <h2>Doanh thu & hoạt động khoa</h2>
           </div>
           <Space wrap>
             <Button disabled={!records.length} aria-expanded={comparisonOpen} aria-controls="dept-period-comparison" onClick={()=>setComparisonOpen(open=>!open)}>
@@ -80,7 +75,7 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
           </Space>
         </div>
 
-        {comparisonOpen&&<div className="metrics" style={{marginTop: 14}}>
+        {comparisonOpen&&activeSummaryRecords.length>0&&<div className="metrics dept-comparison-metrics" style={{marginTop: 14}}>
           <div className="metric">
             <div className="metric-top">Tổng doanh thu thực đạt <BarChartOutlined className="metric-icon" /></div>
             <div className="metric-value">{money(summary.totalRevenue)}<span>VND</span></div>
@@ -113,7 +108,7 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
           <option value="selected">Kỳ đang chọn trên lịch</option>
         </select>
       </div>
-      <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: 16, marginTop: 16}}>
+      <div style={{display: series.length?'grid':'none', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: 16, marginTop: 16}}>
         {/* Biểu đồ 1: Doanh thu vs Chỉ tiêu & Tăng trưởng */}
         <section className="panel">
           <div className="panel-head">
@@ -204,7 +199,7 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
           <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
             {summary.ranked.map((src, idx) => (
               <div key={src.key} style={{padding: '8px 10px', borderRadius: 6, background: idx === 0 ? '#fdf2f7' : '#fafafa', border: idx === 0 ? '1px solid #d69e2e' : '1px solid #eee'}}>
-                <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: 4}}>
+                <div className="dept-source-heading" style={{display: 'flex', justifyContent: 'space-between', marginBottom: 4}}>
                   <span>
                     <span style={{display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: src.color, marginRight: 8}} />
                     <b>#{idx + 1} · {src.label}</b> {idx === 0 && <Tag color="magenta" style={{marginLeft: 6}}>Nguồn chủ lực #1</Tag>}
@@ -224,7 +219,7 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
         <div className="panel-head"><h2>Chi tiết kỳ {selectedPeriod.periodLabel}</h2><Button onClick={()=>setSelectedPeriodKey(null)}>Xem lại toàn bộ kỳ</Button></div>
         <div className="dw-metrics">{rankRevenueSources([selectedPeriod]).map(source=><div key={source.key}><span>{source.label}</span><b>{money(source.amount)} <small>VND</small></b></div>)}</div>
       </section>}
-      <section className="panel" style={{marginTop: 16}}>
+      {series.length>0&&<section className="panel" style={{marginTop: 16}}>
         <div className="panel-head">
           <h2>3. Bảng tổng hợp Nguồn doanh thu, Chỉ tiêu & Tăng trưởng theo Kỳ ({series.length} kỳ)</h2>
         </div>
@@ -233,7 +228,7 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
           size="small"
           scroll={{x: 1150}}
           dataSource={series}
-          pagination={{pageSize: 10}}
+          pagination={{pageSize:10,hideOnSinglePage:true}}
           columns={[
             {title: 'Thời gian', dataIndex: 'periodLabel', fixed: 'left', width: 120, render: (label,record) => <Button type="link" className="text-action" onClick={()=>selectPeriod(record)}>{label}</Button>},
             {title: 'DT Ngoại trú', dataIndex: 'dtNgoaiTru', align: 'right', render: money},
@@ -248,12 +243,12 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
             {title: '% vs TB 6T', dataIndex: 'pctBaseline6m', align: 'right', render: v => <Tag color={v >= 100 ? 'cyan' : 'default'}>{Math.round(v)}% ({v}%)</Tag>}
           ]}
         />
-      </section>
+      </section>}
       </div>
-      <section className="panel" style={{marginTop:16}}>
+      {referenceTables.length>0&&<section className="panel" style={{marginTop:16}}>
         <div className="panel-head"><h2>Kho dữ liệu, bảng nguồn · Phần 2</h2><Button onClick={onUpload}>Nhập dữ liệu / quản lý file</Button></div>
         <ReferenceTables tables={referenceTables} embedded/>
-      </section>
-    </>
+      </section>}
+    </div>
   );
 }

@@ -82,6 +82,50 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline:3px solid #
 .metric-value { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin:16px 0 10px; font-size:28px; font-weight:600; line-height:1.3; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .metric-value span { font-size:12px; color:var(--rose-muted); font-weight:400; }
 .metric-note { font-size:12px; line-height:1.6; color:var(--rose-muted); margin-top:auto; }
+.dw-metrics>.performing-metric { min-width:0; padding:17px; border:1px solid var(--rose-border); border-radius:8px; background:var(--rose-bg); font:inherit; color:var(--rose-ink); text-align:left; cursor:pointer; }
+.performing-metric:hover { box-shadow:0 2px 8px #55324414; }
+.performing-metric:focus-visible { outline:2px solid var(--rose-primary); outline-offset:2px; }
+.metric-drill-hint { display:block; color:var(--rose-primary); margin-top:10px; font-size:12px; }
+.dw-metrics.performing-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:1000px) { .dw-metrics.performing-metrics { grid-template-columns:minmax(0,1fr); } }
+.calculation-breakdown .dw-metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); }
+.calculation-equation { margin:16px 0; padding:14px 16px; border:1px solid var(--rose-border); border-radius:8px; }
+.calculation-equation summary,.calculation-source-rows summary { cursor:pointer; font-weight:600; }
+.calculation-equation p { margin:12px 0 0; line-height:1.8; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.calculation-source-rows { margin-top:20px; }
+.calculation-source-rows>.ant-table-wrapper { margin-top:12px; }
+.dept-current-overview { display:grid; gap:16px; min-width:0; margin-top:16px; container-type:inline-size; }
+.dept-current-overview .metrics { grid-template-columns:repeat(var(--metric-count),minmax(0,1fr)); }
+.dept-current-overview .metric { padding:20px 22px; min-height:142px; cursor:default; }
+.dept-current-overview button.metric { cursor:pointer; }
+.dept-current-overview .metric-top { min-height:0; line-height:1.5; }
+.dept-current-overview .metric-value { font-size:clamp(24px,2.3vw,32px); margin:10px 0 8px; gap:8px; }
+.dept-current-overview .metric-note { line-height:1.5; }
+.dept-current-overview .panel { padding:22px; }
+.dept-current-overview .service-chart-canvas { grid-template-columns:88px minmax(0,1fr); }
+.dept-current-overview .service-chart-plot { height:210px; background-size:100% 105px; }
+.dept-current-overview .service-chart-scale { height:210px; }
+.dept-current-overview .service-chart-name { min-height:66px; }
+.dept-current-overview .ant-table .text-action { max-width:100%; height:auto; white-space:normal; text-align:left; overflow-wrap:anywhere; }
+.dept-growth-dashboard .panel-head>div:first-child { flex:1 1 340px; min-width:0; }
+.dept-growth-dashboard .panel-head h2 { line-height:1.45; }
+.dept-growth-dashboard .dept-comparison-metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+.dept-source-heading { flex-wrap:wrap; align-items:flex-start; gap:6px 12px; }
+.dept-source-heading>span { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.dept-source-heading>span:last-child { white-space:nowrap; }
+@container (max-width:900px) {
+ .dept-current-overview .metrics[data-count="4"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (max-width:620px) {
+ .dept-current-overview .metrics[data-count="3"] { grid-template-columns:minmax(0,1fr); }
+}
+@container (max-width:520px) {
+ .dept-current-overview .metrics { grid-template-columns:minmax(0,1fr); }
+ .dept-current-overview .metric { padding:16px 18px; min-height:126px; }
+ .dept-current-overview .panel { padding:18px 14px; }
+ .dept-current-overview .service-chart-canvas { grid-template-columns:68px minmax(0,1fr); }
+ .dept-current-overview .service-chart-scale { font-size:10px; padding-right:8px; }
+}
 .chart-row { display:grid; grid-template-columns:minmax(100px,160px) minmax(0,1fr) 80px; align-items:center; gap:12px; margin:18px 0; font-size:13px; }
 .chart-row b { text-align:right; font-weight:500; font-variant-numeric:tabular-nums; }
 .bar { background:var(--rose-soft); height:8px; border-radius:4px; overflow:hidden; }

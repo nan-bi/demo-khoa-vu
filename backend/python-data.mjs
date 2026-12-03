@@ -10,7 +10,7 @@ let running=0;
 const queue=[];
 const MAX_CONCURRENT=4;
 const MAX_QUEUE=24;
-export const PUBLIC_TASKS=new Set(['dept-current-overview','doctor-breakdown','department-revenue','finance-review','finance-routes','service-suggestions','identity-review','price-memory','overview','calculation-view','calculation-status','revenue','calculation','config','scope','aggregate','breast-aggregate','validate','edit','apply-edit','ingest','ocr-table','prepare-import','evaluate-quality','template-model','template-workbook','meeting-model','meeting-presentation','snapshot']);
+export const PUBLIC_TASKS=new Set(['calculation-breakdown','dept-current-overview','doctor-breakdown','department-revenue','finance-review','finance-routes','service-suggestions','identity-review','price-memory','overview','calculation-view','calculation-status','revenue','calculation','config','scope','aggregate','breast-aggregate','validate','edit','apply-edit','ingest','ocr-table','prepare-import','evaluate-quality','template-model','template-workbook','meeting-model','meeting-presentation','snapshot']);
 export const revenueFields=REVENUE_FIELDS;
 function safeEnv(){
  const allowed=['PATH','PATHEXT','SYSTEMROOT','TEMP','TMP','COMSPEC','USERPROFILE','WINDIR','APPDATA','LOCALAPPDATA'];

@@ -1,6 +1,6 @@
 # Discovery Findings — Stakeholder, điểm nghẽn, nguyên nhân gốc
 
-> Status: v1 · 19/11/2026 · Tổng hợp từ T1, T2, DN01–DN14 và báo cáo ngày đến 16/11. Số đo: [FIELD_RESEARCH.md](FIELD_RESEARCH.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md).
+> Status: v1.1 · 27/11/2026 · Tổng hợp từ T1, T2, T4, DN01–DN14 và báo cáo ngày đến 26/11. Số đo: [FIELD_RESEARCH.md](FIELD_RESEARCH.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md).
 
 ## 1. Stakeholder
 
@@ -14,10 +14,10 @@
 | Thư ký phòng siêu âm | Speech | Ghi kịp, ít hỏi lại, tìm mẫu song ngữ nhanh | Ghi kết quả, tiếp nhận, upsale | Người dùng chính (speech) |
 | Quầy / lễ tân | Doanh thu | — | Chuyển lẻ sang gói, đếm gói | Nguồn dữ liệu |
 | Hành chính | Doanh thu | — | Thống kê upsale | Nguồn dữ liệu |
-| Bộ phận SKTQ (tầng 4, khu 7 tầng) | Doanh thu | — | Gửi file SKTQ; khoa không kiểm soát cách nhập | Nguồn dữ liệu bên ngoài |
-| Mentor VinUni, lead cơ sở | Cả hai | Có số đo, đúng quy định | Chấm sàng lọc | Đánh giá |
+| Bộ phận SKTQ (khu B, khu C) | Doanh thu | — | Gửi file SKTQ; khoa không kiểm soát cách nhập | Nguồn dữ liệu bên ngoài |
+| Mentor chương trình, lead cơ sở | Cả hai | Có số đo, đúng quy định | Chấm sàng lọc | Đánh giá |
 | Ban tổ chức chương trình | Cả hai | Không trùng dự án đang có | Check trùng; trả lời bảo mật | Gate |
-| CNTT Vinmec | Cả hai | An toàn thông tin | Duyệt cài đặt, cấp dữ liệu | Gate (chưa liên hệ) |
+| CNTT bệnh viện | Cả hai | An toàn thông tin | Duyệt cài đặt, cấp dữ liệu | Gate (chưa liên hệ) |
 
 ## 2. Điểm nghẽn
 
@@ -54,6 +54,13 @@
 | N8 | Ca song ngữ mất ~16 phút sau khám; mẫu song ngữ khó tìm | BC 11/11, 12/11 | Speech |
 | N9 | Kết quả được nói hai lần hoặc thư ký phải hỏi lại | BC 05/11, 10/11 | Speech |
 | N10 | Định danh khách chép tay qua sổ, OH, máy, giấy nhỏ, Excel; PID tít vào từng hệ thống; ghi sổ song song với hệ thống ở quầy | BC 04/11, 05/11, 07/11; KS 11/11 | Ngoài phạm vi (ghi nhận) |
+| N11 | Thiếu người đánh máy ngày cao điểm: 1 thư ký lâu năm cho 2 phòng; bác sĩ tự gõ 2 ca rồi nhờ kỹ thuật viên; bác sĩ cho biết phòng chỉ thiếu người đánh máy | BC 21/11 | Speech |
+| N12 | Bước ghi và in kết quả thành điểm nghẽn khi ca dồn sau một lần gián đoạn: đọc xong 9:48, in xong 10:07 | BC 25/11 | Speech |
+| N13 | Thứ tự đọc hai bên không cố định (16 ca: 10 phải trước, 6 trái trước), mẫu report xếp phải trước. Mở rộng N7 | BC 21/11, 25/11, 26/11 | Speech |
+| N14 | Report siêu âm 1 bên làm bằng cách xoá tay bên kia trên mẫu 2 bên; chưa ghi nhận bước kiểm tra lại bên trước khi in | BC 21/11, 26/11 | Speech |
+| N15 | Lời đọc kết quả bị ngắt bởi câu hỏi của khách; lời tư vấn chiếm phần lớn lời bác sĩ trong phòng | BC 21/11, 25/11 | Speech |
+| N16 | Một khách có thể có 2 PID khi thông tin sai; khách có kết quả từ trước khi đổi hệ thống hoặc từ nơi khác trông như khách mới | BC 25/11, 26/11; T4 | Doanh thu (đếm khách mới/cũ) |
+| N17 | Trong một ca có thể phải mở thêm hệ thống thứ ba để xem kết quả giải phẫu bệnh | BC 25/11 | Ngoài phạm vi (ghi nhận) |
 
 ## 3. Nguyên nhân gốc (5 Why, T2)
 
@@ -78,6 +85,8 @@ Bổ sung từ BC 16/11: lệch số còn đến từ **cách nhập chưa thố
 | 15/11 | Kết quả check trùng: TC-14 là **một dự án gộp hai vấn đề**; phần trùng một phần là speech-to-text; nhóm được tiếp tục | Check trùng 15/11 |
 | 16/11 | Đơn xin xác nhận: ưu tiên dashboard doanh thu; speech là định hướng tiếp theo | ĐXN 16/11 |
 | 17/11 | Nhóm làm cả hai: doanh thu theo quy tắc mới nhất BC 16/11; speech bằng bộ dữ liệu giả, người thân thu âm | Nhóm |
+| 20/11 | Sàng lọc giữa kỳ đợt 1: 73/100, xếp loại B. Mentor ghi nhận khảo sát thực địa, bài toán đối soát doanh thu tuần, số liệu hiện trạng, xác nhận của Trưởng khoa và KPI định lượng; không nêu điểm cần sửa | SL 20/11 |
+| 21/11 | Lộ trình speech theo loại chỉ định: siêu âm thường quy (giai đoạn 1) → X-quang → đàn hồi mô, vi mạch, MRI | BC 21/11 |
 
 ## 5. Câu hỏi còn mở (ưu tiên)
 
@@ -91,3 +100,7 @@ Bổ sung từ BC 16/11: lệch số còn đến từ **cách nhập chưa thố
 | Q6 | Cấu trúc file Excel mẫu song ngữ; bác sĩ đọc bằng ngôn ngữ nào | Thư ký SA, bác sĩ | Speech song ngữ |
 | Q7 | Có được dùng mốc ảnh đầu/cuối trên PACS để đo không? | Mentor | Đo speech khách quan |
 | Q8 | 8 tiêu chí chấm trong ĐX 30/10 còn áp dụng không? | Mentor, Ban tổ chức | Kiến trúc (có cần LLM agent) |
+| Q9 | Mốc "xong" của một ca là lúc nào (bác sĩ đọc xong, người gõ điền xong, khách ra khỏi phòng hay in kết quả)? | Thư ký, mentor tại khoa | Gộp số đo các ngày |
+| Q10 | Ca chỉ đọc một bên là siêu âm một bên hay bên kia bình thường? Nếu bình thường, ai điền mẫu? | Thư ký, bác sĩ | Quy tắc điền bên không được đọc |
+| Q11 | Kết quả cho khách nước ngoài in tiếng Việt, tiếng Anh hay song ngữ? (bổ sung Q6) | Thư ký SA | Speech song ngữ |
+| Q12 | Số liệu có cần đánh dấu khách có 2 PID và khách có kết quả từ nơi khác không? Siêu âm 1 bên và 2 bên có là hai dịch vụ riêng không? | Trưởng khoa, thư ký | Đếm khách mới/cũ; bảng doanh thu chi tiết |

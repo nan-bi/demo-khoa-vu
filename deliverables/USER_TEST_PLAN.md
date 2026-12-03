@@ -1,6 +1,6 @@
 # User Test Plan — Đo trước/sau tại khoa
 
-> Status: v1.1 · 19/11/2026 · Mục tiêu: có số đo so sánh được cho sàng lọc 27/11 và 04/12. Chỉ số: [KPI_ROI.md](KPI_ROI.md). Chưa được mentor duyệt lịch. Buổi thử dự kiến 18/11 chưa diễn ra: nhóm hoàn thiện bản build rồi mới thử với thư ký và điều dưỡng; đến 19/11 mới có kiểm thử nội bộ trong nhóm.
+> Status: v1.2 · 27/11/2026 · Mục tiêu: có số đo so sánh được cho sàng lọc 04/12 và buổi cuối 11/12. Lịch thử dự kiến: tuần 30/11–04/12 (T4). Chỉ số: [KPI_ROI.md](KPI_ROI.md). Chưa được mentor duyệt lịch. Buổi thử dự kiến 18/11 chưa diễn ra: nhóm hoàn thiện bản build rồi mới thử với thư ký và điều dưỡng; đến 26/11 mới có kiểm thử kỹ thuật trong nhóm (BCKT 26/11).
 
 ## 1. Điều kiện trước khi thử
 
@@ -19,7 +19,7 @@
 
 | Bước | Việc | Đo |
 |---|---|---|
-| 1 | Baseline lần 2: thư ký làm như hiện tại tuần 16/11–22/11, nhóm ghi nhật ký thời gian liên tục (bắt đầu, kết thúc, việc xen vào) | K1, K2, K3 |
+| 1 | Baseline lần 2: thư ký làm như hiện tại một tuần báo cáo trước buổi thử, nhóm ghi nhật ký thời gian liên tục (bắt đầu, kết thúc, việc xen vào). Tuần 16/11–22/11 đã dự kiến nhưng đến 26/11 chưa có số đo trong báo cáo | K1, K2, K3 |
 | 2 | Nhóm tạo bộ file giả lập đúng cấu trúc cột thật, cùng quy mô tuần thật (~60 mã, số PID tương tự) | — |
 | 3 | Thư ký dùng công cụ trên bộ file giả lập: nhập, đối soát, chốt, xuất Excel/PPT | K1, K2, K3 |
 | 4 | Bác sĩ xem PPT xuất ra, đánh dấu chỗ sẽ bị hỏi nếu trình bày | K4 (mô phỏng) |
@@ -46,6 +46,10 @@ Nhiệm vụ quan sát (thư ký tự làm, nhóm không chỉ dẫn trừ khi b
 | 5 | Nếu thư ký phòng siêu âm đồng ý: thử soát 5 bản chép để góp ý giao diện (không ghi âm) | Định tính |
 
 **Cặp mốc thống nhất** cho mọi lần đo speech (khắc phục M6 trong [GAP_ANALYSIS.md](GAP_ANALYSIS.md)): *bác sĩ bắt đầu đọc kết quả* → *bản kết quả được lưu (trước bước ký)*. Ghi thêm loại ca (đơn giản / chi tiết / song ngữ).
+
+Quan sát thực địa từ 26/11 dùng chuỗi mốc *nhận khách → vào phòng → bác sĩ đọc → khám xong* (BC 26/11); một ca có thể có thêm mốc *in kết quả* (BC 25/11). Buổi sau ghi thêm mốc bắt đầu siêu âm, mốc thư ký ghi xong kết quả (ca dài, phức tạp, song ngữ) và cột phòng (T4).
+
+**Trường hợp kiểm thử bắt buộc** (từ quan sát 21–26/11): ca siêu âm 1 bên; ca 2 bên bác sĩ chỉ đọc 1 bên (bên kia giữ nguyên mẫu); ca đọc trái trước và ca đọc phải trước; lời đọc bị ngắt bởi câu hỏi của khách; lời tư vấn lẫn trong bản chép. Bộ dữ liệu hiện tại chưa có các ca này; cập nhật [SPEECH_DATASET_PLAN.md](SPEECH_DATASET_PLAN.md) sau khi PM/BA và PO/Tech Lead thống nhất.
 
 ## 4. Tiêu chí dừng
 

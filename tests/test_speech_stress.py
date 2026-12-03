@@ -1,8 +1,8 @@
-"""Check scoring and generated test evidence, without model/network dependencies."""
 import csv
 import hashlib
 import importlib.util
 from pathlib import Path
+import tempfile
 import unittest
 import wave
 
@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('stress', ROOT/'scripts/eval/evaluate-speech-stress.py')
 stress = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stress)
+package_spec = importlib.util.spec_from_file_location('speech_package', ROOT/'scripts/eval/check-speech-package.py')
+package = importlib.util.module_from_spec(package_spec)
+package_spec.loader.exec_module(package)
 
 
 class StressTests(unittest.TestCase):
@@ -28,22 +31,89 @@ class StressTests(unittest.TestCase):
         self.assertEqual(result['rtf'], 0)
         self.assertEqual(stress.percentile([1, 2, 3], .5), 2)
 
-    @unittest.skipUnless((ROOT/'speech-test-data/manifest.csv').exists(), 'Generate optional audio package first')
-    def test_manifest_audio_integrity(self):
-        root = ROOT/'speech-test-data'
+    def test_committed_manifest_metadata(self):
+        root = ROOT / 'speech-test-data'
         with (root/'manifest.csv').open(encoding='utf-8-sig', newline='') as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), 486)
         self.assertEqual(len({r['id'] for r in rows}), 486)
         self.assertEqual(sum(not r['reference'] for r in rows), 6)
         for row in rows:
-            path = (root/row['audio']).resolve()
-            self.assertTrue(path.is_relative_to(root/'audio'))
-            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), row['sha256'])
-            with wave.open(str(path), 'rb') as audio:
-                self.assertEqual((audio.getnchannels(), audio.getsampwidth(), audio.getframerate()), (1, 2, 16000))
-                self.assertLessEqual(audio.getnframes()/16000, 29)
-                self.assertAlmostEqual(audio.getnframes()/16000, float(row['seconds']), places=3)
+            self.assertTrue((root / row['audio']).resolve().is_relative_to(root / 'audio'))
+            self.assertRegex(row['sha256'], r'^[0-9a-f]{64}$')
+
+    def make_package(self, root):
+        (root / 'audio').mkdir()
+        rows = []
+        for name, reference in [('spoken', 'Synthetic speech fixture'), ('control', '')]:
+            path = root / 'audio' / f'{name}.wav'
+            with wave.open(str(path), 'wb') as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(16000)
+                audio.writeframes(b'\0\0' * 160)
+            rows.append({'id': name, 'audio': f'audio/{name}.wav', 'reference': reference,
+                         'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'seconds': '0.01'})
+        self.write_manifest(root, rows)
+        return rows
+
+    def write_manifest(self, root, rows):
+        with (root / 'manifest.csv').open('w', encoding='utf-8-sig', newline='') as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def test_manifest_audio_integrity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_package(root)
+            self.assertEqual(package.validate_package(root), {'files': 2, 'controls': 1})
+
+    def test_missing_and_corrupted_audio_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rows = self.make_package(root)
+            path = root / rows[0]['audio']
+            original = path.read_bytes()
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                package.validate_package(root)
+            path.write_bytes(original + b'changed')
+            with self.assertRaisesRegex(ValueError, 'hash mismatch'):
+                package.validate_package(root)
+
+    def test_audio_path_escape_and_duplicate_ids_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rows = self.make_package(root)
+            rows[0]['audio'] = '../outside.wav'
+            self.write_manifest(root, rows)
+            with self.assertRaisesRegex(ValueError, 'outside package'):
+                package.validate_package(root)
+            rows[0]['audio'] = 'audio/spoken.wav'
+            rows[1]['id'] = rows[0]['id']
+            self.write_manifest(root, rows)
+            with self.assertRaisesRegex(ValueError, 'unique'):
+                package.validate_package(root)
+
+    def test_invalid_audio_format_and_duration_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rows = self.make_package(root)
+            rows[0]['seconds'] = '2.0'
+            self.write_manifest(root, rows)
+            with self.assertRaisesRegex(ValueError, 'duration'):
+                package.validate_package(root)
+            path = root / rows[0]['audio']
+            with wave.open(str(path), 'wb') as audio:
+                audio.setnchannels(2)
+                audio.setsampwidth(2)
+                audio.setframerate(16000)
+                audio.writeframes(b'\0\0\0\0' * 160)
+            rows[0]['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+            self.write_manifest(root, rows)
+            with self.assertRaisesRegex(ValueError, 'mono PCM16'):
+                package.validate_package(root)
 
 
 if __name__ == '__main__':

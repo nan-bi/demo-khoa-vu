@@ -17,6 +17,8 @@ git diff --check
 
 Chạy test hẹp khi đang sửa, hoàn tất required checks trước khi đề nghị merge. Dùng dữ liệu giả lập/database tạm. Lỗi có từ trước vẫn chặn merge; ghi bằng chứng, không tắt/skip check để tạo CI xanh.
 
+Test tính toàn vẹn audio tự tạo fixture WAV nhỏ trong thư mục tạm, không cần bộ TTS/model trên máy. Metadata manifest 486 mẫu vẫn được kiểm tra trong CI; khi có bộ audio cục bộ đầy đủ, chạy `python scripts/eval/check-speech-package.py speech-test-data` để đối chiếu hash, định dạng và thời lượng toàn bộ bộ mẫu.
+
 ## CI và main
 
 Workflow `.github/workflows/ci.yml` chạy cho PR vào `main`, push `main` và chạy thủ công. Required checks:

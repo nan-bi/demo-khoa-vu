@@ -110,7 +110,7 @@ Tài liệu kỹ thuật của code (25/11) ghi "≥ 99,99%" cho kết quả xu�
 ## 5. Tiêu chí chấp nhận cho đợt đo thử
 
 1. Chạy được trên **file Export có cấu trúc cột thật** (giá trị giả lập).
-2. Quy tắc tính theo công thức bác sĩ (CT-BS) và File mẫu của khoa; không cần phiếu ký: quy tắc đã được thư ký khoa làm và thông qua trực tiếp (03/12).
+2. Quy tắc tính theo công thức bác sĩ (CT-BS) và File mẫu của khoa; không cần phiếu ký: đi theo cách thư ký khoa đang trực tiếp làm; phía khoa còn đang hoàn thiện, chưa thống nhất chính thức (03/12).
 3. PPT sinh ra theo GB chuẩn: slide 1–10 có số khớp CT-BS và quy tắc đã ký; slide 11–22 giữ đúng khung. Excel theo khung "File mẫu".
 4. Một tuần đo thử có số phút và số chỗ bị hỏi so được với baseline: [USER_TEST_PLAN.md](USER_TEST_PLAN.md).
 5. Kiểm thử bằng dữ liệu **giả lập tạo mới cùng cấu trúc** bảng số liệu tuần; file thật của khoa không đưa vào repo.

@@ -72,7 +72,7 @@ Số liệu **không có trong hai file trên** được nhập riêng, ghi ngà
 | 21 | Lịch khám SKTQ (tháng) | Theo khu | K14 | Nhập tay |
 | 22 | Việc cần làm | Chữ tự do | — | Nhập tay |
 
-**Đối chiếu ghi chép thư ký (TK 03/12).** Thư ký mô tả 7 phần số liệu, khớp slide 2–4 và 6–10 ở trên và khớp CT-BS, không mâu thuẫn. Ba điểm mới: (1) slide doanh thu còn so với **chỉ tiêu bệnh viện** (BUSINESS_RULES §8 câu 9); (2) slide 5 UpSale không có trong ghi chép (§8 câu 11); (3) slide 9 hiện do bác sĩ tự đếm số ca, thư ký điền tay; thư ký muốn gắn sẵn công thức để tự cập nhật (BR-25, US-R8 AC5).
+**Đối chiếu ghi chép thư ký (TK 03/12).** Thư ký mô tả 7 phần số liệu, khớp slide 2–4 và 6–10 ở trên và khớp CT-BS, không mâu thuẫn. Ba điểm mới: (1) slide doanh thu còn so với **chỉ tiêu bệnh viện giao cho khoa**, tức chỉ tiêu ở BR-21; (2) slide 5 UpSale không có trong ghi chép nhưng thư ký thấy nên có, giữ slide 5; (3) slide 9 hiện do bác sĩ tự đếm số ca, thư ký điền tay; thư ký muốn gắn sẵn công thức để tự cập nhật (BR-25, US-R8 AC5).
 
 Công thức cho slide 1–10: [BUSINESS_RULES.md §10](BUSINESS_RULES.md).
 

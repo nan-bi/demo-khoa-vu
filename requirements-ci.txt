@@ -1,0 +1,2 @@
+-r backend/python/requirements.txt
+numpy==2.2.6

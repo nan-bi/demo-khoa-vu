@@ -1,5 +1,5 @@
 \1
-> **03/12: không cần ký** (PM/BA). Quy tắc hiện hành = công thức bác sĩ (CT-BS) + File mẫu của khoa. Phiếu giữ làm **bảng tra** từng quy tắc; các ô Đúng/Sửa không cần điền.
+> **03/12: không cần ký.** Quy tắc đã được thư ký khoa làm và thông qua trực tiếp. Quy tắc hiện hành = công thức bác sĩ (CT-BS) + File mẫu của khoa. Phiếu giữ làm **bảng tra** từng quy tắc; các ô Đúng/Sửa không cần điền.
 
 > Status: v1.2 · 03/12/2026 · Các dòng ghi nguồn **CT-BS** lấy theo công thức tính của bác sĩ khoa (PM/BA xác nhận đúng 03/12; bảng công thức: [BUSINESS_RULES.md §10](BUSINESS_RULES.md)); Trưởng khoa chỉ cần đánh dấu xác nhận · Người xác nhận: Trưởng khoa. Nội dung lấy từ [BUSINESS_RULES.md](BUSINESS_RULES.md) §1–§5 (bản hiện hành) và §9 (quy tắc do công cụ tự đặt, thêm 28/11), viết lại bằng lời thường để khoa đánh dấu nhanh. Thuật ngữ: [GLOSSARY.md](GLOSSARY.md).
 

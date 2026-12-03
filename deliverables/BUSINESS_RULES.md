@@ -135,7 +135,7 @@ Bộ dữ liệu giả xây từ các yêu cầu này: [SPEECH_DATASET_PLAN.md](
 
 ## 8. Câu hỏi còn lại cho Trưởng khoa
 
-Không còn câu hỏi mở. Quy tắc hiện hành theo công thức bác sĩ (CT-BS) và File mẫu của khoa; không cần phiếu ký (PM/BA 03/12). [RULES_SIGNOFF.md](RULES_SIGNOFF.md) giữ làm bảng tra.
+Không còn câu hỏi mở. Quy tắc hiện hành theo công thức bác sĩ (CT-BS) và File mẫu của khoa; không cần phiếu ký: quy tắc đã được thư ký khoa làm và thông qua trực tiếp (03/12). [RULES_SIGNOFF.md](RULES_SIGNOFF.md) giữ làm bảng tra.
 
 **Đã trả lời 03/12** (PM/BA theo thư ký khoa; cách tính theo công thức trong file của khoa):
 

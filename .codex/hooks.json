@@ -1,0 +1,18 @@
+{
+  "description": "Dừng trước tự compact và ghi điểm bàn giao cục bộ.",
+  "hooks": {
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/context-guard.mjs\"",
+            "commandWindows": "powershell -NoProfile -Command \"& node (Join-Path (git rev-parse --show-toplevel) 'scripts/agents/context-guard.mjs')\"",
+            "timeout": 10,
+            "statusMessage": "Kiểm tra bàn giao trước compact"
+          }
+        ]
+      }
+    ]
+  }
+}

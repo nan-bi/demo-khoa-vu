@@ -13,7 +13,7 @@
 | K5 | Lệch nguồn chưa giải thích lúc chốt | 10 ca siêu âm | 0 ca không có lý do | Bảng đối chiếu Report \| OH \| Máy |
 | K6 | Số trên slide truy ngược được về dòng nguồn | Không có | 100% | Kiểm tra ngẫu nhiên 10 số mỗi tuần |
 | K8 | Sai số tính doanh thu so với bộ số chuẩn **do khoa kiểm tra** | Chưa có bộ chuẩn của khoa. Kiểm thử kỹ thuật trên bộ chuẩn giả lập do nhóm tạo: 0% (KT 30/10); chạy lại trên bản build 26/11: 2.700 dòng, 182 phép, sai số lớn nhất 0% (BCKT 26/11) | < 0,05% mỗi chỉ tiêu, mỗi kỳ | `abs(thực tế − chuẩn) / abs(chuẩn)`; chuẩn bằng 0 thì thực tế phải bằng 0 |
-| K7 | Quy tắc hiện hành được khoa duyệt | 0 | Toàn bộ §1–§4 trước 04/12 | Đếm dòng "Đúng" trong phiếu [RULES_SIGNOFF.md](RULES_SIGNOFF.md) đã ký |
+| K7 | Quy tắc hiện hành thống nhất với khoa | — | Không đo bằng phiếu ký | Quy tắc lấy theo công thức bác sĩ (CT-BS) và File mẫu; không cần phiếu ký: đi theo cách thư ký khoa đang trực tiếp làm; phía khoa còn đang hoàn thiện, chưa thống nhất chính thức (03/12) |
 
 ## 2. Chỉ số ghi kết quả siêu âm
 

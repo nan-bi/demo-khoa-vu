@@ -41,6 +41,8 @@ flowchart LR
   G -->|bị hỏi: chuyển kỳ, CLS lệch, tiểu phẫu| X
 ```
 
+Điểm đau thư ký ghi (TK 03/12): slide phẫu thuật can thiệp do bác sĩ tự tính, tự đếm tổng ca; thư ký điền tay vào sheet tổng rồi mới lên báo cáo. Thư ký đề nghị gắn sẵn công thức để tự cập nhật (BR-25).
+
 Điểm chờ: bảng dịch vụ chung chờ quầy gửi số gói; bảng SKTQ chờ bộ phận SKTQ; chỉ định khác chờ bác sĩ nhập; dịch vụ còn ca ngày cuối tuần chờ thứ Hai.
 
 ### 1.3. Luồng to-be (đề xuất)

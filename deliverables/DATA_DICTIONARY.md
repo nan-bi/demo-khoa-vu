@@ -38,7 +38,7 @@ Số liệu **không có trong hai file trên** được nhập riêng, ghi ngà
 | K5 | **Upsale** | Dịch vụ · Số lượng · Giá tiền · Thành tiền; danh sách không cố định; dòng Tổng upsale | Thấp | 5 | BR-14 |
 | K6 | Tổng | Tổng ngoại trú · Tổng nội trú · Tổng (công cụ tính theo CT-01, CT-03) | Thấp | 2 | BUSINESS_RULES §1, §10 |
 | K7 | **Chỉ tiêu – Doanh thu thực đạt** | Cột: Chỉ tiêu · Doanh thu thực đạt · Ngoại trú · Nội trú · CK khác · SKTQ · Upsale. Dòng: TB/tuần 6 tháng đầu năm · tuần này · % so với 6 tháng; Chỉ tiêu; Tỷ lệ | Thấp (số thật chỉ dùng nội bộ) | 1–3 | §1, BR-21 |
-| K8 | **Siêu âm SKTQ** | Dòng theo khu. Cột: Tổng siêu âm · Br 2 · Br 3 · Br 4 · Br 5 · Tổng XQ 2D · Tổng XQ 3D · XQ > 40 tuổi; dòng tiền SA, XQ 2D, XQ 3D × giá | Thấp | 4 | BR-12 |
+| K8 | **Siêu âm SKTQ** | Dòng theo khu (dòng khu A chỉ để so sánh, không cộng vào doanh thu SKTQ). Cột: Tổng siêu âm · Br 2 · Br 3 · Br 4 · Br 5 · Tổng XQ 2D · Tổng XQ 3D · XQ > 40 tuổi; dòng tiền SA, XQ 2D, XQ 3D × giá | Thấp | 4 | BR-12 |
 | K9 | **Nội trú** | STT · Ngày vào viện · Mã khách/lượt · Tổng doanh thu · Dược · Vật tư · Thành tiền; dòng Tổng | **Cao** | 2–3 | BR-09 |
 | K10 | **Số lượt khám bác sĩ LS** | Mỗi bác sĩ LS: số lượt, số ngày làm việc | Trung bình | 7 | BR-07, BR-16 |
 | K11 | **CK khác** | X-quang 3D · X-quang 2D · Siêu âm · MRI · MRI sàng lọc · Khác × Số lượng · Giá · Thành tiền; dòng Tổng | Thấp | 3, 8 | BR-20 |
@@ -71,6 +71,8 @@ Số liệu **không có trong hai file trên** được nhập riêng, ghi ngà
 | 20 | Lịch trực trưa | Bộ phận × T2–T6 | K14 | Nhập tay |
 | 21 | Lịch khám SKTQ (tháng) | Theo khu | K14 | Nhập tay |
 | 22 | Việc cần làm | Chữ tự do | — | Nhập tay |
+
+**Đối chiếu ghi chép thư ký (TK 03/12).** Thư ký mô tả 7 phần số liệu, khớp slide 2–4 và 6–10 ở trên và khớp CT-BS, không mâu thuẫn. Ba điểm mới: (1) slide doanh thu còn so với **chỉ tiêu bệnh viện giao cho khoa**, tức chỉ tiêu ở BR-21; (2) slide 5 UpSale không có trong ghi chép nhưng thư ký thấy nên có, giữ slide 5; (3) slide 9 hiện do bác sĩ tự đếm số ca, thư ký điền tay; thư ký muốn gắn sẵn công thức để tự cập nhật (BR-25, US-R8 AC5).
 
 Công thức cho slide 1–10: [BUSINESS_RULES.md §10](BUSINESS_RULES.md).
 

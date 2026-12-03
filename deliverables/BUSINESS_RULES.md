@@ -38,7 +38,7 @@ Upsale    = Σ số lượng × giá   (các chỉ định thêm hành chính th
 
 | ID | Quy tắc | Nguồn | Xác minh | Code |
 |---|---|---|---|---|
-| BR-02 | Dịch vụ thuộc **danh mục dịch vụ vú** thì tính cho Nhóm A **dù khoa nào chỉ định**, sau khi trừ phần trong gói và SKTQ. Thư ký dùng **mẹo** "tên có chữ *vú*" để nhận ra (BC 02/11; PM/BA 18/11: đây chỉ là mẹo). Lọc bảng giá công khai cho thấy mẹo này bỏ sót 35 dịch vụ (hạch nách, hạch gác, CA 15-3, nhuộm ER/PR/HER2…) và có thể tính thừa 49 dịch vụ thuộc khoa khác (thẩm mỹ, xạ trị…). Danh mục đề xuất: [BREAST_SERVICES.md](BREAST_SERVICES.md) | BC 02/11 8:55; bảng giá 03/04/2026 | QS · CXM (khoa duyệt danh mục) | Chưa |
+| BR-02 | Dịch vụ thuộc **danh mục dịch vụ vú** thì tính cho Nhóm A **dù khoa nào chỉ định**, sau khi trừ phần trong gói và SKTQ. Thư ký dùng **mẹo** "tên có chữ *vú*" để nhận ra (BC 02/11; PM/BA 18/11: đây chỉ là mẹo). Lọc bảng giá công khai cho thấy mẹo này bỏ sót 35 dịch vụ (hạch nách, hạch gác, CA 15-3, nhuộm ER/PR/HER2…) và có thể tính thừa 49 dịch vụ thuộc khoa khác (thẩm mỹ, xạ trị…). Danh mục khoa tính: **các dòng cố định của bảng dịch vụ trong File mẫu (K1)** (PM/BA 03/12); [BREAST_SERVICES.md](BREAST_SERVICES.md) chỉ để tham khảo | BC 02/11 8:55; bảng giá 03/04/2026 | QS · MF | Chưa |
 | BR-03 | Chỉ định do **bác sĩ IVF** ra thì không tính cho Nhóm A (ngoại lệ của BR-02) | BC 02/11 15:40 | QS | Chờ |
 | BR-04 | **Nhuộm hoá mô:** khoa nào thực hiện thì khoa đó hưởng | BC 31/10 (giữ, bản sau không đổi) | LK | Chưa |
 | BR-13 | **Chuyên khoa khác (CK khác)** | Từ 03/12 tính bằng **bảng riêng** theo BR-20 (CT-BS), thay cho phép trừ Tổng − (khu A + SKTQ). Khách do bác sĩ khoa khác khám: không VIP thì giải trình; VIP thì nhờ nơi thực hiện tra | CT-BS; BC 16/11, 02/11 | BS · QS | Một phần |
@@ -54,8 +54,8 @@ Code cần đổi sang BR-02 + BR-03 + BR-04: [GAP_ANALYSIS.md L1](GAP_ANALYSIS.
 | BR-06a | Siêu âm 2 bên — lẻ (Nhóm A) | **SA Nhóm A = Tổng SA trên OH − Σ SLUT − SKTQ − CK khác − Upsale.** Tổng SA trên OH = Nhóm A + Upsale + SKTQ + CK khác (+ phần trong gói). Tổng chỉ định SA của các bác sĩ LS = Nhóm A + Upsale | CT-BS; BC 16/11; nhóm xác nhận 17/11 | BS | Một phần (chưa trừ SLUT 3, CK khác, upsale) |
 | BR-06b | X-quang — lẻ | Trừ SLUT 2, **SLUT 4 nếu có** | BC 02/11; nhóm xác nhận 17/11 | QS | Một phần (chưa trừ SLUT 4) |
 | BR-06c | SKTQ — kiểm chéo | **OH** cho tổng ca SA nguồn SKTQ (giá SKTQ); **Report** cho chỉ định lẻ của khách SKTQ (giá Nhóm A). Doanh thu khoa (SA) = Chỉ định lẻ + OPD + IPD, theo giá khoa | BC 16/11 | QS | Chưa |
-| BR-07 | Tái khám | Khách có **≥ 2 lượt khám** là tái khám; giá khác không tái khám; đếm theo từng bác sĩ | BC 02/11, 16/11 | QS · CXM (khoảng thời gian tính lượt) | Chờ |
-| BR-08 | XN máu | Lấy tiền xét nghiệm, **không cộng phần BHXH**; bill xem ở Payments, không có thì ở Charges; nhiều bill thì cộng | BC 31/10 (giữ) | QS · CXM (bỏ dòng có BHXH hay lấy phần tự trả, GĐ-19) | Chờ |
+| BR-07 | Tái khám | Khách có **≥ 2 lượt khám trong tuần đó, ở Nhóm A** là tái khám; giá khác không tái khám; đếm theo từng bác sĩ | BC 02/11, 16/11; PM/BA 03/12 | QS · LK | Chờ |
+| BR-08 | XN máu | Lấy tiền xét nghiệm theo **giá chưa có BHXH** (PM/BA 03/12); bill xem ở Payments, không có thì ở Charges; nhiều bill thì cộng | BC 31/10 (giữ) | QS · CXM (bỏ dòng có BHXH hay lấy phần tự trả, GĐ-19) | Chờ |
 | BR-09 | Nội trú | **DT = Tổng doanh thu − (Dược + Vật tư)**, tính cho từng lượt nội trú rồi cộng; **không trừ giường**. Tính vào **tuần ra viện**; khách còn nằm viện chuyển sang tuần sau. Khoảng lọc 7:00 thứ Hai – 23:59 Chủ nhật | CT-BS; BC 02/11, 03/11, 16/11 | BS · QS | Chờ (code lọc theo ngày hoàn thành) |
 | BR-10 | Thanh toán | Dòng **Unpaid** trên Report **vẫn được tính** vào số lượng, và doanh thu tính từ số lượng đó. Riêng ca Unpaid của ngày cuối tuần: thư ký kiểm tra trên eForm khách đang trong lượt khám | BC 31/10; PM/BA quan sát, xác nhận 18/11 | QS | Chưa |
 | BR-11 | Cận lâm sàng | **Phiếu khám không tính** vào số liệu cận lâm sàng | BC 03/11 (giữ) | QS | Chờ |
@@ -66,11 +66,11 @@ Code cần đổi sang BR-02 + BR-03 + BR-04: [GAP_ANALYSIS.md L1](GAP_ANALYSIS.
 | BR-17 | X-quang ngực thẳng | Trên Report chọn **tất cả các khoa** rồi lấy phần khoa mình | BC 31/10 (giữ) | QS | Chưa |
 | BR-19 | Kỳ báo cáo | Thư ký làm phần lớn số liệu chiều thứ Bảy, hoàn thiện và dựng PPT thứ Hai, giao ban thứ Ba. Bảng số liệu: mỗi tuần một sheet chép từ sheet khung "File mẫu", đặt tên theo khoảng ngày thứ Hai–thứ Bảy | BC 02/11, 16/11; MF | QS · MF | Một phần (có chốt snapshot) |
 | BR-20 | CK khác | **Bảng riêng:** X-quang 3D, X-quang 2D, Siêu âm, MRI, MRI sàng lọc, Khác × Số lượng × Giá (giá như Nhóm A). Tổng bảng là nguồn CK khác của §1. **Chỉ định lẻ của khách SKTQ thuộc CK khác.** Sổ siêu âm có cột nguồn khách: bác sĩ LS của Nhóm A (= PK Nhóm A), "SKTQ" hoặc "CK khác" | CT-BS | BS | Chưa |
-| BR-21 | Chỉ tiêu, TB 6 tháng | Nhập tay **Chỉ tiêu tuần** và **Doanh thu TB/tuần 6 tháng đầu năm** cho tổng và từng nguồn. % so với chỉ tiêu = Thực đạt / Chỉ tiêu; % so với TB = Thực đạt / TB cùng nguồn → GB chuẩn slide 2–3 | CT-BS | BS | Một phần (code chia chỉ tiêu năm cho 52) |
+| BR-21 | Chỉ tiêu, TB 6 tháng | Nhập tay **Chỉ tiêu tuần** và **Doanh thu TB/tuần 6 tháng đầu năm** cho tổng và từng nguồn. % so với chỉ tiêu = Thực đạt / Chỉ tiêu; % so với TB = Thực đạt / TB cùng nguồn → GB chuẩn slide 2–3. Thư ký còn ghi so sánh doanh thu tổng với **chỉ tiêu bệnh viện**, tức chỉ tiêu bệnh viện giao cho khoa (§8 câu 9) | CT-BS; TK 03/12 | BS | Một phần (code chia chỉ tiêu năm cho 52) |
 | BR-22 | Công việc theo bác sĩ | Bảng dịch vụ có hai nhóm cột đếm theo người: bác sĩ CĐHA (người thực hiện) và bác sĩ LS (người chỉ định). **Slide 6 (bác sĩ LS):** mỗi bác sĩ LS: SLUT, **MRI** = MRI thường, **MRI SL** = MRI sàng lọc, **ĐHM** = ĐHM 1 bên + 2 bên, **VM** = vi mạch 1 bên + 2 bên, CEM; thêm dòng CK khác (nhập tay); dòng Tổng = cộng các bác sĩ + CK khác; số 0 hiện dấu "-". **Slide 10 (bác sĩ CĐHA):** mỗi bác sĩ: Siêu âm, X-quang, MRI, Can thiệp (chỉ định); dòng Tổng = cộng các bác sĩ có trên slide | CT-BS | BS | Một phần |
 | BR-23 | Nhóm "Khác" trong bảng dịch vụ | Cuối bảng dịch vụ có nhóm "Khác" (điện tim, lưu viện trong ngày, phục hồi chức năng…). Tổng bảng dịch vụ = Σ mọi dòng Thành tiền | CT-BS | BS | Chưa |
 | BR-24 | Cận lâm sàng theo nguồn | **Slide 8:** 3 dòng nguồn **PK Nhóm A · CK khác · SKTQ + Upsale** × cột SA 2D 1 bên, SA 2D 2 bên, SA 3D, SA Elasto, SA VM, XQ 2D 1 bên, XQ 2D 2 bên, XQ 3D 1 bên, XQ 3D 2 bên, CEM, MRI, Chỉ định khác; **Tổng** mỗi nguồn = cộng các cột | CT-BS | BS | Chưa |
-| BR-25 | Phẫu thuật – thủ thuật | **Slide 9:** VAE, VABB, FNA, CNB, CAS, Hút áp xe, Định vị/marker, Hút dịch tụ, Tiểu phẫu, Phẫu thuật, PHCN; **Tổng chỉ định** = cộng 11 cột; kèm bác sĩ thực hiện (nhập tay) | CT-BS | BS | Chưa |
+| BR-25 | Phẫu thuật – thủ thuật | **Slide 9:** VAE, VABB, FNA, CNB, CAS, Hút áp xe, Định vị/marker, Hút dịch tụ, Tiểu phẫu, Phẫu thuật, PHCN; **Tổng chỉ định** = cộng 11 cột; kèm bác sĩ thực hiện (nhập tay). **As-is (TK 03/12):** bác sĩ tự đếm số ca, thư ký điền tay vào sheet tổng; mục tiêu là đếm thẳng từ bảng dịch vụ theo công thức, không ô nhập tay số ca | CT-BS; TK 03/12 | BS | Chưa |
 
 ## 4. Gói SLUT (bản hiện hành: BC 30/10, nhóm xác nhận là SLUT 1–4)
 
@@ -82,8 +82,8 @@ Code cần đổi sang BR-02 + BR-03 + BR-04: [GAP_ANALYSIS.md L1](GAP_ANALYSIS.
 | SLUT 4 | ✓ | | ✓ | ✓ |
 
 - Tên **SLUT**: nhóm hiểu là *sàng lọc ung thư* (PM/BA, 18/11). Báo cáo quan sát ghi "Gói 1–4" ("4 gói khám cơ bản", BC 30/10); tên gọi cần khoa xác nhận.
-- Các gói lồng nhau (SLUT 1 nằm trong SLUT 2 và SLUT 3), nên khi chỉ định khớp nhiều gói cần quy tắc chọn gói. Hiện quầy chọn theo kinh nghiệm (BC 30/10).
-- **Quy tắc trừ gói:** số lẻ của một dịch vụ trừ mọi gói SLUT có chứa dịch vụ đó, nếu tuần đó có khách dùng gói: siêu âm trừ SLUT 1, 2, 3; X-quang trừ SLUT 2, 4; MRI trừ SLUT 3, 4 (phần MRI do nhóm suy ra từ bảng gói, chưa được xác nhận). Thực tế quan sát phần lớn khách dùng SLUT 1, 2.
+- **Quy tắc trừ gói (theo công thức ô Số lượng trong sheet tuần của khoa; PM/BA xác nhận 03/12):** số lẻ = số tra được − phần trong gói − SKTQ − CK khác − upsale (phần nào có). Phần trong gói: **Khám vú** trừ SLUT 1 + SLUT 2; **Siêu âm 2 bên** trừ SLUT 1 + SLUT 2; **X-quang 3D** trừ SLUT 2 (X-quang trong SLUT 2 là 3D); X-quang 2 bên không trừ gói. Công thức không trừ SLUT 3, SLUT 4. Cột từng bác sĩ LS trừ theo cùng quy tắc.
+- Không có bước "chọn gói": số khách từng gói SLUT 1–4 nhập riêng mỗi gói một dòng trong bảng dịch vụ (PM/BA 03/12).
 - **Trong bảng số liệu tuần (MF):** bảng dịch vụ có 4 dòng SLUT 1–4 riêng; ở một số sheet, ô Số lượng nhập dạng tổng − SKTQ − Σ SLUT (khám vú trừ SLUT 1–2; siêu âm 2 bên trừ SKTQ và SLUT 1–2; X-quang 2 bên trừ SKTQ; XQ 3D 2 bên trừ SLUT 2). Khám vú có bị trừ gói và SLUT 2 trừ vào XQ 2D hay 3D: CXM (§8).
 - Code mới có SLUT 1, SLUT 2 (+ SKTQ, gói khác). Cần thêm SLUT 3, SLUT 4 và dịch vụ MRI: [GAP_ANALYSIS.md L3](GAP_ANALYSIS.md).
 
@@ -135,18 +135,24 @@ Bộ dữ liệu giả xây từ các yêu cầu này: [SPEECH_DATASET_PLAN.md](
 
 ## 8. Câu hỏi còn lại cho Trưởng khoa
 
-1. Xác nhận bộ quy tắc hiện hành ở §1–§4 bằng phiếu [RULES_SIGNOFF.md](RULES_SIGNOFF.md).
-2. Khi chỉ định khớp nhiều gói (gói lồng nhau) thì quầy chọn gói nào?
-3. Tái khám tính "≥ 2 lượt" trong khoảng thời gian nào, ở khoa nào?
-4. Đánh dấu danh mục dịch vụ vú trong [BREAST_SERVICES.md](BREAST_SERVICES.md): dịch vụ nào khoa tính?
-5. Khi bill XN máu có một phần do BHXH chi trả, khoa tính phần nào: bỏ cả dòng xét nghiệm đó, hay chỉ tính phần khách tự trả? (BC 31/10)
-6. File SKTQ: ca 4A, 4B có cùng đơn giá SKTQ không? (BC 31/10; BI-RADS 1 không tính bệnh lý theo CT-BS)
-7. Gói: khám vú có trừ SLUT 1–2 không? SLUT 2 trừ vào X-quang 2D hay 3D? (bảng số liệu tuần, MF)
-8. SKTQ: số ca khu A trong bảng SKTQ có cộng vào doanh thu SKTQ không? (MF)
+Không còn câu hỏi mở. Quy tắc hiện hành theo công thức bác sĩ (CT-BS) và File mẫu của khoa; không cần phiếu ký: đi theo cách thư ký khoa đang trực tiếp làm; phía khoa còn đang hoàn thiện, chưa thống nhất chính thức (03/12). [RULES_SIGNOFF.md](RULES_SIGNOFF.md) giữ làm bảng tra.
 
-Đã có câu trả lời theo công thức bác sĩ (03/12): nội trú không trừ giường; CK khác là bảng riêng; ngoại trú = bảng dịch vụ + chỉ định khác + XN máu; chỉ tiêu tuần nhập tay; BI-RADS 1 không tính bệnh lý.
+**Đã trả lời 03/12** (PM/BA theo thư ký khoa; cách tính theo công thức trong file của khoa):
 
-Câu 5–6 lấy từ mục "Cần xác minh" của BC 31/10; câu 7–8 từ bảng số liệu tuần của khoa (03/12). Câu Unpaid của ngày trước (BC 31/10) đã có câu trả lời: vẫn tính (BR-10, PM/BA 18/11).
+| # | Câu hỏi cũ | Trả lời | Áp dụng |
+|---|---|---|---|
+| 2 | Chỉ định khớp nhiều gói thì quầy chọn gói nào? | Không có tình huống này: số khách từng gói nhập riêng mỗi gói một dòng | §4 |
+| 3 | Tái khám "≥ 2 lượt" tính trong khoảng nào, ở khoa nào? | ≥ 2 lượt **trong tuần đó, ở Nhóm A** | BR-07 |
+| 4 | Đánh dấu danh mục dịch vụ vú | Đã có: các dòng cố định của bảng dịch vụ trong File mẫu | BR-02 |
+| 5 | XN máu có phần BHXH tính thế nào? | Tính theo **giá chưa có BHXH** | BR-08 |
+| 6 | Ca 4A, 4B có cùng đơn giá SKTQ? | Không cần hỏi: doanh thu SKTQ = số ca × giá SKTQ, không phụ thuộc BI-RADS; BI-RADS chỉ dùng đếm bệnh lý | BR-12 |
+| 7 | Khám vú có trừ SLUT 1–2? SLUT 2 trừ vào XQ 2D hay 3D? | Có; SLUT 2 trừ vào XQ 3D (công thức sheet tuần) | §4 |
+| 8 | Dòng khu A trong bảng SKTQ có cộng vào doanh thu SKTQ? | Không, **chỉ để so sánh** | BR-12 |
+| 9 | "Chỉ tiêu bệnh viện" là gì? | Chỉ tiêu bệnh viện giao cho khoa, tức chỉ tiêu ở BR-21 | BR-21 |
+| 10 | SKTQ lấy từ những khu nào? | Khu B và khu C | BR-12 |
+| 11 | Slide 5 UpSale còn dùng? | Thư ký thấy nên có: giữ | US-R8 AC1 |
+
+Đã có câu trả lời theo công thức bác sĩ (03/12): nội trú không trừ giường; CK khác là bảng riêng; ngoại trú = bảng dịch vụ + chỉ định khác + XN máu; chỉ tiêu tuần nhập tay; BI-RADS 1 không tính bệnh lý. Câu Unpaid (BC 31/10) đã có câu trả lời: vẫn tính (BR-10, PM/BA 18/11).
 
 ## 9. Quy tắc do code tự đặt (chưa có trong báo cáo quan sát)
 

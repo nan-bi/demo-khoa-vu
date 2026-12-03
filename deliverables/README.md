@@ -35,7 +35,7 @@ Mỗi thông tin chỉ có **một nguồn chính**. Tài liệu khác dẫn lin
 | [PRD.md](PRD.md) | Phạm vi tính năng, trạng thái, FR/NFR, ngoài phạm vi |
 | [USER_STORIES.md](USER_STORIES.md) | Story `US-R*` (doanh thu) và `US-S*` (speech), AC Given–When–Then |
 | [DATA_DICTIONARY.md](DATA_DICTIONARY.md) | 2 file Export (OH, Report) và cột cần lọc, số nhập riêng, trường chuẩn hoá, mức nhạy cảm |
-| [BREAST_SERVICES.md](BREAST_SERVICES.md) | Danh mục 127 dịch vụ liên quan đến vú lọc từ bảng giá công khai, kèm CSV, để khoa đánh dấu. Bản repo bỏ mã dịch vụ; bản đủ mã lưu ngoài repo |
+| [BREAST_SERVICES.md](BREAST_SERVICES.md) | Danh mục 127 dịch vụ liên quan đến vú lọc từ bảng giá công khai, kèm CSV: chỉ để tham khảo; danh mục khoa tính là bảng dịch vụ trong File mẫu (03/12). Bản repo bỏ mã dịch vụ; bản đủ mã lưu ngoài repo |
 | [SPEECH_DATASET_PLAN.md](SPEECH_DATASET_PLAN.md) | Bộ dữ liệu giả cho speech: mẫu Kỹ thuật – Mô tả – Kết luận, slot, người thân thu âm, chia tập, đánh giá |
 
 ## 3. Kiểm chứng & quyết định
@@ -45,7 +45,7 @@ Mỗi thông tin chỉ có **một nguồn chính**. Tài liệu khác dẫn lin
 | [KPI_ROI.md](KPI_ROI.md) | Chỉ số, baseline, mục tiêu đề xuất, cách đo, ROI ước tính |
 | [USER_TEST_PLAN.md](USER_TEST_PLAN.md) | Kế hoạch đo trước/sau với thư ký và bác sĩ, điều kiện dữ liệu |
 | [RISK_ANALYSIS.md](RISK_ANALYSIS.md) | Ma trận rủi ro L×S, biện pháp, người phụ trách |
-| [RULES_SIGNOFF.md](RULES_SIGNOFF.md) | Phiếu để Trưởng khoa đánh dấu Đúng / Sửa cho từng quy tắc doanh thu |
+| [RULES_SIGNOFF.md](RULES_SIGNOFF.md) | Bảng tra từng quy tắc doanh thu (không cần ký, 03/12) |
 
 ## 4. Tra cứu
 
@@ -74,6 +74,7 @@ Các tài liệu trích nguồn theo mã dưới đây. File gốc **không** n�
 | BSL | Bảng số liệu tuần của khoa (sheet "File mẫu" và các sheet tuần đến 23–28/11). Dữ liệu thật: lưu ngoài repo |
 | GB chuẩn | Mẫu PPT giao ban 22 slide của khoa. Lưu ngoài repo |
 | CT-BS | File tính toán do bác sĩ khoa lập; **công thức là chuẩn tính toán của dự án** (PM/BA xác nhận 03/12). Lưu ngoài repo |
+| TK 03/12 | Ghi chép tay của thư ký khoa về nội dung từng slide số liệu giao ban, nhận 03/12. Lưu ngoài repo; không chép số |
 | GATE1 17/11 | Báo cáo Gate 1 đã nộp |
 | DM17 | Danh mục dự án AI của chương trình |
 | KS 11/11 | Báo cáo khảo sát quy trình tiếp nhận và điều phối người bệnh, PO/Tech Lead |

@@ -73,6 +73,7 @@ Code: Lệch (thứ tự, nội dung khác mẫu) · FR-09, FR-16
 - **AC1c** Given slide 11–22, When xuất, Then giữ khung trống hoặc chữ khoa đã nhập; slide ca bệnh 12–16 **không** tự điền họ tên, mã khách.
 - **AC2** Given mọi bảng số, When xem slide, Then dưới tiêu đề có đơn vị đếm (chỉ định / ca / lượt / khách).
 - **AC3** Given số tiền, When xuất, Then định dạng thống nhất `#,##0`, không cần chỉnh tay.
+- **AC5** Given bảng dịch vụ tuần đã nhập, When xuất slide 9 (Phẫu thuật can thiệp), Then số ca 11 cột và Tổng chỉ định được đếm tự động theo BR-25; thư ký **không** phải nhận số bác sĩ tự đếm rồi điền tay (TK 03/12).
 - **AC4** Given snapshot tuần, When xuất Excel, Then sheet theo khung "File mẫu" (K1–K15, cùng tên cột), đặt tên theo khoảng ngày tuần.
 
 ### US-R9 · Ghi chú biến động

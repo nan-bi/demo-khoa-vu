@@ -7,7 +7,7 @@
 | # | Điều kiện | Trạng thái |
 |---|---|---|
 | C1 | Trưởng khoa ký đơn xin xác nhận (ĐXN 16/11) | Đạt (bản scan trong hồ sơ Gate 1, 18/11) |
-| C2 | Danh mục quy tắc v1 được duyệt ([BUSINESS_RULES.md §1–§4](BUSINESS_RULES.md), ký theo [RULES_SIGNOFF.md](RULES_SIGNOFF.md)) | Chờ |
+| C2 | Quy tắc tính theo công thức bác sĩ (CT-BS) và File mẫu; không cần phiếu ký: đi theo cách thư ký khoa đang trực tiếp làm; phía khoa còn đang hoàn thiện, chưa thống nhất chính thức (03/12) | Không cần |
 | C3 | Bộ file giả lập có đúng các cột cần lọc của Export OH và Export Report ([DATA_DICTIONARY.md §1](DATA_DICTIONARY.md)) | Chờ |
 | C4 | Dữ liệu thử là **giả lập theo cấu trúc thật**; không dùng dữ liệu người bệnh | Áp dụng |
 | C5 | Speech: bộ dữ liệu giả do người thân của nhóm đọc, có giấy đồng ý; không ghi âm bác sĩ, người bệnh hay ca khám thật | Áp dụng |

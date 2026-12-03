@@ -1,6 +1,6 @@
 # Data Dictionary — File nguồn và trường dữ liệu
 
-> Status: v2.2 · 03/12/2026 · Thêm §1.1 khung bảng số liệu tuần (BSL) và §1.2 mẫu giao ban 22 slide (GB chuẩn): chỉ ghi tên khối, tên cột, cách tính; không chép số liệu, mã khách, tên người, giá, mã dịch vụ hay tên file gốc · Nguồn: T2 (trường cần giả lập), báo cáo ngày, và schema nhập của code bản 28/11 (`importSchema.mjs`, `ingestion.py`, `patientIdentity.mjs`; MN 28/11). Mọi dữ liệu trong repo là giả lập.
+> Status: v2.2 · 03/12/2026 · Thêm §1.1 khung bảng số liệu tuần (BSL) và §1.2 mẫu giao ban 22 slide (GB chuẩn): chỉ ghi tên khối, tên cột, cách tính; không chép số liệu, mã khách, tên người, giá hay mã dịch vụ · Nguồn: T2 (trường cần giả lập), báo cáo ngày, và schema nhập của code bản 28/11 (`importSchema.mjs`, `ingestion.py`, `patientIdentity.mjs`; MN 28/11). Mọi dữ liệu trong repo là giả lập.
 
 ## 1. File đầu vào
 
@@ -27,7 +27,7 @@ Số liệu **không có trong hai file trên** được nhập riêng, ghi ngà
 
 ### 1.1. Bảng số liệu tuần của khoa (BSL) — khung mẫu
 
-Đây là file thư ký đang làm tay mỗi tuần. Sheet khung **"File mẫu"**; mỗi tuần chép thành một sheet đặt tên theo khoảng ngày thứ Hai–thứ Bảy. Đầu ra công cụ (Excel và PPT) theo đúng khung này. Mô tả dưới đây chỉ là cấu trúc; file gốc không nằm trong repo.
+Đây là khung bảng thư ký đang làm tay mỗi tuần. Sheet khung **"File mẫu"**; mỗi tuần chép thành một sheet đặt tên theo khoảng ngày thứ Hai–thứ Bảy. Đầu ra công cụ (Excel và PPT) theo đúng khung này. Mô tả dưới đây chỉ là cấu trúc, không có số liệu.
 
 | # | Khối | Cột / dòng | Nhạy cảm | Lên slide (GB chuẩn) | Quy tắc |
 |---|---|---|---|---|---|
@@ -37,7 +37,7 @@ Số liệu **không có trong hai file trên** được nhập riêng, ghi ngà
 | K4 | **Xét nghiệm máu** | STT · Mã khách · Tiền | **Cao** | (ngoại trú) | BR-08 |
 | K5 | **Upsale** | Dịch vụ · Số lượng · Giá tiền · Thành tiền; danh sách không cố định; dòng Tổng upsale | Thấp | 5 | BR-14 |
 | K6 | Tổng | Tổng ngoại trú · Tổng nội trú · Tổng (công cụ tính theo CT-01, CT-03) | Thấp | 2 | BUSINESS_RULES §1, §10 |
-| K7 | **Chỉ tiêu – Doanh thu thực đạt** | Cột: Chỉ tiêu · Doanh thu thực đạt · Ngoại trú · Nội trú · CK khác · SKTQ · Upsale. Dòng: TB/tuần 6 tháng đầu năm · tuần này · % so với 6 tháng; Chỉ tiêu; Tỷ lệ | Thấp (số thật chỉ dùng nội bộ) | 1–3 | §1, BR-21 |
+| K7 | **Chỉ tiêu – Doanh thu thực đạt** | Cột: Chỉ tiêu · Doanh thu thực đạt · Ngoại trú · Nội trú · CK khác · SKTQ · Upsale. Dòng: TB/tuần 6 tháng đầu năm · tuần này · % so với 6 tháng; Chỉ tiêu; Tỷ lệ | Thấp | 1–3 | §1, BR-21 |
 | K8 | **Siêu âm SKTQ** | Dòng theo khu (dòng khu A chỉ để so sánh, không cộng vào doanh thu SKTQ). Cột: Tổng siêu âm · Br 2 · Br 3 · Br 4 · Br 5 · Tổng XQ 2D · Tổng XQ 3D · XQ > 40 tuổi; dòng tiền SA, XQ 2D, XQ 3D × giá | Thấp | 4 | BR-12 |
 | K9 | **Nội trú** | STT · Ngày vào viện · Mã khách/lượt · Tổng doanh thu · Dược · Vật tư · Thành tiền; dòng Tổng | **Cao** | 2–3 | BR-09 |
 | K10 | **Số lượt khám bác sĩ LS** | Mỗi bác sĩ LS: số lượt, số ngày làm việc | Trung bình | 7 | BR-07, BR-16 |
@@ -156,5 +156,5 @@ Mỗi dòng là một lượt dịch vụ. Tên trường theo code hiện tại
 - Bệnh hiếm, nhóm rất nhỏ có thể làm lộ danh tính: gộp hoặc ẩn nhóm dưới 5 ca khi báo cáo ra ngoài khoa (BC 30/10).
 - Tệp sao lưu chứa dữ liệu định danh: giai đoạn này chỉ tạo từ dữ liệu giả lập; không đưa vào Git, không gửi ra ngoài máy nhóm.
 - Bộ dữ liệu huấn luyện AI phân loại chỉ dùng tên dịch vụ và nhãn; không dùng PID, họ tên, ngày sinh, số tiền (MN 28/11).
-- File gốc của khoa (bảng số liệu tuần, file tính của bác sĩ, mẫu giao ban) và mọi số liệu thật **không** đưa vào repo, kể cả ảnh chụp, tên file, đường dẫn, mã dịch vụ hay tên nhân viên. Repo chỉ ghi cấu trúc §1.1–§1.2 và công thức BUSINESS_RULES §10; kiểm thử dùng dữ liệu giả lập tạo mới cùng cấu trúc.
+- Repo **không** chứa file hay số liệu của khoa, kể cả ảnh chụp, tên file, đường dẫn, mã dịch vụ hay tên nhân viên. Repo chỉ ghi cấu trúc §1.1–§1.2 và công thức BUSINESS_RULES §10; kiểm thử dùng dữ liệu giả lập tạo mới cùng cấu trúc.
 - Khối có mã khách (K3, K4, K9, sổ siêu âm M9) và slide ca bệnh 12–16: công cụ chỉ dùng mã khách làm khoá trong máy; không đưa mã khách, họ tên lên slide tự sinh.

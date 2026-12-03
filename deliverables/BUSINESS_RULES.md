@@ -1,6 +1,6 @@
 # Business Rules — Quy tắc tính doanh thu và yêu cầu ghi kết quả
 
-> Status: v2.3 · 03/12/2026 · Nguồn chính cho mọi quy tắc nghiệp vụ. **v2.3:** công thức tính trong file của bác sĩ khoa (**CT-BS**) là **chuẩn tính toán** của dự án (PM/BA xác nhận 03/12); bảng công thức: [§10](#10-công-thức-chuẩn-theo-bác-sĩ-ct-bs). Cấu trúc bảng theo bảng số liệu tuần của khoa (**BSL**) và mẫu giao ban 22 slide (**GB chuẩn**): [DATA_DICTIONARY.md §1.1–§1.2](DATA_DICTIONARY.md). Repo chỉ ghi cấu trúc và công thức; file gốc và số liệu thật không đưa vào repo. **Chưa quy tắc nào được Trưởng khoa xác nhận bằng văn bản**; phiếu xác nhận: [RULES_SIGNOFF.md](RULES_SIGNOFF.md). Trạng thái code đối chiếu bản 28/11 (`9f11af1`, MN 28/11); các cột Code ở §2–§3 không đổi so với `a03239e`. Quy tắc do code tự đặt: [§9](#9-quy-tắc-do-code-tự-đặt-chưa-có-trong-báo-cáo-quan-sát). Phân tích chênh lệch: [GAP_ANALYSIS.md](GAP_ANALYSIS.md).
+> Status: v2.3 · 03/12/2026 · Nguồn chính cho mọi quy tắc nghiệp vụ. **v2.3:** công thức tính của bác sĩ khoa (**CT-BS**) là **chuẩn tính toán** của dự án (PM/BA xác nhận 03/12); bảng công thức: [§10](#10-công-thức-chuẩn-theo-bác-sĩ-ct-bs). Cấu trúc bảng theo bảng số liệu tuần của khoa (**BSL**) và mẫu giao ban 22 slide (**GB chuẩn**): [DATA_DICTIONARY.md §1.1–§1.2](DATA_DICTIONARY.md). Repo chỉ ghi cấu trúc và công thức, không có số liệu. **Chưa quy tắc nào được Trưởng khoa xác nhận bằng văn bản**; phiếu xác nhận: [RULES_SIGNOFF.md](RULES_SIGNOFF.md). Trạng thái code đối chiếu bản 28/11 (`9f11af1`, MN 28/11); các cột Code ở §2–§3 không đổi so với `a03239e`. Quy tắc do code tự đặt: [§9](#9-quy-tắc-do-code-tự-đặt-chưa-có-trong-báo-cáo-quan-sát). Phân tích chênh lệch: [GAP_ANALYSIS.md](GAP_ANALYSIS.md).
 
 **Nguyên tắc phiên bản:** khi các báo cáo ghi khác nhau, dùng **bản mới nhất**. Thứ tự ưu tiên: BC 16/11 → 03/11 → 02/11 → 31/10 → 30/10. Quy tắc nào bản mới không nhắc tới thì **giữ bản cũ**. Khi báo cáo quan sát và công thức của bác sĩ khác nhau, **theo công thức của bác sĩ (CT-BS)**. Quy tắc bị thay thế ghi ở [§7](#7-quy-tắc-đã-bị-thay-thế) để truy vết.
 
@@ -167,7 +167,7 @@ Các quy tắc dưới đây có trong code bản 28/11 và tài liệu kỹ thu
 
 ## 10. Công thức chuẩn theo bác sĩ (CT-BS)
 
-Nguồn: file tính toán do bác sĩ khoa lập (lưu trong thư mục nội bộ của nhóm, **không** đưa vào repo). PM/BA xác nhận 03/12: **các công thức này đúng và là chuẩn tính toán của dự án**. Công cụ phải ra cùng kết quả với các công thức dưới đây khi dùng cùng số đầu vào. Bảng chỉ ghi công thức, không ghi số liệu. Kiểm thử dùng dữ liệu giả lập cùng cấu trúc.
+Nguồn: công thức tính do bác sĩ khoa cung cấp (repo chỉ ghi công thức, không có số liệu). PM/BA xác nhận 03/12: **các công thức này đúng và là chuẩn tính toán của dự án**. Công cụ phải ra cùng kết quả với các công thức dưới đây khi dùng cùng số đầu vào. Bảng chỉ ghi công thức, không ghi số liệu. Kiểm thử dùng dữ liệu giả lập cùng cấu trúc.
 
 | # | Chỉ số (slide) | Công thức |
 |---|---|---|

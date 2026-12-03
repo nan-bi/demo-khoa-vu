@@ -66,11 +66,11 @@ Code cần đổi sang BR-02 + BR-03 + BR-04: [GAP_ANALYSIS.md L1](GAP_ANALYSIS.
 | BR-17 | X-quang ngực thẳng | Trên Report chọn **tất cả các khoa** rồi lấy phần khoa mình | BC 31/10 (giữ) | QS | Chưa |
 | BR-19 | Kỳ báo cáo | Thư ký làm phần lớn số liệu chiều thứ Bảy, hoàn thiện và dựng PPT thứ Hai, giao ban thứ Ba. Bảng số liệu: mỗi tuần một sheet chép từ sheet khung "File mẫu", đặt tên theo khoảng ngày thứ Hai–thứ Bảy | BC 02/11, 16/11; MF | QS · MF | Một phần (có chốt snapshot) |
 | BR-20 | CK khác | **Bảng riêng:** X-quang 3D, X-quang 2D, Siêu âm, MRI, MRI sàng lọc, Khác × Số lượng × Giá (giá như Nhóm A). Tổng bảng là nguồn CK khác của §1. **Chỉ định lẻ của khách SKTQ thuộc CK khác.** Sổ siêu âm có cột nguồn khách: bác sĩ LS của Nhóm A (= PK Nhóm A), "SKTQ" hoặc "CK khác" | CT-BS | BS | Chưa |
-| BR-21 | Chỉ tiêu, TB 6 tháng | Nhập tay **Chỉ tiêu tuần** và **Doanh thu TB/tuần 6 tháng đầu năm** cho tổng và từng nguồn. % so với chỉ tiêu = Thực đạt / Chỉ tiêu; % so với TB = Thực đạt / TB cùng nguồn → GB chuẩn slide 2–3 | CT-BS | BS | Một phần (code chia chỉ tiêu năm cho 52) |
+| BR-21 | Chỉ tiêu, TB 6 tháng | Nhập tay **Chỉ tiêu tuần** và **Doanh thu TB/tuần 6 tháng đầu năm** cho tổng và từng nguồn. % so với chỉ tiêu = Thực đạt / Chỉ tiêu; % so với TB = Thực đạt / TB cùng nguồn → GB chuẩn slide 2–3. Thư ký còn ghi so sánh doanh thu tổng với **chỉ tiêu bệnh viện** (§8 câu 9) | CT-BS; TK 03/12 | BS | Một phần (code chia chỉ tiêu năm cho 52) |
 | BR-22 | Công việc theo bác sĩ | Bảng dịch vụ có hai nhóm cột đếm theo người: bác sĩ CĐHA (người thực hiện) và bác sĩ LS (người chỉ định). **Slide 6 (bác sĩ LS):** mỗi bác sĩ LS: SLUT, **MRI** = MRI thường, **MRI SL** = MRI sàng lọc, **ĐHM** = ĐHM 1 bên + 2 bên, **VM** = vi mạch 1 bên + 2 bên, CEM; thêm dòng CK khác (nhập tay); dòng Tổng = cộng các bác sĩ + CK khác; số 0 hiện dấu "-". **Slide 10 (bác sĩ CĐHA):** mỗi bác sĩ: Siêu âm, X-quang, MRI, Can thiệp (chỉ định); dòng Tổng = cộng các bác sĩ có trên slide | CT-BS | BS | Một phần |
 | BR-23 | Nhóm "Khác" trong bảng dịch vụ | Cuối bảng dịch vụ có nhóm "Khác" (điện tim, lưu viện trong ngày, phục hồi chức năng…). Tổng bảng dịch vụ = Σ mọi dòng Thành tiền | CT-BS | BS | Chưa |
 | BR-24 | Cận lâm sàng theo nguồn | **Slide 8:** 3 dòng nguồn **PK Nhóm A · CK khác · SKTQ + Upsale** × cột SA 2D 1 bên, SA 2D 2 bên, SA 3D, SA Elasto, SA VM, XQ 2D 1 bên, XQ 2D 2 bên, XQ 3D 1 bên, XQ 3D 2 bên, CEM, MRI, Chỉ định khác; **Tổng** mỗi nguồn = cộng các cột | CT-BS | BS | Chưa |
-| BR-25 | Phẫu thuật – thủ thuật | **Slide 9:** VAE, VABB, FNA, CNB, CAS, Hút áp xe, Định vị/marker, Hút dịch tụ, Tiểu phẫu, Phẫu thuật, PHCN; **Tổng chỉ định** = cộng 11 cột; kèm bác sĩ thực hiện (nhập tay) | CT-BS | BS | Chưa |
+| BR-25 | Phẫu thuật – thủ thuật | **Slide 9:** VAE, VABB, FNA, CNB, CAS, Hút áp xe, Định vị/marker, Hút dịch tụ, Tiểu phẫu, Phẫu thuật, PHCN; **Tổng chỉ định** = cộng 11 cột; kèm bác sĩ thực hiện (nhập tay). **As-is (TK 03/12):** bác sĩ tự đếm số ca, thư ký điền tay vào sheet tổng; mục tiêu là đếm thẳng từ bảng dịch vụ theo công thức, không ô nhập tay số ca | CT-BS; TK 03/12 | BS | Chưa |
 
 ## 4. Gói SLUT (bản hiện hành: BC 30/10, nhóm xác nhận là SLUT 1–4)
 
@@ -143,10 +143,13 @@ Bộ dữ liệu giả xây từ các yêu cầu này: [SPEECH_DATASET_PLAN.md](
 6. File SKTQ: ca 4A, 4B có cùng đơn giá SKTQ không? (BC 31/10; BI-RADS 1 không tính bệnh lý theo CT-BS)
 7. Gói: khám vú có trừ SLUT 1–2 không? SLUT 2 trừ vào X-quang 2D hay 3D? (bảng số liệu tuần, MF)
 8. SKTQ: số ca khu A trong bảng SKTQ có cộng vào doanh thu SKTQ không? (MF)
+9. "Chỉ tiêu bệnh viện" (thư ký ghi ở slide doanh thu) có phải chính là chỉ tiêu tuần đang nhập, hay là chỉ tiêu khác cần thêm cột so sánh?
+10. Slide tình hình chung: số SKTQ lấy từ những khu nào? Có khu nào ngoài khu B, khu C không?
+11. Slide 5 UpSale không có trong ghi chép thư ký: slide này hiện ai làm, còn dùng không?
 
 Đã có câu trả lời theo công thức bác sĩ (03/12): nội trú không trừ giường; CK khác là bảng riêng; ngoại trú = bảng dịch vụ + chỉ định khác + XN máu; chỉ tiêu tuần nhập tay; BI-RADS 1 không tính bệnh lý.
 
-Câu 5–6 lấy từ mục "Cần xác minh" của BC 31/10; câu 7–8 từ bảng số liệu tuần của khoa (03/12). Câu Unpaid của ngày trước (BC 31/10) đã có câu trả lời: vẫn tính (BR-10, PM/BA 18/11).
+Câu 5–6 lấy từ mục "Cần xác minh" của BC 31/10; câu 7–8 từ bảng số liệu tuần của khoa (03/12); câu 9–11 từ ghi chép thư ký (TK 03/12). Câu Unpaid của ngày trước (BC 31/10) đã có câu trả lời: vẫn tính (BR-10, PM/BA 18/11).
 
 ## 9. Quy tắc do code tự đặt (chưa có trong báo cáo quan sát)
 

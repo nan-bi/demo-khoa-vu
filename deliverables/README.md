@@ -74,6 +74,7 @@ Các tài liệu trích nguồn theo mã dưới đây. File gốc **không** n�
 | BSL | Bảng số liệu tuần của khoa (sheet "File mẫu" và các sheet tuần đến 23–28/11). Dữ liệu thật: lưu ngoài repo |
 | GB chuẩn | Mẫu PPT giao ban 22 slide của khoa. Lưu ngoài repo |
 | CT-BS | File tính toán do bác sĩ khoa lập; **công thức là chuẩn tính toán của dự án** (PM/BA xác nhận 03/12). Lưu ngoài repo |
+| TK 03/12 | Ghi chép tay của thư ký khoa về nội dung từng slide số liệu giao ban, nhận 03/12. Lưu ngoài repo; không chép số |
 | GATE1 17/11 | Báo cáo Gate 1 đã nộp |
 | DM17 | Danh mục dự án AI của chương trình |
 | KS 11/11 | Báo cáo khảo sát quy trình tiếp nhận và điều phối người bệnh, PO/Tech Lead |

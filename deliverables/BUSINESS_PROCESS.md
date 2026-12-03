@@ -1,6 +1,6 @@
 # Business Process — Quy trình hiện tại và đề xuất
 
-> Status: v1 · 17/11/2026 · As-is vẽ lại từ BC 30/10, 31/10, 02/11, 03/11, 16/11 (doanh thu) và BC 04/11, 05/11, 09/11, 12/11 (siêu âm). To-be là đề xuất, chưa được khoa duyệt.
+> Status: v1.1 · 03/12/2026 · Cập nhật theo bảng số liệu tuần và mẫu giao ban 22 slide · As-is vẽ lại từ BC 30/10, 31/10, 02/11, 03/11, 16/11 (doanh thu) và BC 04/11, 05/11, 09/11, 12/11 (siêu âm). To-be là đề xuất, chưa được khoa duyệt.
 
 ## 1. Báo cáo doanh thu tuần
 
@@ -28,7 +28,7 @@ flowchart LR
     HC[Hành chính: upsale]
     BS[Bác sĩ: chỉ định khác, lượt khám]
   end
-  R -->|tra ~60 mã, lọc từng bác sĩ| X[Excel tuần: 8 bảng xếp chồng]
+  R -->|tra ~60 mã, lọc từng bác sĩ| X[Bảng số liệu tuần: 1 sheet/tuần chép từ File mẫu, 15 khối xếp chồng]
   OH -->|tra bill từng PID; Export CĐHA| X
   EMR -->|đếm lượt, tra tái khám từng PID| X
   EF -->|danh sách nội trú| X
@@ -52,10 +52,10 @@ flowchart LR
   C --> K[Phân loại theo danh mục quy tắc đã duyệt]
   K -->|chưa đủ căn cứ| D[Hàng chờ đối soát]
   D -->|thư ký xác nhận, có lý do| K
-  K --> T[Tính: 4 phần doanh thu, bóc tách gói, SKTQ, chuyển kỳ]
+  K --> T[Tính theo công thức bác sĩ: 5 nguồn doanh thu, chỉ tiêu, bóc tách gói, SKTQ, chuyển kỳ]
   T --> S[Chốt snapshot theo ngày / tuần]
   S --> V[Kiểm lỗi: Report | OH | Máy, ca ngoại lệ, biến động]
-  V --> O[Xuất Excel theo mẫu + PPT 9 slide, ghi đơn vị và ghi chú biến động]
+  V --> O[Xuất sheet tuần theo File mẫu + PPT 22 slide theo mẫu, ghi đơn vị và ghi chú biến động]
   O --> G[Giao ban]
 ```
 

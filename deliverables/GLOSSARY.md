@@ -1,6 +1,6 @@
 # Glossary — Thuật ngữ và viết tắt
 
-> Status: v1.1 · 28/11/2026 · Cho mentor chương trình và người ngoài khoa đọc bộ tài liệu. Cột **Loại**: **Chung** = kiến thức phổ thông hoặc chuẩn công khai, tra được · **Nội bộ** = cách gọi tại khoa hoặc trong nhóm, lấy từ báo cáo quan sát và code, **cần khoa xác nhận** nếu dùng ra ngoài.
+> Status: v1.2 · 03/12/2026 · Thêm thuật ngữ bảng số liệu tuần, mẫu giao ban, công thức bác sĩ; bỏ mã dịch vụ của bệnh viện (có thể làm lộ đơn vị) · Cho mentor chương trình và người ngoài khoa đọc bộ tài liệu. Cột **Loại**: **Chung** = kiến thức phổ thông hoặc chuẩn công khai, tra được · **Nội bộ** = cách gọi tại khoa hoặc trong nhóm, lấy từ báo cáo quan sát và code, **cần khoa xác nhận** nếu dùng ra ngoài.
 
 ## 1. Y khoa và bệnh viện
 
@@ -29,10 +29,16 @@
 | XQ | X-quang | Chung | |
 | UTBM | Ung thư biểu mô | Chung | BYT 3128 |
 | UTBM ống tại chỗ (DCIS) / tiểu thuỳ tại chỗ (LCIS) | Ung thư biểu mô còn nằm trong ống tuyến / tiểu thuỳ, chưa xâm nhập | Chung | BYT 3128 §3.2.3 |
-| Hạch cửa, hạch gác (*sentinel node*) | Hạch đầu tiên nhận dẫn lưu từ khối u; được tìm bằng đồng vị phóng xạ và đầu dò Gamma | Chung | BYT 3128 §3.2.2; dịch vụ FA.09.0006 |
+| Hạch cửa, hạch gác (*sentinel node*) | Hạch đầu tiên nhận dẫn lưu từ khối u; được tìm bằng đồng vị phóng xạ và đầu dò Gamma | Chung | BYT 3128 §3.2.2 |
 | FNA | Chọc hút tế bào bằng kim nhỏ (*fine needle aspiration*) | Chung | BYT 3128 §3.2.3 |
 | Sinh thiết kim lõi | Sinh thiết lấy lõi mô bằng kim, cho phép đánh giá ER, PR, HER2 | Chung | BYT 3128 §3.4 |
-| VABB | Sinh thiết vú có hỗ trợ hút chân không (*vacuum-assisted breast biopsy*), vd. Mammotome | Chung | BYT 3128 §3.2.3; dịch vụ FA.06.0162 |
+| VABB | Sinh thiết vú có hỗ trợ hút chân không (*vacuum-assisted breast biopsy*), vd. Mammotome | Chung | BYT 3128 §3.2.3 |
+| CNB | Sinh thiết lõi bằng kim (*core needle biopsy*) | Chung | Tên nhóm trên slide 9 |
+| VAE | Cắt bỏ tổn thương lành tính có hỗ trợ hút chân không (*vacuum-assisted excision*) | Chung | Tên nhóm trên slide 9 |
+| CAS | Chọc hút nang, tiêm xơ | Nội bộ | Tên viết tắt **cần khoa xác nhận** |
+| CEM | Chụp X-quang tuyến vú có tiêm thuốc cản quang (*contrast-enhanced mammography*) | Chung | |
+| ĐHM / Elasto | Siêu âm đàn hồi mô | Chung | |
+| VM | Siêu âm vi mạch | Nội bộ (viết tắt) | |
 | Kim dây định vị | Đặt kim dây đánh dấu tổn thương không sờ thấy trước mổ | Chung | BYT 3128 §3.2.3 |
 | ER, PR, HER2, Ki67 | Dấu ấn hoá mô miễn dịch: thụ thể estrogen, thụ thể progesteron, HER2, chỉ số tăng sinh | Chung | BYT 3128 §3.2.3 |
 | ISH / FISH | Xét nghiệm lai tại chỗ xác định gen HER2, cần khi HMMD HER2 (++) | Chung | BYT 3128 §3.2.3 |
@@ -65,7 +71,14 @@
 | Gói 1–4 / **SLUT 1–4** | 4 gói khám cơ bản của khoa. Báo cáo quan sát gọi là "Gói 1–4"; code và nhóm gọi là SLUT 1–4. Thành phần: [BUSINESS_RULES.md §4](BUSINESS_RULES.md) | Nội bộ | BC 30/10. Nhóm hiểu **SLUT = sàng lọc ung thư** (PM/BA, 18/11), **cần khoa xác nhận**; khi trình bày với khoa nên ghi "Gói 1–4 (SLUT)" |
 | Chỉ định lẻ / dịch vụ lẻ | Dịch vụ khách mua riêng, không nằm trong gói hay SKTQ | Nội bộ | BC 30/10 |
 | Chỉ định khác | Chỉ định bác sĩ tự nhập vào file khoa (tên bác sĩ, ngày, mã, tiền) | Nội bộ | BR-15 |
-| Chuyên khoa khác | Phần doanh thu = Tổng − (khu A + SKTQ) | Nội bộ | BR-13 |
+| Chuyên khoa khác / **CK khác** | Một trong 5 nguồn doanh thu; tính bằng bảng riêng (X-quang 3D/2D, siêu âm, MRI, MRI sàng lọc, khác); gồm cả chỉ định lẻ của khách SKTQ | Nội bộ | BR-13, BR-20 |
+| Doanh thu thực đạt | Tổng 5 nguồn trong tuần: ngoại trú + nội trú + CK khác + SKTQ + upsale | Nội bộ | CT-07 |
+| Chỉ tiêu tuần | Số doanh thu mục tiêu của tuần, khoa nhập sẵn; tính % đạt | Nội bộ | BR-21 |
+| TB tuần 6 tháng đầu năm (H1) | Doanh thu trung bình mỗi tuần của 6 tháng đầu năm, cho tổng và từng nguồn | Nội bộ | BR-21 |
+| Bệnh lý | Số lượt siêu âm có BI-RADS cao nhất 2, 3, 4 (4A/4B/4C) hoặc 5; BI-RADS 1 không tính | Nội bộ | CT-12 |
+| CT-BS | Công thức tính của bác sĩ khoa; chuẩn tính toán của dự án từ 03/12 | Nội bộ (nhóm) | BUSINESS_RULES §10 |
+| File mẫu / sheet tuần | Sheet khung trong bảng số liệu tuần; mỗi tuần chép thành một sheet | Nội bộ | DATA_DICTIONARY §1.1 |
+| GB chuẩn | Mẫu PPT giao ban 22 slide khoa đang dùng | Nội bộ | DATA_DICTIONARY §1.2 |
 | Upsale | Chỉ định thêm cho khách SKTQ do bác sĩ Nhóm A đưa ra; hành chính thống kê | Nội bộ | BR-14 |
 | CV bác sĩ | Bảng **công việc** của bác sĩ (đếm số việc từng bác sĩ làm) | Nội bộ | BC 02/11 |
 | Giao ban | Buổi họp khoa sáng thứ Ba; khoảng 10 phút đầu trình bày số liệu tuần | Nội bộ | BC 03/11 |

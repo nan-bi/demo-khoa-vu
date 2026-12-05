@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {LEGACY_IDENTIFIERS,runtimeEnvironment,readCompatibleStorage,SESSION_COOKIE} from '../shared/config/legacyCompatibility.mjs';
+import {LEGACY_IDENTIFIERS,runtimeEnvironment,readCompatibleStorage,SESSION_COOKIE,sessionToken} from '../shared/config/legacyCompatibility.mjs';
 import {backendDatabasePath} from '../backend/runtime-config.mjs';
 import {openDatabase} from '../backend/database.mjs';
 import {createUser,createSession,getSession} from '../backend/auth.mjs';
@@ -24,6 +24,16 @@ test('new environment settings take priority and old settings still work',()=>{
   assert.equal(runtimeEnvironment(name,{[legacy+name]:'old'}),'old');
   assert.equal(runtimeEnvironment(name,{[legacy+name]:'old',['CLINIC_'+name]:'new'}),'new');
  }
+});
+
+test('current session cookie takes priority over the legacy cookie regardless of header order',()=>{
+ const current=`${SESSION_COOKIE}=synthetic-current`,legacy=`${LEGACY_IDENTIFIERS.sessionCookie}=synthetic-legacy`;
+ for(const header of [`${current}; ${legacy}`,`${legacy}; ${current}`]){
+  assert.equal(sessionToken(header),'synthetic-current');
+ }
+ assert.equal(sessionToken(legacy),'synthetic-legacy');
+ assert.equal(sessionToken(`unrelated_${SESSION_COOKIE}=synthetic-unrelated`),undefined);
+ assert.equal(sessionToken(),undefined);
 });
 
 test('default database retains old accounts, sessions and workspace without creating an empty replacement',async()=>{

@@ -41,3 +41,14 @@ test('department display labels remain generic and distinguish every department 
  assert.ok(Object.values(DEPARTMENT_NAMES).every(name=>/^Khoa /u.test(name)));
  assert.equal(new Set(Object.values(DEPARTMENT_NAMES)).size,Object.keys(DEPARTMENT_NAMES).length);
 });
+
+test('dashboard retains the approved Khoa Vu display name without changing staff aliases',async()=>{
+ const main=await readFile(new URL('../src/main.jsx',import.meta.url),'utf8');
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ assert.ok(main.includes('Dashboard Khoa Vú'));
+ assert.ok(main.includes('Điều hướng Khoa Vú'));
+ assert.ok(main.includes('Khoa Vú · Dashboard báo cáo giao ban'));
+ assert.equal(main.includes('Khoa Một'),false);
+ assert.match(html,/<title>[^<]*Khoa Vú[^<]*<\/title>/u);
+ assert.equal(DEFAULT_OPS.dutyRows[0].doctor,'BS Ba');
+});

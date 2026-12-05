@@ -4,6 +4,8 @@ Tài liệu thống nhất thuật ngữ cho dashboard doanh thu và công cụ 
 
 ## Nhãn mẫu và danh tính
 
+Tên hiển thị sản phẩm giữ “Dashboard Khoa Vú” theo yêu cầu người dùng. Ngoại lệ này không khôi phục tên cơ sở, nhân sự hoặc địa điểm vận hành vào mẫu.
+
 Tổ chức dùng nhãn “Cơ sở mẫu”; các khoa dùng “Khoa Một”, “Khoa Hai”…; địa điểm dùng “Khu vực Một”, “Khu vực Hai”…; người trong dữ liệu mặc định dùng biệt danh số. Các nhãn này không chỉ một cơ sở, khoa, tầng, phòng hoặc nhân sự thật. Một người giữ một biệt danh nhất quán, người khác nhau dùng biệt danh khác nhau. Không suy ra danh tính từ biệt danh.
 
 Mã nghiệp vụ dùng để liên kết dữ liệu vẫn là định danh kỹ thuật. Adapter tương thích chỉ đọc các khóa/nhãn cũ đã có để giữ dữ liệu, không dùng làm ví dụ hoặc nội dung mặc định. File do người dùng nhập giữ nguyên thông tin nguồn để đối soát; việc thay nhãn mẫu không tự sửa dữ liệu vận hành hoặc lịch sử Git.

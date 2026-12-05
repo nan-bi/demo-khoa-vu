@@ -1,6 +1,6 @@
 # Product Requirements Document — TC-14
 
-> Status: v1.3 · 28/11/2026 · Đối chiếu code bản 28/11 (`9f11af1`, MN 28/11): PM/BA đọc code và chạy lại kiểm thử. Logic phạm vi và bóc tách gói không đổi so với `a03239e`. Bối cảnh: [PROJECT_BRIEF.md](PROJECT_BRIEF.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Story + AC: [USER_STORIES.md](USER_STORIES.md). Chênh lệch: [GAP_ANALYSIS.md](GAP_ANALYSIS.md).
+> Status: v1.4 · 03/12/2026 · Chuẩn tính toán = công thức bác sĩ (CT-BS, [BUSINESS_RULES.md §10](BUSINESS_RULES.md)); đầu ra theo bảng số liệu tuần và mẫu giao ban 22 slide ([DATA_DICTIONARY.md §1.1–§1.2](DATA_DICTIONARY.md)) · Đối chiếu code bản 28/11 (`9f11af1`, MN 28/11): PM/BA đọc code và chạy lại kiểm thử. Logic phạm vi và bóc tách gói không đổi so với `a03239e`. Bối cảnh: [PROJECT_BRIEF.md](PROJECT_BRIEF.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Story + AC: [USER_STORIES.md](USER_STORIES.md). Chênh lệch: [GAP_ANALYSIS.md](GAP_ANALYSIS.md).
 
 ## 1. Mục tiêu sản phẩm
 
@@ -23,19 +23,20 @@ Trạng thái: **Có** = chạy đầu cuối trên UI với dữ liệu giả l
 | F2 | Kho nguồn, truy vết | Giữ dòng gốc, file/sheet; sửa có lý do và lịch sử | Có | Bản 28/11 cho sửa thêm họ tên, ngày sinh, tuổi kèm lý do; PID, mã lượt, nguồn gốc giữ cố định (MN 28/11) |
 | F3 | Phân loại phạm vi Nhóm A | Phân loại từng dòng theo quy tắc; dòng chưa rõ vào đối soát | Một phần | Theo cặp khoa, lệch BR-02–BR-04 (GAP L1); bản 28/11 vẫn chỉ tính khi khoa chỉ định là Nhóm A |
 | F4 | Bóc tách gói | SKTQ, SLUT 1–4, CK/lẻ, giá riêng từng thành phần | Một phần | Chưa có SLUT 3–4 và MRI (GAP L3) |
-| F5 | Tổng doanh thu 4 phần | Ngoại trú, nội trú, SKTQ, upsale; chuyên khoa khác | Chưa | GAP L2 |
-| F6 | Nội trú và chuyển kỳ | Trừ 4 khoản chi phí; tính tuần ra viện; danh sách chuyển kỳ | Chưa | Quy tắc ở trạng thái chờ |
+| F5 | Tổng doanh thu 5 nguồn | Ngoại trú, nội trú, CK khác, SKTQ, upsale theo CT-01 – CT-09; % so với chỉ tiêu tuần và TB tuần 6 tháng đầu năm | Một phần | Code có luồng nhập 5 nguồn tổng hợp; chỉ tiêu đang chia năm/52, khoa nhập theo tuần (BR-21); GAP L2 |
+| F6 | Nội trú và chuyển kỳ | Tổng − (Dược + Vật tư), không trừ giường (CT-03); tính tuần ra viện; danh sách chuyển kỳ | Chưa | |
 | F7 | Tái khám | Xác định ≥ 2 lượt, áp giá tái khám | Chưa | GAP T8 |
 | F8 | Chốt snapshot | Chốt kỳ, khoá số, mở kỳ mới | Có | Chưa chốt theo ngày. Bản 26/11 thêm sao lưu và khôi phục toàn bộ kho bằng một tệp; tệp chứa cả dữ liệu định danh, không mã hoá ([RISK_ANALYSIS.md R20](RISK_ANALYSIS.md)) |
 | F9 | Đối soát nguồn | Bảng Report \| OH \| Máy \| Lý do; ca ngoại lệ; số nhận từ bên ngoài | Một phần | Có hàng chờ đối soát; thiếu bảng 3 nguồn (GAP T4–T6). Bản 28/11 thêm kiểm tra tiền: so giá × lượng với số sau giảm của nguồn theo từng mã và nhóm giá; đánh dấu đơn giá khác thường (IQR, từ 8 dòng). Thiếu giá thì báo chưa đủ căn cứ, không coi là 0, không tự sửa (MN 28/11) |
-| F10 | Xuất Excel theo mẫu | Workbook 5 sheet từ snapshot | Có | Chưa đủ 8 bảng của file khoa. Bản chốt mới thêm 4 sheet doanh thu toàn khoa (F16) |
-| F11 | Xuất PPT giao ban | PPT từ cùng snapshot | Một phần | 8 slide của nhóm ≠ 9 slide thật (GAP L5) |
+| F10 | Xuất Excel theo mẫu | Sheet tuần đúng khung "File mẫu": khối K1–K15 theo thứ tự, cùng tên cột; khối nhập tay để trống | Một phần | Code xuất workbook riêng, chưa theo khung K1–K15 (GAP L7). Bản chốt mới có thêm 4 sheet doanh thu toàn khoa (F16) |
+| F11 | Xuất PPT giao ban | PPT 22 slide theo GB chuẩn; slide 1–10 điền số theo CT-BS; slide 11–22 giữ khung để khoa nhập tay | Một phần | Code đã dựng 22 slide nhưng thứ tự và nội dung khác mẫu (GAP L5) |
 | F12 | Ghi đơn vị đếm, ghi chú biến động | Mỗi bảng/slide ghi chỉ định/ca/lượt/khách; ô lý do biến động | Chưa | GAP T2, T3 |
 | F13 | Danh mục ghép mã → nhóm | Cho slide BSLS và phẫu thuật–can thiệp | Chưa | GAP T7 |
 | F14 | Đăng nhập, phân quyền | Admin, chỉ xem; quyền kiểm ở backend | Có | |
 | F15 | AI gợi ý phân loại | Naive Bayes local học từ cặp khoa đã xác nhận | Có | Không tự tính tiền. Có cột so sánh gợi ý AI với nguồn (BCKT 26/11). Đọc code 28/11: cờ "tin cậy < 75%" chỉ áp lên dòng do AI gợi ý, mà các dòng này vốn đã vào hàng chờ xác nhận, nên ngưỡng 75% **không gắn cờ thêm dòng nào** (GAP C1) |
 | F16 | Doanh thu toàn khoa | Tổng mọi dịch vụ hoàn thành trong kỳ của mọi khoa; xem theo khoa chỉ định, khoa thực hiện, 4 luồng (Nhóm A tại Nhóm A, Nhóm A chỉ định ra ngoài, khoa khác chuyển về Nhóm A, hoàn toàn của khoa khác) và nhóm giá | Có | Mới (MN 28/11). Khối riêng, có nhãn phạm vi; **không** thay phạm vi Nhóm A ở F3. Báo cáo quan sát chưa ghi nhu cầu này. Ca "khoa khác chỉ định, Nhóm A thực hiện" nay xem được riêng, giúp đối chiếu GAP L1 |
 | F17 | Định danh người bệnh | Cảnh báo PID có tên/ngày sinh khác nhau hoặc tuổi không khớp ngày sinh; ghi chú "đã xem xét" | Có | Mới (MN 28/11). Không gộp ca chỉ vì trùng PID; ghi chú không tự gộp hay xoá dòng. Khoa chưa xác nhận cách xử lý ([BUSINESS_RULES.md §9](BUSINESS_RULES.md)) |
+| F19 | Tính theo công thức bác sĩ | Mọi chỉ số slide 1–10 tính đúng CT-01 – CT-22; có bộ kiểm thử so kết quả trên dữ liệu giả lập cùng cấu trúc | Chưa | Chuẩn tính toán từ 03/12 |
 | F18 | Gợi ý nhóm cho mã dịch vụ mới | Naive Bayes học từ tên dịch vụ trong danh mục đã xác nhận, gợi ý nhóm báo cáo và phép tính cho mã chưa có | Có | Mới (MN 28/11). Chỉ có hiệu lực sau khi người dùng lưu kèm căn cứ; tên mâu thuẫn hoặc chưa biết thì không gợi ý |
 
 ### 2.2. Ghi kết quả siêu âm (Vú Voice)
@@ -78,17 +79,19 @@ Tài liệu kỹ thuật của code (25/11) ghi "≥ 99,99%" cho kết quả xu�
 | FR-02 | Mỗi lượt dịch vụ là một dòng; giữ file, sheet, dòng nguồn | US-R1 | Must |
 | FR-03 | Áp quy tắc phạm vi theo danh mục đã duyệt; dòng không khớp quy tắc nào vào hàng chờ | US-R2 | Must |
 | FR-04 | Danh mục quy tắc, giá, gói có phiên bản và ngày hiệu lực; chỉ admin sửa | US-R3 | Must |
-| FR-05 | Tính 4 phần doanh thu và chuyên khoa khác theo [BUSINESS_RULES.md §1](BUSINESS_RULES.md) (bản BC 16/11) và BR-13 | US-R4 | Must |
+| FR-05 | Tính 5 nguồn doanh thu (ngoại trú, nội trú, CK khác, SKTQ, upsale) và % so với chỉ tiêu, TB 6 tháng theo [BUSINESS_RULES.md §1, §10](BUSINESS_RULES.md) (CT-BS) | US-R4 | Must |
 | FR-06 | Chốt theo ngày; lượt tra sau chỉ hiện dòng mới so với lần chốt trước | US-R5 | Must |
 | FR-07 | Bảng đối chiếu Report \| OH \| Máy cho từng dịch vụ chính, có cột lý do | US-R6 | Should |
 | FR-08 | Nội trú: danh sách chuyển kỳ, tự nhắc ở tuần sau | US-R7 | Should |
-| FR-09 | Xuất PPT đúng cấu trúc slide khoa đang dùng; mỗi bảng ghi đơn vị đếm | US-R8 | Must |
+| FR-09 | Xuất PPT đúng 22 slide của GB chuẩn (thứ tự, tiêu đề, cột bảng); mỗi bảng ghi đơn vị đếm; không tự điền họ tên, mã khách vào slide ca bệnh | US-R8 | Must |
 | FR-10 | Ô ghi chú biến động khi chênh lệch so với kỳ trước vượt ngưỡng cấu hình | US-R9 | Should |
 | FR-11 | Sheet số nhận từ bên ngoài (SKTQ, upsale), đối chiếu số ca SKTQ với OH | US-R10 | Should |
 | FR-12 | Speech: chép lời liên tục, không mất đoạn khi bấm Dừng | US-S1 | Must |
 | FR-13 | Speech: cảnh báo khi kết luận thiếu bên vú hoặc có số đo không đơn vị | US-S2 | Must |
 | FR-14 | Speech: bác sĩ soát trước khi kết quả được đánh dấu hoàn tất | US-S3 | Must |
 | FR-15 | Speech: gợi ý câu tiếng Anh từ bảng thuật ngữ đã duyệt, không dịch máy tự do | US-S4 | Could |
+| FR-16 | Xuất Excel theo khung "File mẫu" (K1–K15); đọc được sheet tuần dù cột/dòng xê dịch | US-R1, US-R8 | Must |
+| FR-17 | Tính 22 chỉ số theo CT-01 – CT-22; kiểm thử tự động: cùng đầu vào → cùng kết quả với công thức bác sĩ (sai số 0 đồng, 0 ca) | US-R4, US-R8 | Must |
 
 ## 4. Yêu cầu phi chức năng (NFR)
 
@@ -107,6 +110,7 @@ Tài liệu kỹ thuật của code (25/11) ghi "≥ 99,99%" cho kết quả xu�
 ## 5. Tiêu chí chấp nhận cho đợt đo thử
 
 1. Chạy được trên **file Export có cấu trúc cột thật** (giá trị giả lập).
-2. Trưởng khoa đã ký danh mục quy tắc phiên bản 1 ([RULES_SIGNOFF.md](RULES_SIGNOFF.md)).
-3. PPT sinh ra có đủ các slide số liệu thư ký đang làm tay.
+2. Quy tắc tính theo công thức bác sĩ (CT-BS) và File mẫu của khoa; không cần phiếu ký: đi theo cách thư ký khoa đang trực tiếp làm; phía khoa còn đang hoàn thiện, chưa thống nhất chính thức (03/12).
+3. PPT sinh ra theo GB chuẩn: slide 1–10 có số khớp CT-BS và quy tắc đã ký; slide 11–22 giữ đúng khung. Excel theo khung "File mẫu".
 4. Một tuần đo thử có số phút và số chỗ bị hỏi so được với baseline: [USER_TEST_PLAN.md](USER_TEST_PLAN.md).
+5. Kiểm thử bằng dữ liệu **giả lập tạo mới cùng cấu trúc** bảng số liệu tuần; file thật của khoa không đưa vào repo.

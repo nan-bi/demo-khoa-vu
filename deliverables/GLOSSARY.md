@@ -1,12 +1,12 @@
 # Glossary — Thuật ngữ và viết tắt
 
-> Status: v1.1 · 28/11/2026 · Cho mentor chương trình và người ngoài khoa đọc bộ tài liệu. Cột **Loại**: **Chung** = kiến thức phổ thông hoặc chuẩn công khai, tra được · **Nội bộ** = cách gọi tại khoa hoặc trong nhóm, lấy từ báo cáo quan sát và code, **cần khoa xác nhận** nếu dùng ra ngoài.
+> Status: v1.2 · 03/12/2026 · Thêm thuật ngữ bảng số liệu tuần, mẫu giao ban, công thức bác sĩ; bỏ mã dịch vụ của bệnh viện (có thể làm lộ đơn vị) · Cho mentor chương trình và người ngoài khoa đọc bộ tài liệu. Cột **Loại**: **Chung** = kiến thức phổ thông hoặc chuẩn công khai, tra được · **Nội bộ** = cách gọi tại khoa hoặc trong nhóm, lấy từ báo cáo quan sát và code, **cần khoa xác nhận** nếu dùng ra ngoài.
 
 ## 1. Y khoa và bệnh viện
 
 | Viết tắt / thuật ngữ | Nghĩa | Loại | Ghi chú |
 |---|---|---|---|
-| BHXH | Bảo hiểm xã hội | Chung | Phần BHXH không tính vào tiền XN máu (BR-08) |
+| BHXH | Bảo hiểm xã hội | Chung | XN máu tính theo giá chưa có BHXH (BR-08) |
 | BI-RADS | *Breast Imaging Reporting and Data System*: hệ thống phân loại kết quả chẩn đoán hình ảnh vú của Hiệp hội Điện quang Hoa Kỳ (ACR); siêu âm và MRI vú dùng cùng thang với X-quang (BYT SL 2025 §III.4.3, §III.5.3). Mức 0 chưa đủ đánh giá · 1 bình thường · 2 lành tính · 3 nhiều khả năng lành tính · 4 nghi ngờ (4A/4B/4C) · 5 rất nghi ngờ ác tính · 6 đã có kết quả sinh thiết ác tính | Chung | Công cụ của nhóm **không** gợi ý hay kết luận BI-RADS. "BR2, BR3…" trong file SKTQ là BI-RADS 2, 3…; file SKTQ ghi BI-RADS cao nhất của mỗi khách, thấy từ 1 trở lên, BI-RADS 4 chia 4A, 4B (PM/BA 18/11) |
 | BI-RADS 0–6 (nguyên văn BYT SL 2025 §III.3.5) | **0:** cần đánh giá thêm bằng chẩn đoán hình ảnh khác và/hoặc so sánh với lần chụp trước · **1:** bình thường, tiếp tục kiểm tra định kỳ · **2:** tổn thương lành tính, vẫn cần theo dõi định kỳ · **3:** khả năng lành tính cao, nguy cơ ung thư thấp (< 2%) · **4:** có yếu tố nghi ngờ ác tính, chia 4A (nguy cơ thấp), 4B (trung bình), 4C (cao) · **5:** nguy cơ cao là ung thư · **6:** đã được chẩn đoán ung thư vú xác định | Chung | Chỉ dùng làm nhãn và từ vựng cho dữ liệu giả. Hướng xử trí đi kèm từng mức (theo dõi, sinh thiết) là quyết định chuyên môn, công cụ không gợi ý |
 | Mật độ tuyến vú A–D | Phân loại mật độ mô vú theo BI-RADS: **A** nhiều mỡ → **D** đặc. Mô vú đặc (C/D) làm X-quang khó phát hiện tổn thương, nên cần siêu âm phối hợp (BYT SL 2025 §I.2.2, §III.3.5) | Chung | Mẫu kết quả của khoa ghi là "Thành phần tuyến vú: Tuýt A–D", tách với dòng "Mật độ mô tuyến: ít / trung bình / nhiều" (BC 18/11). Hai trường này liên hệ với nhau thế nào: cần mentor xác nhận |
@@ -22,17 +22,23 @@
 | Nội trú / ngoại trú | Người bệnh nằm viện / khám rồi về trong ngày | Chung | |
 | SA | Siêu âm | Chung | |
 | SKTQ | Sức khoẻ tổng quát (khám sức khoẻ tổng quát) | Chung | Ở Nhóm A: khách SKTQ được siêu âm/X-quang vú tại khu B và khu C |
-| Tái khám | Lượt khám tiếp theo của người bệnh cũ | Chung | Cách khoa xác định để áp giá tái khám (≥ 2 lượt) cần xác nhận (BR-07) |
+| Tái khám | Lượt khám tiếp theo của người bệnh cũ | Chung | ≥ 2 lượt khám trong tuần đó, ở Nhóm A (BR-07) |
 | Tiểu phẫu | Thủ thuật ngoại khoa nhỏ | Chung | Chỗ lệch "tiểu phẫu 2 vs 1" ở giao ban 03/11 |
 | VTTH | Vật tư tiêu hao | Chung | Nội trú trừ VTTH thường và VTTH y tế (BR-09) |
 | XN | Xét nghiệm | Chung | |
 | XQ | X-quang | Chung | |
 | UTBM | Ung thư biểu mô | Chung | BYT 3128 |
 | UTBM ống tại chỗ (DCIS) / tiểu thuỳ tại chỗ (LCIS) | Ung thư biểu mô còn nằm trong ống tuyến / tiểu thuỳ, chưa xâm nhập | Chung | BYT 3128 §3.2.3 |
-| Hạch cửa, hạch gác (*sentinel node*) | Hạch đầu tiên nhận dẫn lưu từ khối u; được tìm bằng đồng vị phóng xạ và đầu dò Gamma | Chung | BYT 3128 §3.2.2; dịch vụ FA.09.0006 |
+| Hạch cửa, hạch gác (*sentinel node*) | Hạch đầu tiên nhận dẫn lưu từ khối u; được tìm bằng đồng vị phóng xạ và đầu dò Gamma | Chung | BYT 3128 §3.2.2 |
 | FNA | Chọc hút tế bào bằng kim nhỏ (*fine needle aspiration*) | Chung | BYT 3128 §3.2.3 |
 | Sinh thiết kim lõi | Sinh thiết lấy lõi mô bằng kim, cho phép đánh giá ER, PR, HER2 | Chung | BYT 3128 §3.4 |
-| VABB | Sinh thiết vú có hỗ trợ hút chân không (*vacuum-assisted breast biopsy*), vd. Mammotome | Chung | BYT 3128 §3.2.3; dịch vụ FA.06.0162 |
+| VABB | Sinh thiết vú có hỗ trợ hút chân không (*vacuum-assisted breast biopsy*), vd. Mammotome | Chung | BYT 3128 §3.2.3 |
+| CNB | Sinh thiết lõi bằng kim (*core needle biopsy*) | Chung | Tên nhóm trên slide 9 |
+| VAE | Cắt bỏ tổn thương lành tính có hỗ trợ hút chân không (*vacuum-assisted excision*) | Chung | Tên nhóm trên slide 9 |
+| CAS | Chọc hút nang, tiêm xơ | Nội bộ | Tên viết tắt **cần khoa xác nhận** |
+| CEM | Chụp X-quang tuyến vú có tiêm thuốc cản quang (*contrast-enhanced mammography*) | Chung | |
+| ĐHM / Elasto | Siêu âm đàn hồi mô | Chung | |
+| VM | Siêu âm vi mạch | Nội bộ (viết tắt) | |
 | Kim dây định vị | Đặt kim dây đánh dấu tổn thương không sờ thấy trước mổ | Chung | BYT 3128 §3.2.3 |
 | ER, PR, HER2, Ki67 | Dấu ấn hoá mô miễn dịch: thụ thể estrogen, thụ thể progesteron, HER2, chỉ số tăng sinh | Chung | BYT 3128 §3.2.3 |
 | ISH / FISH | Xét nghiệm lai tại chỗ xác định gen HER2, cần khi HMMD HER2 (++) | Chung | BYT 3128 §3.2.3 |
@@ -65,7 +71,14 @@
 | Gói 1–4 / **SLUT 1–4** | 4 gói khám cơ bản của khoa. Báo cáo quan sát gọi là "Gói 1–4"; code và nhóm gọi là SLUT 1–4. Thành phần: [BUSINESS_RULES.md §4](BUSINESS_RULES.md) | Nội bộ | BC 30/10. Nhóm hiểu **SLUT = sàng lọc ung thư** (PM/BA, 18/11), **cần khoa xác nhận**; khi trình bày với khoa nên ghi "Gói 1–4 (SLUT)" |
 | Chỉ định lẻ / dịch vụ lẻ | Dịch vụ khách mua riêng, không nằm trong gói hay SKTQ | Nội bộ | BC 30/10 |
 | Chỉ định khác | Chỉ định bác sĩ tự nhập vào file khoa (tên bác sĩ, ngày, mã, tiền) | Nội bộ | BR-15 |
-| Chuyên khoa khác | Phần doanh thu = Tổng − (khu A + SKTQ) | Nội bộ | BR-13 |
+| Chuyên khoa khác / **CK khác** | Một trong 5 nguồn doanh thu; tính bằng bảng riêng (X-quang 3D/2D, siêu âm, MRI, MRI sàng lọc, khác); gồm cả chỉ định lẻ của khách SKTQ | Nội bộ | BR-13, BR-20 |
+| Doanh thu thực đạt | Tổng 5 nguồn trong tuần: ngoại trú + nội trú + CK khác + SKTQ + upsale | Nội bộ | CT-07 |
+| Chỉ tiêu tuần | Số doanh thu mục tiêu của tuần, khoa nhập sẵn; tính % đạt | Nội bộ | BR-21 |
+| TB tuần 6 tháng đầu năm (H1) | Doanh thu trung bình mỗi tuần của 6 tháng đầu năm, cho tổng và từng nguồn | Nội bộ | BR-21 |
+| Bệnh lý | Số lượt siêu âm có BI-RADS cao nhất 2, 3, 4 (4A/4B/4C) hoặc 5; BI-RADS 1 không tính | Nội bộ | CT-12 |
+| CT-BS | Công thức tính của bác sĩ khoa; chuẩn tính toán của dự án từ 03/12 | Nội bộ (nhóm) | BUSINESS_RULES §10 |
+| File mẫu / sheet tuần | Sheet khung trong bảng số liệu tuần; mỗi tuần chép thành một sheet | Nội bộ | DATA_DICTIONARY §1.1 |
+| GB chuẩn | Mẫu PPT giao ban 22 slide khoa đang dùng | Nội bộ | DATA_DICTIONARY §1.2 |
 | Upsale | Chỉ định thêm cho khách SKTQ do bác sĩ Nhóm A đưa ra; hành chính thống kê | Nội bộ | BR-14 |
 | CV bác sĩ | Bảng **công việc** của bác sĩ (đếm số việc từng bác sĩ làm) | Nội bộ | BC 02/11 |
 | Giao ban | Buổi họp khoa sáng thứ Ba; khoảng 10 phút đầu trình bày số liệu tuần | Nội bộ | BC 03/11 |

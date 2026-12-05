@@ -1,6 +1,6 @@
 # User Stories — TC-14
 
-> Status: v1.2 · 28/11/2026 · Story theo INVEST, AC theo Given–When–Then. Yêu cầu gốc: [PRD.md §3](PRD.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Cột "Code" đối chiếu bản 28/11 (`9f11af1`, MN 28/11).
+> Status: v1.3 · 03/12/2026 · Cập nhật theo bảng số liệu tuần, mẫu giao ban 22 slide và công thức bác sĩ (CT-BS) · Story theo INVEST, AC theo Given–When–Then. Yêu cầu gốc: [PRD.md §3](PRD.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Cột "Code" đối chiếu bản 28/11 (`9f11af1`, MN 28/11).
 
 ## Epic R — Báo cáo doanh thu tuần
 
@@ -12,6 +12,8 @@ Code: Một phần (nhập được, chưa biết cột thật) · FR-01, FR-02
 - **AC2** Given file thiếu cột bắt buộc (ngày, mã dịch vụ, khoa chỉ định), When tôi xác nhận, Then công cụ từ chối, nêu tên cột thiếu và không ghi dòng nào.
 - **AC3** Given một file đã nhập, When tôi nhập lại đúng file đó, Then công cụ báo đã có và không cộng thêm dòng.
 - **AC4** Given ô tiền có dấu chấm phân cách hoặc chữ "VND", When nhập, Then giá trị được chuẩn hoá thành số; ô không đọc được bị đánh dấu, không thành 0.
+- **AC5** Given sheet tuần có cột hoặc khối bị xê dịch, When nhập, Then công cụ vẫn nhận đúng khối K1–K11 theo chữ tiêu đề và báo khối nào không tìm thấy.
+- **AC6** Given ô Số lượng là công thức, When nhập, Then công cụ lấy giá trị đã tính và giữ công thức gốc để truy vết.
 
 ### US-R2 · Phân loại phạm vi Nhóm A
 **Là** thư ký, **tôi muốn** mỗi dòng được xếp vào đúng phần doanh thu theo quy tắc khoa đã duyệt **để** không phải lọc bằng mắt.
@@ -30,13 +32,15 @@ Code: Một phần (giá, gói cấu hình được; quy tắc phạm vi chưa) 
 - **AC2** Given báo cáo đã chốt bằng danh mục v1, When danh mục đổi sang v2, Then báo cáo cũ không đổi số.
 - **AC3** Given tài khoản chỉ xem, When mở danh mục, Then không có nút sửa và API từ chối sửa.
 
-### US-R4 · Tổng doanh thu 4 phần
-**Là** bác sĩ trình bày giao ban, **tôi muốn** thấy tổng doanh thu chia đúng ngoại trú, nội trú, SKTQ, upsale **để** trình bày slide 2 không phải tính tay.
-Code: Chưa · FR-05 · BUSINESS_RULES §1, BR-13, BR-14
+### US-R4 · Tổng doanh thu 5 nguồn
+**Là** bác sĩ trình bày giao ban, **tôi muốn** thấy doanh thu thực đạt chia đúng ngoại trú, nội trú, CK khác, SKTQ, upsale, so với chỉ tiêu tuần và TB tuần 6 tháng đầu năm **để** trình bày slide 2–3 không phải tính tay.
+Code: Một phần · FR-05, FR-17 · BUSINESS_RULES §1, §10, BR-14, BR-20, BR-21
 
-- **AC1** Given snapshot tuần, When mở báo cáo, Then thấy 4 phần và tổng, mỗi phần mở được danh sách dòng cấu thành.
-- **AC2** Given phần ngoại trú, When mở chi tiết, Then thấy tách XN máu, chỉ định khác, chỉ định lẻ, chuyên khoa khác.
+- **AC1** Given snapshot tuần, When mở báo cáo, Then thấy 5 nguồn và tổng, mỗi nguồn mở được danh sách dòng cấu thành.
+- **AC2** Given phần ngoại trú, When mở chi tiết, Then thấy tách bảng dịch vụ, chỉ định khác, XN máu.
 - **AC3** Given số upsale được sửa, When lưu, Then mọi tổng liên quan tự tính lại, không phải sửa tay chỗ khác.
+- **AC4** Given chỉ tiêu tuần và TB tuần 6 tháng đầu năm đã nhập, When xem, Then thấy % so với chỉ tiêu và % so với TB 6 tháng (tổng và từng nguồn).
+- **AC5** Given cùng số đầu vào với file tính của bác sĩ, When công cụ tính, Then mọi chỉ số CT-01 – CT-22 bằng đúng kết quả công thức bác sĩ.
 
 ### US-R5 · Chốt theo ngày, tra bổ sung
 **Là** thư ký, **tôi muốn** lần tra sáng thứ Hai chỉ thấy dòng mới so với lần chốt chiều thứ Bảy **để** không phải làm lại từ đầu.
@@ -61,12 +65,16 @@ Code: Chưa · FR-08 · BR-09
 - **AC3** Given có khách chuyển kỳ, When xuất PPT, Then slide nội trú có dòng "N ca chuyển sang tuần sau".
 
 ### US-R8 · PPT giao ban đúng mẫu
-**Là** thư ký, **tôi muốn** xuất PPT đúng các slide khoa đang dùng **để** không phải copy và chỉnh định dạng mỗi tuần.
-Code: Lệch (cấu trúc slide khác) · FR-09
+**Là** thư ký, **tôi muốn** xuất PPT đúng 22 slide của mẫu giao ban khoa đang dùng **để** không phải copy và chỉnh định dạng mỗi tuần.
+Code: Lệch (thứ tự, nội dung khác mẫu) · FR-09, FR-16
 
-- **AC1** Given snapshot tuần, When xuất PPT, Then có các slide: doanh thu, SKTQ, upsale, BSLS, lượt khám BSLS, CLS khu A, phẫu thuật–can thiệp, CV CĐHA.
+- **AC1** Given snapshot tuần, When xuất PPT, Then có đúng 22 slide theo thứ tự GB chuẩn: 1 Bìa · 2–3 Doanh thu · 4 Tình hình chung · 5 UpSale · 6 Bác sĩ lâm sàng · 7 Tái khám · 8 Cận lâm sàng · 9 Phẫu thuật can thiệp · 10 Công việc BS CĐHA · 11 Trực nội trú · 12–16 Bệnh nhân theo dõi/phẫu thuật · 17 Sự cố · 18 Đào tạo · 19 Lịch làm việc tuần · 20 Lịch trực trưa · 21 Lịch khám SKTQ · 22 Việc cần làm.
+- **AC1b** Given slide 1–10, When xuất, Then bảng và biểu đồ có đúng các cột như mẫu ([DATA_DICTIONARY.md §1.2](DATA_DICTIONARY.md)) và số tính theo CT-BS.
+- **AC1c** Given slide 11–22, When xuất, Then giữ khung trống hoặc chữ khoa đã nhập; slide ca bệnh 12–16 **không** tự điền họ tên, mã khách.
 - **AC2** Given mọi bảng số, When xem slide, Then dưới tiêu đề có đơn vị đếm (chỉ định / ca / lượt / khách).
 - **AC3** Given số tiền, When xuất, Then định dạng thống nhất `#,##0`, không cần chỉnh tay.
+- **AC5** Given bảng dịch vụ tuần đã nhập, When xuất slide 9 (Phẫu thuật can thiệp), Then số ca 11 cột và Tổng chỉ định được đếm tự động theo BR-25; thư ký **không** phải nhận số bác sĩ tự đếm rồi điền tay (TK 03/12).
+- **AC4** Given snapshot tuần, When xuất Excel, Then sheet theo khung "File mẫu" (K1–K15, cùng tên cột), đặt tên theo khoảng ngày tuần.
 
 ### US-R9 · Ghi chú biến động
 **Là** bác sĩ trình bày, **tôi muốn** slide có sẵn lý do khi số tăng/giảm rõ so với tuần trước **để** không phải giải thích miệng.

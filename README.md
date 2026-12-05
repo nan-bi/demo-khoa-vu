@@ -1,6 +1,8 @@
 # Dashboard Doanh Thu & Vú Voice · Khoa Vú VMTC
 
-Hệ thống **Dashboard Doanh thu, Đối soát & Báo cáo Giao ban chuẩn 22 Slide** tích hợp **Vú Voice (Đọc kết quả siêu âm)** trên **một địa chỉ nội bộ duy nhất (`http://127.0.0.1:4180/`)**, được tối ưu cho máy tính văn phòng bệnh viện cấu hình phổ thông (**không yêu cầu card đồ họa GPU**).
+Hệ thống **Dashboard Doanh thu, Đối soát & Báo cáo Giao ban** tích hợp **Vú Voice (Đọc kết quả siêu âm)** trên **một địa chỉ nội bộ duy nhất (`http://127.0.0.1:4180/`)**, được tối ưu cho máy tính văn phòng bệnh viện cấu hình phổ thông (**không yêu cầu card đồ họa GPU**).
+
+Dashboard có hai phần dữ liệu độc lập. Phần 1 hiển thị bảy bảng giao ban, doanh thu theo khoa/dịch vụ và sản lượng tuần. Phần 2 hiển thị ngay số liệu trong kỳ, biểu đồ so sánh và bảng tổng hợp khi chuyển sang. Người có quyền nhập có thể bổ sung dịch vụ vào tuần đang xem.
 
 ## Tài liệu dự án
 
@@ -17,6 +19,16 @@ README hướng dẫn cài đặt, vận hành và kiểm chứng. Tra cứu b�
 | [Kiểm soát context](docs/agent-context.md) | Ngưỡng 50%, cấu hình Codex, cách duyệt hook và giới hạn cưỡng chế |
 
 Agent đọc `AI_HANDOFF.md` cục bộ trước khi làm việc, rồi đọc `AGENTS.md` và tài liệu liên quan. File bàn giao được cập nhật sau mỗi lần chạy, kể cả chỉ đọc hoặc không commit; file này không được đưa lên Git.
+
+Ba kho GitHub của dự án:
+
+| Remote | Kho |
+|---|---|
+| `origin` | [nan-bi/VMTC-KHOA-VU](https://github.com/nan-bi/VMTC-KHOA-VU) |
+| `tc14` | [prototype-workspace-2026/TC-14](https://github.com/prototype-workspace-2026/TC-14) |
+| `demo` | [nan-bi/demo-khoa-vu](https://github.com/nan-bi/demo-khoa-vu) |
+
+Các remote được cấu hình riêng trong mỗi bản clone. Chỉ đồng bộ khi người dùng yêu cầu.
 
 ---
 
@@ -62,11 +74,45 @@ Mở trình duyệt tại **`http://127.0.0.1:4180/`**:
    - **Dịch vụ không được nhắc tới / thiếu cột tổng trên sheet mới:** Quy về số lượng bằng **`0` (`không có`)** — tuyệt đối không tự suy diễn hay kéo số từ tuần khác sang.
    - **Dịch vụ mới thêm vào từng sheet đúng định dạng:** Hệ thống tự nhận diện là dịch vụ mới phát sinh, áp đơn giá trên dòng (hoặc bộ nhớ đơn giá chuẩn đã lưu từ các file mẫu trước đó tại `shared/data/serviceCalculationMemory.json` & `fixedSheetServices.json`) để tính tiền cộng thêm vào sheet và ghi nhớ vào danh mục.
    - **Dịch vụ bị trùng trong cùng 1 sheet / 1 bản:** Tuyệt đối **không cộng dồn** và không tự xóa âm thầm — toàn bộ các dòng trùng được cách ly vào mục **Đối soát dữ liệu** để bác sĩ/nhân viên kiểm tra nguồn và xác nhận.
+5. **Đổi kỳ hoặc dữ liệu:** Khi đổi tuần, file hoặc cấu hình giá, dashboard chờ kết quả tương ứng rồi mới hiện bảng số liệu. Không dùng kết quả tuần cũ cho tuần mới và không cho chốt khi đang tính hoặc có lỗi tính toán.
 
-### 3. Xuất Báo cáo Giao ban Chuẩn 22 Slide & Excel 6 Sheet
+### 3. Biểu đồ và xuất báo cáo giao ban
+
+Tại **Tổng quan** và **Chi tiết số liệu** của Phần 1, bảy bảng trong khối **Số liệu giao ban theo từng bảng** hiển thị liên tiếp, không cần chọn từng bảng:
+
+| Bảng | Nội dung |
+|---|---|
+| 1 | Doanh thu tổng, chỉ tiêu và doanh thu tham chiếu |
+| 2 | Tổng siêu âm, X-quang và các chỉ số có căn cứ nguồn |
+| 3 | Chỉ định chuyên sâu theo từng bác sĩ lâm sàng |
+| 4 | Lượt khám và tái khám của từng bác sĩ |
+| 5 | Cận lâm sàng theo nguồn |
+| 6 | Phẫu thuật và can thiệp |
+| 7 | Số lượng và doanh thu theo dịch vụ chẩn đoán hình ảnh/can thiệp |
+
+Các chỉ số ưu tiên dữ liệu trong file đúng sheet và kỳ. Số nguồn bằng 0 được giữ nguyên. Chỉ phần thiếu hoặc chưa thống nhất mới cho nhập bổ sung; không hỏi bổ sung lại phần đã có. Bảng khám không tự gộp các bác sĩ hoặc chia đều số lượng khi thiếu phân bổ. Bảng 7 trình bày theo dịch vụ, không chia theo bác sĩ CĐHA.
+
+Tại **Tổng quan**, doanh thu theo khoa và doanh thu theo dịch vụ mỗi phần có một biểu đồ và một bảng. Khối **Sản lượng theo tuần và dịch vụ tổng theo tuần** giữ biểu đồ cột tổng sản lượng các tuần cùng bảng dịch vụ/tuần. Không hiển thị lại biểu đồ so sánh riêng từng dịch vụ qua các tuần.
+
+Khi chuyển sang **Phần 2 · Quản trị khoa**, số liệu trong kỳ và các biểu đồ so sánh hiện sẵn. Có thể xem theo tuần/kỳ, gộp tháng hoặc kỳ trên lịch. Nếu file có chi tiết dịch vụ thì hiển thị dịch vụ; nếu chỉ có tổng hợp năm nguồn thu thì hiển thị bảng nguồn thu, không suy thành số lượng dịch vụ.
+
+Xem [hướng dẫn bảng giao ban và giới hạn dữ liệu](docs/36-BANG-GIAO-BAN.md) và [cách xem doanh thu theo khoa/dịch vụ](docs/35-DOANH-THU-CAC-KHOA.md).
+
+#### Bổ sung dịch vụ vào tuần đang xem
+
+1. Chọn đúng file, sheet và một tuần tại Phần 1.
+2. Chọn **Bổ sung dịch vụ** ở đầu khối bảy bảng hoặc trong lựa chọn nhập bổ sung của ô còn thiếu.
+3. Nhập mã dịch vụ, tên dịch vụ, đơn giá VND và số lượng. Kiểm tra khoa chỉ định, khoa thực hiện và thành tiền xem trước.
+4. Chọn **Lưu và cập nhật số liệu**. Dòng bổ sung được cộng vào doanh thu trước giảm và sản lượng của đúng tuần, có lịch sử để đối soát.
+
+Chọn mã đã có để điền thông tin danh mục. Mã mới được thêm vào nhóm **Dịch vụ khác**. Đơn giá bổ sung áp dụng riêng cho dòng vừa nhập; giá các dòng cũ giữ nguyên. Hệ thống chặn lưu lặp và chặn lưu khi dữ liệu đã đổi. Nếu nguồn đang chốt, dùng **Mở lại nhập liệu** trước khi bổ sung. Thao tác này lưu nguyên báo cáo hiện tại vào lịch sử rồi mở vùng làm việc.
+
+Dòng bổ sung là số tổng hợp tuần. Giá trị sau giảm giữ chưa biết khi chưa có dữ liệu; dòng này không tự trở thành hồ sơ người bệnh hoặc số liệu hoàn thành từng ngày.
+
+Bộ slide giao ban hiện có được giữ nguyên:
 
 - Tại mục **Báo cáo giao ban**, hệ thống dựng sẵn mẫu **Giao ban Khoa Vú VMTC chuẩn 22 mục** (Doanh thu 4 nguồn so với Chỉ tiêu năm & TB 6 tháng đầu năm, Cơ cấu dịch vụ, Siêu âm/X-Quang/MRI, UpSale, Ma trận BS Lâm sàng, Tái khám, Cận lâm sàng theo nguồn, Thủ thuật can thiệp `VAE/VABB/FNA/CNB/CAS`, Công việc BS CĐHA, Trực nội trú, Bệnh nhân theo dõi, Sự cố, Đào tạo, Lịch làm việc & Lịch trực trưa).
-- Trước khi xuất **PowerPoint (`.pptx`)**, **Excel 6 sheet không công thức (`.xlsx`)** hoặc **In PDF**, hộp thoại xác nhận cho phép điền/kiểm tra lại **Chỉ tiêu Năm** (tự chia 52 tuần) và **Doanh thu thực đạt** để tính chính xác `% đạt chỉ tiêu`.
+- Trước khi xuất **PowerPoint (`.pptx`)**, **Excel 6 sheet không công thức (`.xlsx`)** hoặc **In PDF**, hộp thoại xác nhận cho phép điền/kiểm tra lại **Chỉ tiêu Năm** (tự chia 52 tuần) và **Doanh thu thực đạt** để tính tỷ lệ đạt chỉ tiêu.
 
 ### 4. Đọc kết quả siêu âm — Vú Voice tích hợp sẵn
 
@@ -135,6 +181,9 @@ node scripts/eval/audit-revenue.mjs
 # Chế độ phát triển giao diện (Vite) hoặc đóng gói production vào dist/
 .\CHAY-CODE.cmd
 npm run build
+
+# Kiểm tra lỗi khoảng trắng trong thay đổi
+git diff --check
 ```
 
 CI dùng Node.js `22.14.0` và Python `3.11`. Khi chuẩn bị môi trường kiểm thử riêng, cài dependency bằng `npm ci` và `python -m pip install -r requirements-ci.txt`. Có thể đặt `VINMEC_PYTHON` để chọn Python cho `npm run test:python`.

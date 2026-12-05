@@ -15,6 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def dispatch(action, payload):
+    if action == 'append-supplemental-service':
+        from supplemental_service import append_service
+        return append_service(payload['state'], payload['entry'], payload['catalog'], payload['expectedRevision'])
     if action == 'calculation-breakdown':
         from calculation_breakdown import breakdown
         return breakdown(payload.get('rows') or [])

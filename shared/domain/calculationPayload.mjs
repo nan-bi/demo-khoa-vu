@@ -1,4 +1,4 @@
-export const REVENUE_FIELDS=['service_code','service_name','price_mode','package_id','status','in_snapshot','completed_qty','unit_price_vnd','package_allocation_vnd'];
+export const REVENUE_FIELDS=['service_code','service_name','price_mode','package_id','status','in_snapshot','completed_qty','unit_price_vnd','package_allocation_vnd','source_kind'];
 export const revenuePayloadRows=rows=>rows.map(row=>Object.fromEntries(REVENUE_FIELDS.map(key=>[key,row[key]??null])));
 
 export const numeric=v=>(typeof v==='number'&&Number.isFinite(v))||(typeof v==='string'&&/^-?\d+(?:\.\d{1,6})?$/.test(v));
@@ -41,6 +41,7 @@ export function validateRates(rates={},catalog=null){
 }
 export function appliedRate(row,type,config={}){
  if(type==='UNKNOWN')return {price:null,basis:'Chờ phân loại gói'};
+ if(row.source_kind==='SUPPLEMENTAL'){grossAmount(1,row.unit_price_vnd);return {price:+row.unit_price_vnd,basis:'Đơn giá bổ sung xác nhận'};}
  const configured=config.rates?.[row.service_code]?.[type];
  if(configured!=null){if(!integer(configured)||+configured<0)throw Error('Đơn giá cấu hình không hợp lệ.');return {price:+configured,basis:'Đơn giá cấu hình'};}
  if(type==='RETAIL')return integer(row.unit_price_vnd)?{price:+row.unit_price_vnd,basis:'Đơn giá nguồn'}:{price:null,basis:'Thiếu đơn giá'};

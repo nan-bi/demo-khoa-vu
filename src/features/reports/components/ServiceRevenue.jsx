@@ -4,7 +4,7 @@ import ServiceBarChart from './ServiceBarChart.jsx';
 import {serviceGroupChartRows,serviceGroupLegend,isInpatientAggregate} from '../domain/serviceChartData.mjs';
 import {money} from '../../../../shared/domain/departmentConstants.mjs';
 import {BILLING_TYPES,SERVICE_KINDS} from '../../../../shared/domain/calculationPayload.mjs';
-export default function ServiceRevenue({value,catalog=[],onConfigure,showChart=true}){
+export default function ServiceRevenue({value,catalog=[],onConfigure,showChart=true,showHeading=true}){
  const [chartService,setChartService]=useState(null);
  const groupByCode=useMemo(()=>new Map(catalog.map(c=>[c.code,c.group])),[catalog]);
  const deptByCode=useMemo(()=>new Map(catalog.map(c=>[c.code,c.dept])),[catalog]);
@@ -24,8 +24,8 @@ export default function ServiceRevenue({value,catalog=[],onConfigure,showChart=t
   ];
  if(value.error)return <Alert style={{marginTop:18}} type="error" message="Chưa thể tính doanh thu" description={value.error} action={onConfigure&&<Button onClick={onConfigure}>Kiểm tra đơn giá</Button>}/>;
  return <div style={{marginTop:18}}>
-  <div className="panel-head"><h3>Doanh thu dịch vụ & chỉ định</h3>{onConfigure&&<Button onClick={onConfigure}>Sửa đơn giá áp dụng</Button>}</div>
-  {showChart&&<ServiceBarChart title="Doanh thu theo dịch vụ" description="Bấm vào cột để xem chi tiết." unit="VND" rows={chartRows} legend={legend} onSelect={row=>setChartService(row.key)}/>}
+  {showHeading&&<div className="panel-head"><h3>Doanh thu dịch vụ & chỉ định</h3>{onConfigure&&<Button onClick={onConfigure}>Sửa đơn giá áp dụng</Button>}</div>}
+  {showChart&&<ServiceBarChart title="Phân bổ doanh thu giữa các dịch vụ" description="Bấm vào cột để xem chi tiết." unit="VND" rows={chartRows} legend={legend} onSelect={row=>setChartService(row.key)}/>}
   <div className="mutedbox" style={{marginTop:12}}><b>{value.missingRecords?'Doanh thu tính được':'Tổng doanh thu tất cả chỉ định & dịch vụ'}: {money(value.knownRevenue)} VND</b></div>
   <Modal title="Chi tiết doanh thu dịch vụ" open={!!chartService} onCancel={()=>setChartService(null)} footer={null} width={1050}><Table rowKey="key" columns={revenueColumns} dataSource={value.lines.filter(line=>line.code===chartService)} pagination={{pageSize:8}} scroll={{x:1250}}/></Modal>
   <Table rowKey="key" size="small" dataSource={value.lines} pagination={{pageSize:10,showSizeChanger:true}} scroll={{x:1250}} columns={revenueColumns}/>

@@ -38,6 +38,8 @@ Sau khi merge bộ quy tắc vào `origin/main`, người dùng yêu cầu đẩ
 
 Không tự đồng bộ sang remote khác. Chỉ ghi “CI GitHub xanh” sau khi đọc run cho đúng SHA. Test local đạt là bằng chứng riêng; không tuyên bố có protection khi chưa kích hoạt.
 
+Ngày 05/12/2026, người dùng yêu cầu push code và cập nhật README lên cả ba remote `origin`, `tc14`, `demo`. Yêu cầu này cho phép đồng bộ bản cập nhật hiện tại trên nhánh làm việc ở ba kho. Giữ lịch sử và tài liệu riêng của từng kho; không tự merge vào `main`.
+
 ## Bàn giao theo lần chạy
 
 Một lần chạy bắt đầu khi nhận yêu cầu, kết thúc khi trả kết quả hoặc bàn giao; kể cả chỉ đọc/phân tích, không phụ thuộc commit. Agent chính tổng hợp tác vụ phụ; mỗi file chỉ có một agent ghi tại một thời điểm.

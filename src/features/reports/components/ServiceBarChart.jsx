@@ -6,9 +6,9 @@ const palette=[
  '#b85a6c','#6c638c','#3d7a8a','#8a6d3b','#9c528b','#5c8a58',
  '#c06c84','#6c5b7b','#355c7d','#d58da8','#84a98c','#b56576'
 ];
-export default function ServiceBarChart({title,description,rows=[],unit,legend=[],onSelect}){
+export default function ServiceBarChart({title,rows=[],unit,legend=[],onSelect}){
  const max=Math.max(0,...rows.map(r=>r.value??0));
- return <section className="service-chart" aria-label={title}><div className="panel-head"><div><h3>{title}</h3><div className="subtle">{description}</div></div><span className="service-chart-unit">{unit}</span></div>
+ return <section className="service-chart" aria-label={title}><div className="panel-head"><div><h3>{title}</h3></div><span className="service-chart-unit">{unit}</span></div>
   {!!legend.length&&<div className="service-chart-legend">{legend.map((item,i)=><span key={item.key}><i style={{background:palette[i%palette.length]}}/>{item.label}</span>)}</div>}
   {!rows.length?<Empty description="Chưa có dịch vụ trong phạm vi đang chọn."/>:<div className="service-chart-canvas"><div className="service-chart-scale" aria-hidden="true"><span>{money(max)}</span><span>{money(max/2)}</span><span>0</span></div><div className="service-chart-scroll"><div className="service-chart-rows" style={{minWidth:`${rows.length*120}px`,gridTemplateColumns:`repeat(${rows.length}, minmax(120px, 1fr))`}}>{rows.map(row=>{
    const valueText=row.value==null?'Chưa xác định':`${money(row.value)} ${unit}`;

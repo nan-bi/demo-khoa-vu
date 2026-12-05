@@ -2,58 +2,28 @@ import {resolveDeptCode as resolveDept} from '../../../../shared/domain/departme
 
 export const DEFAULT_TARGET=768990641;
 export const DEFAULT_BASELINE=585951547;
-const CLIN_DOCTORS=['Tiềm','Trang','Nghĩa','Thanh','Hoa','CK Khác'];
-const CDHA_DOCTORS=['Tuấn','Ngọc Anh','Tôn','Thảo','Huệ','Thúy','Ngọc','Hồng','Linh','Hà'];
 
 function norm(s){
- return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();
+ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[-_]/g,' ').toLowerCase().trim();
 }
 
 function parseDoctorCounts(str,totalQty=0){
- if(!str)return {};
- const parts=String(str).split(',').map(x=>x.trim()).filter(Boolean);
- if(!parts.length)return {};
+ const parts=String(str||'').split(/[,;\n/&]+/).map(x=>x.normalize('NFC').trim().replace(/\s+/g,' ')).filter(Boolean);
+ if(parts.length===1&&!parts[0].includes(':'))return {[parts[0]]:totalQty};
  const out={};
- let hasExplicit=false;
- for(const p of parts){
-  const idx=p.lastIndexOf(':');
-  if(idx>0&&!Number.isNaN(Number(p.slice(idx+1)))){
-   out[p.slice(0,idx).trim()]=(out[p.slice(0,idx).trim()]||0)+Number(p.slice(idx+1));
-   hasExplicit=true;
-  }else{
-   out[p]=(out[p]||0);
-  }
+ let assigned=0;
+ for(const part of parts){
+  const idx=part.lastIndexOf(':');
+  if(idx<=0)continue;
+  const count=Number(part.slice(idx+1));
+  if(!Number.isFinite(count)||count<0)continue;
+  const name=part.slice(0,idx).trim();
+  out[name]=(out[name]||0)+count;
+  assigned+=count;
  }
- if(!hasExplicit&&parts.length>0&&totalQty>0){
-  const share=Math.round((totalQty/parts.length)*10)/10;
-  for(const p of parts)out[p]=share;
- }
+ if(assigned>totalQty)return {'Chưa phân bổ':totalQty};
+ if(assigned<totalQty)out['Chưa phân bổ']=totalQty-assigned;
  return out;
-}
-
-function matchClinDoc(rawName){
- const k=norm(rawName);
- if(k.includes('tiem'))return 'Tiềm';
- if(k.includes('trang'))return 'Trang';
- if(k.includes('nghia'))return 'Nghĩa';
- if(k.includes('thanh'))return 'Thanh';
- if(k.includes('hoa'))return 'Hoa';
- return 'CK Khác';
-}
-
-function matchCdhaDoc(rawName){
- const k=norm(rawName);
- if(k.includes('tuan'))return 'Tuấn';
- if(k==='na'||k.includes('ngoc anh'))return 'Ngọc Anh';
- if(k.includes('ton'))return 'Tôn';
- if(k.includes('thao'))return 'Thảo';
- if(k.includes('hue'))return 'Huệ';
- if(k.includes('thuy'))return 'Thúy';
- if(k.includes('ngoc'))return 'Ngọc';
- if(k.includes('hong'))return 'Hồng';
- if(k.includes('linh'))return 'Linh';
- if(k.includes('ha'))return 'Hà';
- return null;
 }
 
 export const DEFAULT_OPS={
@@ -107,23 +77,39 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
  const currentYearBaseline=ops.yearTargets?.[activeYear]?.baseline??ops.baseline??DEFAULT_BASELINE;
  const periodOverride=ops.revenueOverrides?.[rangeLabel]||{};
 
- let rawOutpatient=0,rawKsktq=0,rawInpatient=0,rawOtherDept=0;
+ let rawOutpatient=0,rawKsktq=0,rawInpatient=0,rawOtherDept=0,rawUnclassified=0,missingRevenueRecords=0,unclassifiedRevenueRecords=0;
+ const outpatientDetails={'Chỉ định dịch vụ vú':0,'Chỉ định khác':0,'Xét nghiệm máu':0,'UpSale từ SKTQ':0};
+ const ksktqSites={'Tầng 4':0,'Phòng khám quốc tế':0,'Chưa rõ địa điểm':0};
  for(const r of rows){
-  const g=Number(r.completed_gross_vnd||0);
+  if(r.completed_gross_vnd==null||r.completed_gross_vnd===''){missingRevenueRecords++;continue;}
+  const g=Number(r.completed_gross_vnd);
   const c=String(r.service_code||'');
+  const text=norm(`${c} ${r.service_name||''}`);
+  if(!Number.isFinite(g)){missingRevenueRecords++;continue;}
   if(c==='NOI-TRU-VU'||c==='DK-NOI-TRU')rawInpatient+=g;
-  else if(c.startsWith('KSKTQ-')||c==='DK-SKTQ'||r.ordering_dept==='KSKTQ')rawKsktq+=g;
-  else if(c.startsWith('CK-KHAC-')||c==='DK-CK-KHAC')rawOtherDept+=g;
-  else rawOutpatient+=g;
+  else if(text.includes('upsale')){rawOutpatient+=g;outpatientDetails['UpSale từ SKTQ']+=g;}
+  else if(c.startsWith('KSKTQ-')||c==='DK-SKTQ'||resolveDept(r.ordering_dept)==='KSKTQ'){
+   rawKsktq+=g;
+   const site=norm(r.performing_room);
+   const key=site.includes('tang 4')?'Tầng 4':/quoc te|pkqt|7 tang/.test(site)?'Phòng khám quốc tế':'Chưa rõ địa điểm';
+   ksktqSites[key]+=g;
+  }
+  else if(c.startsWith('CK-KHAC-')||c==='DK-CK-KHAC'||(resolveDept(r.ordering_dept)&&resolveDept(r.ordering_dept)!=='VU'))rawOtherDept+=g;
+  else if(!resolveDept(r.ordering_dept)&&!['DK-NGOAI-TRU','DK-UPSALE'].includes(c)){rawUnclassified+=g;unclassifiedRevenueRecords++;}
+  else{
+   rawOutpatient+=g;
+   const key=/xet nghiem.*mau|xn mau/.test(text)?'Xét nghiệm máu':/sieu am|x.quang|mri|cong huong tu|kham.*vu/.test(text)?'Chỉ định dịch vụ vú':'Chỉ định khác';
+   outpatientDetails[key]+=g;
+  }
  }
- const rawTotal=Number(periodAgg?.gross||0)||(rawOutpatient+rawKsktq+rawInpatient+rawOtherDept);
+ const rawTotal=Number(periodAgg?.gross??(rawOutpatient+rawKsktq+rawInpatient+rawOtherDept+rawUnclassified));
  const outpatientGross=periodOverride.outpatientGross??rawOutpatient;
  const ksktqGross=periodOverride.ksktqGross??rawKsktq;
  const inpatientGross=periodOverride.inpatientGross??rawInpatient;
  const otherDeptGross=periodOverride.otherDeptGross??rawOtherDept;
  const sumFour=outpatientGross+ksktqGross+inpatientGross+otherDeptGross;
  const totalGross=periodOverride.totalGross!=null?Number(periodOverride.totalGross):(periodOverride.outpatientGross!=null||periodOverride.ksktqGross!=null||periodOverride.inpatientGross!=null||periodOverride.otherDeptGross!=null?sumFour:rawTotal);
- const matchedFileKpi=deptKpiRecords.find(k=>Math.abs(Number(k.totalRevenue||0)-rawTotal)<5)||deptKpiRecords.at(-1)||null;
+ const matchedFileKpi=deptKpiRecords.find(k=>Math.abs(Number(k.totalRevenue||0)-rawTotal)<5)||null;
  const target=Number((ops.yearTargets?.[activeYear]?.userEdited?currentYearTarget:null)??matchedFileKpi?.target??currentYearTarget??DEFAULT_TARGET);
  const baseline=Number((ops.yearTargets?.[activeYear]?.userEdited?currentYearBaseline:null)??matchedFileKpi?.baseline6m??currentYearBaseline??DEFAULT_BASELINE);
  const pctTarget=target>0?Math.round((totalGross/target)*100):0;
@@ -135,15 +121,19 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
  let examNew=0,examRevisit=0;
  let upsaleXq=0,upsaleUs2b=0,upsaleMri=0,upsaleDhmVm=0;
 
- const clinMatrix=Object.fromEntries(CLIN_DOCTORS.map(d=>[d,{doctor:d,slut:0,mri:0,mriScreen:0,savm:0,saelasto:0,cem:0}]));
- const clinVisits=Object.fromEntries(['Trang','Tiềm','Nghĩa','Thanh','Hoa','Chuyên khoa khác'].map(d=>[d,{doctor:d,days:ops.workDays?.[d]??0,visits:0,revisits:0}]));
+ const clinMatrix={};
+ const matchClinDoc=name=>{clinMatrix[name]??={doctor:name,slut:0,mri:0,mriScreen:0,savm:0,saelasto:0,cem:0};return name;};
+ const clinVisits={};
+ const visitDoc=name=>{clinVisits[name]??={doctor:name,days:ops.workDays?.[name]??0,visits:0,revisits:0};return name;};
  const clsSource={
   'PK Vú':{source:'PK Vú',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0},
   'CK Khác':{source:'CK Khác',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0},
   'SKTQ':{source:'SKTQ',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0}
  };
  const procedures={VAE:0,VABB:0,FNA:0,CNB:0,CAS:0,'Hút Abces':0,'Định vị/Marker':0,'Hút dịch tụ':0,'Tiểu phẫu':0,'Phẫu thuật':0,PHCN:0};
- const cdhaMatrix=Object.fromEntries(CDHA_DOCTORS.map(d=>[d,{doctor:`BS ${d}`,us:0,xq:0,mri:0,interv:0}]));
+ const cdhaMatrix={};
+ const imagingServices=new Map();
+ const matchCdhaDoc=name=>{cdhaMatrix[name]??={doctor:name,us:0,xq:0,mri:0,interv:0};return name;};
 
  for(const r of rows){
   const code=String(r.service_code||'').trim();
@@ -152,26 +142,28 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
   const qty=Number(r.completed_qty||0);
   if(qty<=0)continue;
 
-  const clinMap=parseDoctorCounts(r.clinical_doctor,qty);
+ const clinMap=parseDoctorCounts(r.clinical_doctor||r.ordering_doctor_name,qty);
+ const visitMap=parseDoctorCounts(r.performing_doctor_name||r.clinical_doctor||r.ordering_doctor_name,qty);
   const cdhaMap=parseDoctorCounts(r.imaging_doctor,qty);
   const isUpsaleRow=text.includes('upsale');
-  const isKsktqRow=code.startsWith('KSKTQ-')||resolveDept(r.ordering_dept)==='KSKTQ'||r.price_mode==='TRONGGOI';
+  const isKsktqRow=code.startsWith('KSKTQ-')||resolveDept(r.ordering_dept)==='KSKTQ';
   const isOtherDeptRow=code.startsWith('CK-KHAC-');
-  const srcBucket=isOtherDeptRow?'CK Khác':(isUpsaleRow||isKsktqRow)?'SKTQ':resolveDept(r.ordering_dept)==='VU'?'PK Vú':'CK Khác';
+  const srcBucket=isOtherDeptRow?'CK Khác':(isUpsaleRow||isKsktqRow)?'SKTQ':resolveDept(r.ordering_dept)==='VU'?'PK Vú':resolveDept(r.ordering_dept)?'CK Khác':'Chưa rõ nguồn';
+  if(!clsSource[srcBucket])clsSource[srcBucket]={...clsSource['PK Vú'],source:srcBucket,...Object.fromEntries(Object.keys(clsSource['PK Vú']).filter(key=>key!=='source').map(key=>[key,0]))};
 
   if(code==='E45.02.0006'||text.includes('tai kham')){
    examRevisit+=qty;
-   for(const [doc,cnt] of Object.entries(clinMap)){
+   for(const [doc,cnt] of Object.entries(visitMap)){
     const m=matchClinDoc(doc);
-    const key=m==='CK Khác'?'Chuyên khoa khác':m;
+    const key=visitDoc(m);
     clinVisits[key].revisits+=cnt;
     clinVisits[key].visits+=cnt;
    }
-  }else if(code==='E45.02.0001'||text.includes('kham vu')){
+  }else if(code==='E45.02.0001'||text.includes('kham vu')||norm(r.group)==='kham vu'||/kham.*chuyen khoa/.test(text)){
    examNew+=qty;
-   for(const [doc,cnt] of Object.entries(clinMap)){
+   for(const [doc,cnt] of Object.entries(visitMap)){
     const m=matchClinDoc(doc);
-    const key=m==='CK Khác'?'Chuyên khoa khác':m;
+    const key=visitDoc(m);
     clinVisits[key].visits+=cnt;
    }
   }
@@ -186,16 +178,16 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
 
   if(isUs){
    usTotal+=qty;
-   if(code==='FA.04.0126'||text.includes('một bên')||text.includes('1 ben')){
+   if(code==='FA.04.0126'||text.includes('mot ben')||text.includes('1 ben')){
     if(text.includes('vi mach')){clsSource[srcBucket].savm+=qty;upsaleDhmVm+=isUpsaleRow?qty:0;}
     else if(text.includes('dan hoi')||text.includes('dhm')){clsSource[srcBucket].sadhm+=qty;upsaleDhmVm+=isUpsaleRow?qty:0;}
     else clsSource[srcBucket].sa2d1b+=qty;
    }else if(code==='FA.04.0084'||text.includes('abus')||text.includes('3d')){
     clsSource[srcBucket].sa3d+=qty;
    }else if(text.includes('vi mach')){
-    clsSource[srcBucket].savm+=qty;upsaleDhmVm+=qty;
+    clsSource[srcBucket].savm+=qty;upsaleDhmVm+=isUpsaleRow?qty:0;
    }else if(text.includes('dan hoi')||text.includes('dhm')){
-    clsSource[srcBucket].sadhm+=qty;upsaleDhmVm+=qty;
+    clsSource[srcBucket].sadhm+=qty;upsaleDhmVm+=isUpsaleRow?qty:0;
    }else{
     clsSource[srcBucket].sa2d2b+=qty;
     if(isUpsaleRow)upsaleUs2b+=qty;
@@ -223,7 +215,7 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
    for(const [doc,cnt] of Object.entries(cdhaMap)){const m=matchCdhaDoc(doc);if(m)cdhaMatrix[m].xq+=cnt;}
   }else if(isMri){
    mriTotal+=qty;
-   upsaleMri+=qty;
+   upsaleMri+=isUpsaleRow?qty:0;
    clsSource[srcBucket].mri+=qty;
    clsSource[srcBucket].total+=qty;
    const isScreen=code==='FA.01.0066'||text.includes('sang loc');
@@ -251,12 +243,26 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
    procedures['Định vị/Marker']+=qty;isInterv=true;
   }else if(code==='E39.0214'||text.includes('mau tu')||text.includes('dich tu')){
    procedures['Hút dịch tụ']+=qty;isInterv=true;
+  }else if(text.includes('tieu phau')){
+   procedures['Tiểu phẫu']+=qty;isInterv=true;
+  }else if(text.includes('phau thuat')){
+   procedures['Phẫu thuật']+=qty;isInterv=true;
   }else if(code==='E04.0308'||code==='E04.0140'||text.includes('phuc hoi chuc nang')||text.includes('parafin')){
    procedures.PHCN+=qty;
   }
   if(isInterv){
    intervTotal+=qty;
    for(const [doc,cnt] of Object.entries(cdhaMap)){const m=matchCdhaDoc(doc);if(m)cdhaMatrix[m].interv+=cnt;}
+  }
+  if(isUs||isXq||isMri||isInterv){
+   const key=code||name;
+   if(!imagingServices.has(key))imagingServices.set(key,{code,name,qty:0,gross:0,net:0,missingGross:0,missingNet:0});
+   const service=imagingServices.get(key);
+   service.qty+=qty;
+   for(const [field,source,missing] of [['gross','completed_gross_vnd','missingGross'],['net','completed_net_vnd','missingNet']]){
+    if(r[source]==null||r[source]===''||!Number.isFinite(Number(r[source])))service[missing]++;
+    else service[field]+=Number(r[source]);
+   }
   }
  }
 
@@ -276,9 +282,9 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
  const totalProcedures=Object.values(procedures).reduce((s,v)=>s+v,0);
 
  return {
-  rawOutpatient,rawKsktq,rawInpatient,rawOtherDept,rawTotal,
+  rawOutpatient,rawKsktq,rawInpatient,rawOtherDept,rawTotal,outpatientDetails,ksktqSites,missingRevenueRecords,unclassifiedRevenueRecords,rawUnclassified,
   outpatientGross,ksktqGross,inpatientGross,otherDeptGross,
-  totalGross,target,baseline,pctTarget,pctBaseline,pctTargetExact,pctBaselineExact,
+  totalGross,target,baseline,pctTarget,pctBaseline,pctTargetExact,pctBaselineExact,revenueDifference:totalGross-sumFour,
   xqTotal,usTotal,mriTotal,intervTotal,
   upsaleXq,upsaleUs2b,upsaleMri,upsaleDhmVm,
   clinMatrixRows:[...clinMatrixRows,clinMatrixTotal],
@@ -286,6 +292,7 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
   clinVisitRows:Object.values(clinVisits),
   clsSourceRows:Object.values(clsSource),
   procedures,totalProcedures,
-  cdhaRows:Object.values(cdhaMatrix)
+  cdhaRows:Object.values(cdhaMatrix),
+  imagingServiceRows:[...imagingServices.values()]
  };
 }

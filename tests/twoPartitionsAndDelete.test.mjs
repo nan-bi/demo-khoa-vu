@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {spawnSync} from 'node:child_process';
 import * as XLSX from 'xlsx';
 import './helpers/pythonRunner.mjs';
 import {prepareReportImport} from '../src/features/reports/ingestion/prepareImport.mjs';
 import {commitImportState, removeUploadedFile} from '../src/features/reports/ingestion/commitImport.mjs';
 import {extendCatalog} from '../shared/domain/serviceCatalog.mjs';
 import {emptyWorkspace} from '../shared/domain/operationalState.mjs';
-import {pyValidate as validate,pyAggregate as aggregate} from './helpers/pythonDomain.mjs';
+import {pyValidate as validate,pyAggregate as aggregate,runPythonSync} from './helpers/pythonDomain.mjs';
 import {
   detectPreviewDirection,
   partitionWorkspaceStreams,
@@ -105,35 +104,12 @@ test('Auto-detect direction, store into 2 separate partitions, prevent multi-fil
 
   // Verify Python backend workspace_rules.validate_transition accepts deleting old files for admin/editor,
   // and rejects tampering of surviving rows.
-  const pyCheck = spawnSync(
-    'python',
-    [
-      '-c',
-      [
-        'import json, sys',
-        'sys.path.insert(0, "backend/python")',
-        'from workspace_rules import transition, TransitionError',
-        'payload = json.loads(sys.stdin.read())',
-        'cur = payload["before"]',
-        'nxt = payload["after"]',
-        'cat = payload["catalog"]',
-        'res = transition(cur, nxt, {"username": "editor1", "role": "editor"}, cat, cur["revision"])',
-        'assert len(res["state"]["rows"]) == 1',
-        'tampered = json.loads(json.dumps(nxt))',
-        'tampered["rows"][0]["completed_gross_vnd"] = 999',
-        'rejected = False',
-        'try:',
-        '    transition(cur, tampered, {"username": "editor1", "role": "editor"}, cat, cur["revision"])',
-        'except TransitionError:',
-        '    rejected = True',
-        'assert rejected, "Tampered surviving row must be rejected"',
-        'print("OK")'
-      ].join('\n')
-    ],
-    {input: JSON.stringify({before: beforeDelete, after: state, catalog: baseCatalog}), encoding: 'utf8'}
-  );
-  assert.equal(pyCheck.status, 0, pyCheck.stderr);
-  assert.equal(pyCheck.stdout.trim(), 'OK');
+  const transitionPayload={current:beforeDelete,state,catalog:baseCatalog,user:{username:'editor1',role:'editor'},expectedRevision:beforeDelete.revision};
+  const accepted=runPythonSync('transition',transitionPayload);
+  assert.equal(accepted.state.rows.length,1);
+  const tampered=structuredClone(state);
+  tampered.rows[0].completed_gross_vnd=999;
+  assert.throws(()=>runPythonSync('transition',{...transitionPayload,state:tampered}));
 
   // 5. Re-uploading 'tuan_1_old.xlsx' works cleanly after deletion because its SHA-256 hash was freed!
   state.revision++;

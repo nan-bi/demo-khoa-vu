@@ -86,9 +86,6 @@ export default function ReportImportPanel({
       <div className="panel-head">
         <div>
           <h2>Đọc file mới & xác nhận nơi lưu</h2>
-          <div className="subtle">
-            Nhận diện theo cấu trúc dữ liệu, không yêu cầu tên file giống mẫu.
-          </div>
         </div>
         <Tag color="cyan">Đọc mẫu dữ liệu từ file mới</Tag>
       </div>

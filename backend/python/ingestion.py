@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import PurePosixPath
 
 from classification import revenue_scope
+from briefing_inputs import supplemental_table
 from data_rules import PROVENANCE, json_text, normalize_date, number, validate
 from excel_formula import (FILE_LIMIT, ROW_LIMIT, TOTAL_LIMIT, csv_grid,
                            value_present, xls_sheets, xlsx_sheets)
@@ -243,6 +244,9 @@ def ingest_file(payload):
                             if len(rows) + len(weekly_rows) > ROW_LIMIT:
                                 raise OverflowError('Vượt giới hạn tổng dòng một lần phân tích.')
                             rows.extend(weekly_rows)
+                            supplemental = supplemental_table(table)
+                            if supplemental:
+                                tables.append(supplemental)
                             sheet_names.append(sheet_name)
                             schema = schema or 'WEEKLY_SUMMARY'
                             continue
@@ -279,6 +283,9 @@ def ingest_file(payload):
                     raise ValueError('Sheet phải có từ 1 đến 100.000 dòng dữ liệu.')
                 internal = ['LOCAL-' + hashlib.sha256(json_text([digest, sheet_name, physical[i], [[k, row[k]] for k in sorted(set(row) - PROVENANCE)]]).encode('utf-8')).hexdigest() for i, row in enumerate(data)]
                 mapped_data = [{mapping.get(key, key): value for key, value in row.items()} for row in data]
+                supplemental = supplemental_table(dict(file=filename, sheet=sheet_name, hash=digest, columns=list(mapped_data[0]), rows=mapped_data, sourceRows=physical, headerRow=header_index + 1))
+                if supplemental:
+                    tables.append(supplemental)
                 parsed = adapt_rows(mapped_data, filename, sheet=sheet_name, hash_value=digest,
                                     row_numbers=physical, ingested_at=ingested_at, internal_keys=internal)
                 if len(rows) + len(parsed['rows']) > ROW_LIMIT:

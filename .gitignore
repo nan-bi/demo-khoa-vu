@@ -28,7 +28,6 @@ speech-data/*.sqlite*
 !.env.example
 *.pem
 *.key
-/AGENTS.md
 /AI_HANDOFF.md
 /.agent/
 /speech data/

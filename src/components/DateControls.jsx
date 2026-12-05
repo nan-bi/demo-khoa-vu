@@ -26,7 +26,7 @@ const isExactMonth=range=>{
   return range[0]===start&&range[1]===end;
 };
 
-export default function DateControls({range,onChange,disabled=false,hint}) {
+export default function DateControls({range,onChange,disabled=false}) {
   const activeMode=isExactMonth(range)?'month':'week';
   const baseDate=safeDay(range?.[0]);
   const shiftWeek=weeks=>{
@@ -55,6 +55,6 @@ export default function DateControls({range,onChange,disabled=false,hint}) {
         <Tooltip title="Tháng sau"><Button aria-label="Tháng sau" icon={<RightOutlined/>} disabled={disabled} onClick={()=>shiftMonth(1)}/></Tooltip>
       </>}
     </div>
-    <div className="subtle date-hint">{disabled?'Kỳ của bản báo cáo đã chốt':hint||'Chọn tuần hoặc cả tháng trên lịch · Bao gồm cả ngày kết thúc'}</div>
+    {disabled&&<div className="subtle date-hint">Kỳ của bản báo cáo đã chốt</div>}
   </div></ConfigProvider>;
 }

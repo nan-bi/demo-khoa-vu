@@ -12,6 +12,7 @@ from data_rules import (aggregate, business_date, edited_row, number,
 from department_revenue import NAMES as DEPT_NAMES, department_revenue
 from patient_identity import identity_review
 from price_memory import build_known_service_memory
+from briefing_inputs import resolve_briefing_inputs
 from revenue_engine import billing_type, calculate
 
 
@@ -214,6 +215,7 @@ def overview_bundle(payload):
 
     out = {
         'result': checked,
+        'briefingInputs': resolve_briefing_inputs(state_summary.get('imports') or [], payload.get('briefingScope') or {}, start, end, comp),
         'identityWarnings': identity_notes,
         'periodAgg': period_agg,
         'stats': stats,

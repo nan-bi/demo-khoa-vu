@@ -1,6 +1,6 @@
 # Gap Analysis — Báo cáo, đề xuất và code giống/khác nhau ở đâu
 
-> Status: v1.4 · 05/12/2026 · **v1.4:** đối chiếu code bản 05/12 trong repo này (`38357f6`, MN 05/12); thêm [§10](#10-đối-chiếu-code-0512) gồm chỗ code tính khác công thức bác sĩ (CT-BS) và chỗ màn hình 7 bảng giao ban khác mẫu giao ban 22 slide (GB chuẩn), kiểm lại bằng GB chuẩn, bảng số liệu tuần (BSL) và ghi chép thư ký (TK 03/12); cập nhật L2, L3, L5, T8 · Đối chiếu ba lớp: (1) quan sát trong báo cáo ngày, (2) đề xuất ĐX 30/10 và các báo cáo tuần, (3) mã nguồn. L1, L4, L6, L7, T1–T7, T9–T12 đọc trên bản 28/11 (`9f11af1`); bản 05/12 chưa đọc lại hết các điểm này. Quy tắc chi tiết: [BUSINESS_RULES.md](BUSINESS_RULES.md).
+> Status: v1.5 · 05/12/2026 · **v1.5:** thêm [§11](#11-đối-chiếu-speech-0512): chế độ Cloud Voice có trên `main` nhưng chưa có trong bộ BA (C6); C2, C5 và lỗi mới C7–C9 theo nhánh speech chưa merge (MN-S 05/12) · **v1.4:** đối chiếu code bản 05/12 trong repo này (`38357f6`, MN 05/12); thêm [§10](#10-đối-chiếu-code-0512) gồm chỗ code tính khác công thức bác sĩ (CT-BS) và chỗ màn hình 7 bảng giao ban khác mẫu giao ban 22 slide (GB chuẩn), kiểm lại bằng GB chuẩn, bảng số liệu tuần (BSL) và ghi chép thư ký (TK 03/12); cập nhật L2, L3, L5, T8 · Đối chiếu ba lớp: (1) quan sát trong báo cáo ngày, (2) đề xuất ĐX 30/10 và các báo cáo tuần, (3) mã nguồn. L1, L4, L6, L7, T1–T7, T9–T12 đọc trên bản 28/11 (`9f11af1`); bản 05/12 chưa đọc lại hết các điểm này. Quy tắc chi tiết: [BUSINESS_RULES.md](BUSINESS_RULES.md).
 
 ## 1. Tóm tắt
 
@@ -149,3 +149,18 @@ Màn hình mới (Tổng quan, Chi tiết số liệu) có 7 bảng tương ứn
 | E5 | Bảng 3 · Bác sĩ lâm sàng (slide 6) | Có dòng CK khác (nhập tay) và dòng Tổng (CT-17) | Không có dòng CK khác, không có dòng Tổng | Có dòng Tổng; chưa có dòng CK khác |
 
 Điểm khớp mới so với 28/11: slide 9 của PPT tự đếm 11 loại thủ thuật từ dòng dịch vụ. Đây đúng là điểm đau thư ký ghi ngày 03/12: bác sĩ tự đếm, thư ký điền tay (BR-25, US-R8 AC5). Màn hình 7 bảng nhập chỉ tiêu theo kỳ, đúng hướng BR-21.
+
+## 11. Đối chiếu speech 05/12
+
+PM/BA đọc phần speech trên `main` (`4f0104a`; code giống `38357f6`) và diff của nhánh speech chưa merge (MN-S 05/12). Cột "Nhánh speech" chỉ có hiệu lực khi nhánh được merge. Chưa chạy lại kiểm thử.
+
+| # | Điểm | BA / ràng buộc | Code `main` | Nhánh speech (chưa merge) | Hệ quả, việc cần làm |
+|---|---|---|---|---|---|
+| C6 | Chế độ Cloud Voice | Chạy local, không gửi dữ liệu ra dịch vụ bên ngoài ([PROJECT_BRIEF.md §3](PROJECT_BRIEF.md), K9; ĐXN 16/11) | Có từ 30/11 (`6f7e06e`). Khi trình duyệt có API nhận dạng giọng nói, màn hình **mặc định chọn Cloud Voice** và ghi "Khuyên dùng cho máy văn phòng BV". Âm thanh do trình duyệt gửi tới dịch vụ nhận dạng của nhà cung cấp trình duyệt. Code chỉ chặn trường định danh (PID, họ tên, mã lượt) trong dữ liệu gửi kèm; không lọc được định danh hay nội dung lâm sàng **được đọc ra trong âm thanh**. README và ARCHITECTURE của code ghi chính sách dùng cần BA/bảo mật xác nhận | Không đổi; tài liệu của nhánh ghi giữ nguyên mặc định | Khi dùng mặc định, lời đọc kết quả siêu âm rời khỏi máy. Nhóm và mentor cần quyết định có cho dùng không ([PROJECT_BRIEF.md §5](PROJECT_BRIEF.md) mục 8). Trong lúc chờ, đề xuất mặc định Local và chỉ thử Cloud với lời đọc giả lập ([RISK_ANALYSIS.md R22](RISK_ANALYSIS.md)) |
+| C2 | Hậu xử lý xoá "à không" | Như §9 | Như §9 | **Đã sửa:** giữ nguyên "à không", "ờ không" và gắn cờ "Có lời đính chính trong đoạn đọc; giữ nguyên và soát lại trước khi lưu" | Hết lỗi mất dấu bác sĩ tự sửa số sau khi merge. Vẫn chưa có cảnh báo bên vú, số đo không đơn vị, phủ định (US-S2) |
+| C5 | Mức tin cậy | Như §9 | Như §9. Khi hậu xử lý có cờ, đoạn bị báo mức "caution" kể cả khi tín hiệu nhận dạng kém | Công thức không đổi. Tín hiệu nhận dạng kém luôn báo mức thấp; cờ hậu xử lý chỉ nối thêm vào lý do. Tài liệu của nhánh ghi rõ đây là chỉ báo theo quy tắc, chưa hiệu chuẩn, không phải tỷ lệ chép đúng | Khớp cách BA mô tả ([GLOSSARY.md](GLOSSARY.md)). Giao diện vẫn ghi "Độ tin cậy" |
+| C7 | Bấm Dừng ở chế độ Cloud (FR-12, US-S1 AC2) | Ca chưa cho hoàn thành đến khi chép xong đoạn cuối | Chế độ Local có kiểm tra. Chế độ Cloud luôn báo "không còn việc", nên có thể rời ca hoặc lưu trước khi nhận câu cuối | **Đã sửa:** Cloud báo còn việc đến khi nhận xong câu cuối; sự kiện đến muộn của phiên cũ không làm hỏng phiên mới | Cột Code của US-S1 chỉ đúng với Local cho tới khi merge |
+| C8 | Chuẩn hoá số và đơn vị (S8) | Chỉ sửa lỗi chép rõ ràng | "centilít" bị đổi thành `ml` (sai đơn vị). Số đọc ghép bị đổi một phần: "mười hai mm" → "mười 2 mm" | **Đã sửa:** "centilít" → `cl`; cụm số ghép, số thập phân giữ nguyên chữ; chỉ số đơn mới đổi sang chữ số | Hai lỗi này §9 chưa ghi |
+| C9 | Chia đoạn khi chạy Local (S1) | — | Chốt đoạn khi ngắt 0,45 giây hoặc đủ 8 giây | Ngắt 0,9 giây hoặc đủ 24 giây, để giữ thêm ngữ cảnh; chữ xem trước vẫn hiện từ 1,2 giây | NFR-06 (chữ đầu ≤ 3 giây) chưa đo lại |
+
+Kết quả đo speech 05/12: [PRD.md §2.3](PRD.md), [KPI_ROI.md S3](KPI_ROI.md).

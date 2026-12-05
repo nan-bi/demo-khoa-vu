@@ -1,6 +1,6 @@
 # User Stories — TC-14
 
-> Status: v1.4 · 05/12/2026 · **v1.4:** US-R8 thêm AC6 (màn hình và PPT cùng số); thêm US-R11 bổ sung dịch vụ trong tuần · Cập nhật theo bảng số liệu tuần, mẫu giao ban 22 slide và công thức bác sĩ (CT-BS) · Story theo INVEST, AC theo Given–When–Then. Yêu cầu gốc: [PRD.md §3](PRD.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Cột "Code" đối chiếu bản 28/11 (`9f11af1`, MN 28/11); US-R4, US-R8 và US-R11 (mới) đối chiếu thêm bản 05/12 (`38357f6`, MN 05/12) ở v1.4 ngày 05/12.
+> Status: v1.5 · 05/12/2026 · **v1.5:** US-S1, US-S2 cập nhật cột Code theo phần speech ([GAP_ANALYSIS.md §11](GAP_ANALYSIS.md)) · **v1.4:** US-R8 thêm AC6 (màn hình và PPT cùng số); thêm US-R11 bổ sung dịch vụ trong tuần · Cập nhật theo bảng số liệu tuần, mẫu giao ban 22 slide và công thức bác sĩ (CT-BS) · Story theo INVEST, AC theo Given–When–Then. Yêu cầu gốc: [PRD.md §3](PRD.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Cột "Code" đối chiếu bản 28/11 (`9f11af1`, MN 28/11); US-R4, US-R8 và US-R11 (mới) đối chiếu thêm bản 05/12 (`38357f6`, MN 05/12) ở v1.4 ngày 05/12.
 
 ## Epic R — Báo cáo doanh thu tuần
 
@@ -104,7 +104,7 @@ Code: Có (MN 05/12) · PRD F21 · BUSINESS_RULES CR-08. Báo cáo quan sát ch�
 
 ### US-S1 · Chép lời đọc
 **Là** thư ký phòng siêu âm, **tôi muốn** lời bác sĩ đọc được chép song song **để** tôi chỉ soát và sửa, không phải gõ theo.
-Code: Có · FR-12
+Code: Có ở chế độ Local. Chế độ Cloud (mặc định khi trình duyệt hỗ trợ) chưa chờ câu cuối khi bấm Dừng; nhánh speech chưa merge đã sửa (GAP C7) · FR-12
 
 - **AC1** Given đã cấp quyền micro, When bác sĩ đọc, Then chữ xuất hiện trong ≤ 3 giây.
 - **AC2** Given bấm Dừng, When còn đoạn đang chép, Then ca chưa cho hoàn thành đến khi chép xong đoạn cuối.
@@ -112,7 +112,7 @@ Code: Có · FR-12
 
 ### US-S2 · Cảnh báo an toàn
 **Là** bác sĩ, **tôi muốn** được cảnh báo khi bản chép thiếu bên vú hoặc có số đo không đơn vị **để** không ký nhầm.
-Code: Chưa (28/11 có mức tin cậy ước tính và cờ chung; chưa có AC1–AC3; hậu xử lý loại cụm "à không": GAP C2) · FR-13 · SP-03
+Code: Chưa (28/11 có mức tin cậy ước tính và cờ chung; chưa có AC1–AC3; hậu xử lý loại cụm "à không": GAP C2, nhánh speech chưa merge đã sửa và gắn cờ soát lại) · FR-13 · SP-03
 
 - **AC1** Given đoạn kết luận không có "vú phải", "vú trái" hoặc "hai bên", When thư ký bấm hoàn thành, Then hiện cảnh báo và yêu cầu xác nhận.
 - **AC2** Given có số không kèm đơn vị (mm, cm), When hoàn thành, Then số đó được đánh dấu để soát.

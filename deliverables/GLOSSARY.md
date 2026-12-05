@@ -1,6 +1,6 @@
 # Glossary — Thuật ngữ và viết tắt
 
-> Status: v1.2 · 03/12/2026 · Thêm thuật ngữ bảng số liệu tuần, mẫu giao ban, công thức bác sĩ; bỏ mã dịch vụ của bệnh viện (có thể làm lộ đơn vị) · Cho mentor chương trình và người ngoài khoa đọc bộ tài liệu. Cột **Loại**: **Chung** = kiến thức phổ thông hoặc chuẩn công khai, tra được · **Nội bộ** = cách gọi tại khoa hoặc trong nhóm, lấy từ báo cáo quan sát và code, **cần khoa xác nhận** nếu dùng ra ngoài.
+> Status: v1.3 · 05/12/2026 · Thêm Cloud Voice · Thêm thuật ngữ bảng số liệu tuần, mẫu giao ban, công thức bác sĩ; bỏ mã dịch vụ của bệnh viện (có thể làm lộ đơn vị) · Cho mentor chương trình và người ngoài khoa đọc bộ tài liệu. Cột **Loại**: **Chung** = kiến thức phổ thông hoặc chuẩn công khai, tra được · **Nội bộ** = cách gọi tại khoa hoặc trong nhóm, lấy từ báo cáo quan sát và code, **cần khoa xác nhận** nếu dùng ra ngoài.
 
 ## 1. Y khoa và bệnh viện
 
@@ -106,6 +106,7 @@
 | SHA-256 | Mã băm dùng để nhận ra một file đã được nhập trước đó | Chung |
 | IndexedDB | Kho dữ liệu trong trình duyệt, chỉ có trên máy đó | Chung |
 | Local | Chạy trên máy, không gửi dữ liệu ra dịch vụ bên ngoài | Chung |
+| Cloud Voice | Chế độ chép lời trong code (từ 30/11): dùng dịch vụ nhận dạng giọng nói của trình duyệt, âm thanh được gửi ra ngoài máy. Ngược với Local | Nội bộ (code) |
 | `MUALE`, `TRONGGOI`, `THEMNGOAIGOI`, `HOANTHANH` | Mã trong code: mua lẻ, trong gói, thêm ngoài gói, hoàn thành | Nội bộ (code) |
 
 ## 5. Phương pháp BA

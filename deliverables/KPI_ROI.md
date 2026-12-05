@@ -1,6 +1,6 @@
 # KPI & ROI
 
-> Status: v1.2 · 27/11/2026 · Baseline lấy từ [FIELD_RESEARCH.md §3](FIELD_RESEARCH.md). Mục tiêu là **đề xuất của nhóm**, chưa được khoa duyệt. ROI là ước tính, ghi rõ giả định.
+> Status: v1.3 · 05/12/2026 · **v1.3:** S3 thêm kết quả đo speech 05/12 (KQ 05/12) · Baseline lấy từ [FIELD_RESEARCH.md §3](FIELD_RESEARCH.md). Mục tiêu là **đề xuất của nhóm**, chưa được khoa duyệt. ROI là ước tính, ghi rõ giả định.
 
 ## 1. Chỉ số báo cáo doanh thu
 
@@ -21,7 +21,7 @@
 |---|---|---|---|---|
 | S1 | Đoạn đọc–ghi, ca khu A | ~10,5 phút (2–19), 8/10 ca 10–19 phút (BC 09/11, 10 ca) | Giảm ≥ 2 phút/ca dài | Cùng cặp mốc: bác sĩ bắt đầu đọc → bản kết quả được lưu |
 | S2 | Số lần thư ký hỏi lại / bác sĩ đọc lại | Có ở 05/11, 10/11 (chưa đếm có hệ thống) | Giảm 50% | Đếm mỗi ca |
-| S3 | WER trên bộ dữ liệu giả, người đọc không có trong tập huấn luyện | Chưa đo trên giọng người (giọng máy, 486 đoạn: ~54%; ~35% khi không nhiễu, KQ 15/11, bản base; gồm cả khác biệt cách viết số, đơn vị chưa quy đổi). Bản small: 19,8% (CER 10,1%) trên 9 đoạn giọng máy, nhãn chưa nghe duyệt (PW 18/11): mẫu quá nhỏ, **không** coi là đạt mục tiêu | ≤ 20% | Bộ mẫu kết quả giả do người thân đọc: [SPEECH_DATASET_PLAN.md §7](SPEECH_DATASET_PLAN.md) |
+| S3 | WER trên bộ dữ liệu giả, người đọc không có trong tập huấn luyện | Chưa đo trên giọng người (giọng máy, 486 đoạn: ~54%; ~35% khi không nhiễu, KQ 15/11, bản base; gồm cả khác biệt cách viết số, đơn vị chưa quy đổi). Bản small: 19,8% (CER 10,1%) trên 9 đoạn giọng máy, nhãn chưa nghe duyệt (PW 18/11): mẫu quá nhỏ, **không** coi là đạt mục tiêu. **05/12 (KQ 05/12):** WER 17,58% trên 18 cặp giữ riêng, ~16,8% trên 56 cặp; bộ ghi âm giả lập, bản small sau sửa của nhánh speech chưa merge. Thấp hơn mục tiêu nhưng **chưa coi là đạt**: 18 cặp không phải tập kiểm định độc lập, nhãn chưa nghe duyệt, chưa ghi người đọc ([PRD.md §2.3](PRD.md)) | ≤ 20% | Bộ mẫu kết quả giả do người thân đọc: [SPEECH_DATASET_PLAN.md §7](SPEECH_DATASET_PLAN.md) |
 | S4 | **Lỗi bên vú** trong bản đã soát | Chưa đo | **0** | Đối chiếu bản soát với lời đọc |
 | S5 | Ca song ngữ: khám xong → in | 16 phút (1 ca) | ≤ 8 phút | Bấm giờ |
 

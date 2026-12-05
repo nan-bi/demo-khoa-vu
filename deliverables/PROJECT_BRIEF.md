@@ -1,6 +1,6 @@
 # Project Brief — Nhóm A
 
-> Status: v1.2 · 28/11/2026 · Phạm vi: bối cảnh và định hướng. Số đo chi tiết: [FIELD_RESEARCH.md](FIELD_RESEARCH.md). Tính năng: [PRD.md](PRD.md).
+> Status: v1.3 · 05/12/2026 · **v1.3:** §3 ghi chế độ Cloud Voice trong code; §5 thêm mục 8; §6 dẫn kết quả đo speech 05/12 · Phạm vi: bối cảnh và định hướng. Số đo chi tiết: [FIELD_RESEARCH.md](FIELD_RESEARCH.md). Tính năng: [PRD.md](PRD.md).
 
 ## 1. Bối cảnh
 
@@ -32,6 +32,8 @@ Nhập file Export → Kiểm tra, chuẩn hoá → Phân loại theo quy tắc 
 
 Phần mềm tính số theo quy tắc. Mô hình AI local chỉ **gợi ý phân loại** cho dòng chưa có ánh xạ rõ; dòng chưa đủ căn cứ vào danh sách chờ xác nhận. Chi tiết: [PRD.md](PRD.md).
 
+**Ngoại lệ trong code (từ 30/11):** phần speech có thêm chế độ Cloud Voice, nhận dạng giọng nói bằng dịch vụ của trình duyệt, nên âm thanh rời khỏi máy. Màn hình chọn chế độ này mặc định khi trình duyệt hỗ trợ. Nhóm và mentor chưa chấp thuận ([GAP_ANALYSIS.md C6](GAP_ANALYSIS.md), [RISK_ANALYSIS.md R22](RISK_ANALYSIS.md)).
+
 ## 4. Ràng buộc cốt lõi
 
 1. Không truy cập, sửa hoặc kết nối phần mềm đang vận hành (HIS (OH), Report, EMR, eForm, PACS, Imaging).
@@ -40,7 +42,7 @@ Phần mềm tính số theo quy tắc. Mô hình AI local chỉ **gợi ý phâ
 4. Quy tắc tính doanh thu phải được Trưởng khoa xác nhận bằng văn bản trước khi áp dụng cho báo cáo chính thức.
 5. Ghi âm chỉ khi có đồng ý của bác sĩ và người bệnh; dữ liệu thật chỉ được cấp ở gate cuối (quy định chương trình). Vì vậy bộ dữ liệu speech do **người thân của nhóm** đọc văn bản giả lập, có giấy đồng ý; không ghi âm bác sĩ, người bệnh hay ca khám thật.
 
-## 5. Việc cần quyết định (cập nhật 28/11)
+## 5. Việc cần quyết định (cập nhật 05/12)
 
 | # | Việc | Ai quyết | Tài liệu |
 |---|---|---|---|
@@ -51,12 +53,13 @@ Phần mềm tính số theo quy tắc. Mô hình AI local chỉ **gợi ý phâ
 | 5 | Giải đáp các điểm từ quan sát 25–26/11: mốc "xong", ca đọc 1 bên, ngôn ngữ kết quả cho khách nước ngoài, khách có 2 PID | Khoa | [DISCOVERY_FINDINGS.md §5](DISCOVERY_FINDINGS.md) (Q9–Q12) |
 | 6 | Có dùng giọng bác sĩ thật để tinh chỉnh mô hình speech không (code 25/11 đã có script cho việc này); nếu có thì khi nào, với đồng ý nào | Cả nhóm, mentor | [RISK_ANALYSIS.md R19](RISK_ANALYSIS.md) |
 | 7 | Xem 3 quy tắc xử lý số do công cụ tự đặt (làm tròn từng dòng, thiếu giá không tính 0, không gộp khách chỉ vì trùng PID) | Trưởng khoa | [RULES_SIGNOFF.md mục G](RULES_SIGNOFF.md) |
+| 8 | Có cho dùng chế độ Cloud Voice (gửi âm thanh tới dịch vụ nhận dạng của trình duyệt) không; nếu không, đổi mặc định sang Local | Cả nhóm, mentor | [RISK_ANALYSIS.md R22](RISK_ANALYSIS.md) |
 
 ## 6. Trạng thái với chương trình
 
 - **Sàng lọc giữa kỳ đợt 1 (20/11):** 73/100, xếp loại B. Mentor ghi nhận khảo sát thực địa nghiêm túc, bài toán đối soát doanh thu tuần có ý nghĩa thực tiễn, có số liệu hiện trạng, nhật ký quan sát, xác nhận của Trưởng khoa và KPI định lượng; năng lực phân tích nghiệp vụ và tài liệu là điểm mạnh. Nhận xét không nêu điểm cần sửa (SL 20/11).
 - **Đợt 2 (27/11):** nộp hồ sơ cập nhật: tên đề tài theo danh sách kết quả sàng lọc (lưu ngoài repo), bổ sung quan sát 21–26/11 và kết quả kiểm thử kỹ thuật 26/11.
-- **Còn thiếu:** số đo với người dùng tại khoa; xác nhận quy tắc doanh thu của Trưởng khoa; số đo speech trên giọng người.
+- **Còn thiếu:** số đo với người dùng tại khoa; xác nhận quy tắc doanh thu của Trưởng khoa; số đo speech trên giọng người (KQ 05/12 đo trên bộ ghi âm giả lập, chưa ghi người đọc: [PRD.md §2.3](PRD.md)).
 
 ## Tài liệu liên quan
 

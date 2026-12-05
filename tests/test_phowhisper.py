@@ -75,6 +75,36 @@ class PhoWhisperTests(unittest.TestCase):
         self.assertFalse(ok['needs_review'])
         self.assertGreaterEqual(ok['confidence'], 0.90)
 
+    def test_postprocess_warning_does_not_mask_unreliable_decoding(self):
+        server = _load_speech_server('speech_server_combined_quality_test')
+        for segment in [
+            types.SimpleNamespace(no_speech_prob=0.8, avg_logprob=-0.1, compression_ratio=1.0),
+            types.SimpleNamespace(no_speech_prob=0.1, avg_logprob=-1.8, compression_ratio=1.0),
+            types.SimpleNamespace(no_speech_prob=0.1, avg_logprob=-0.1, compression_ratio=2.8),
+        ]:
+            with self.subTest(segment=segment):
+                result = server.assess_quality([segment], 'Vú trái có khối.', ['Review correction'], 0.96)
+                self.assertEqual(result['level'], 'low')
+                self.assertTrue(result['needs_review'])
+                self.assertLessEqual(result['confidence'], 0.55)
+                self.assertIn('Review correction', result['reason'])
+
+    def test_final_transcript_preserves_self_correction_and_measurement(self):
+        server = _load_speech_server('speech_server_correction_test')
+        text = 'Vú phải, à không, vú trái có khối mười hai mm.'
+        server.model = types.SimpleNamespace(transcribe=lambda *args, **kwargs: (
+            iter([types.SimpleNamespace(text=text, no_speech_prob=0.05, avg_logprob=-0.1, compression_ratio=1.0)]), None,
+        ))
+        audio = io.BytesIO()
+        with wave.open(audio, 'wb') as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(16000)
+            wav.writeframes(b'\0\0' * 1600)
+        result = server.transcribe(audio.getvalue())
+        self.assertEqual(result['text'], text)
+        self.assertTrue(result['needs_review'])
+
     def test_vad_options_configured_for_noisy_rapid_speech(self):
         opts = speech_config.decode_options(True)
         vad = opts['vad_parameters']

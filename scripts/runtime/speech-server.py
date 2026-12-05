@@ -105,22 +105,10 @@ def transcribe(data, final=True):
 
 
 def assess_quality(segments, text, postprocess_flags=None, postprocess_confidence=0.95):
-    """Surface uncertainty; never rewrite clinical terms automatically.
-
-    confidence: float returned in every response so the UI can show a badge.
-    Rules (priority order):
-      1. Empty / silent → needs_review, confidence 0.0
-      2. Postprocess flags (accent or hallucination) → needs_review, use postprocess_confidence
-      3. Whisper internals: high no_speech_prob, very negative avg_logprob, compression_ratio spike
-      4. Mild no_speech_prob → caution
-      5. All clear → ok
-    """
     if not text.strip():
         return {'level': 'silent', 'needs_review': True, 'confidence': 0.0,
                 'reason': 'Không phát hiện lời đọc rõ ràng hoặc đoạn chỉ có im lặng.'}
-    if postprocess_flags:
-        return {'level': 'caution', 'needs_review': True, 'confidence': postprocess_confidence,
-                'reason': 'Hậu xử lý phát hiện bất thường: ' + '; '.join(postprocess_flags)}
+    warning = (' Hậu xử lý: ' + '; '.join(postprocess_flags)) if postprocess_flags else ''
     probs = [getattr(segment, 'no_speech_prob', None) for segment in segments]
     probs = [prob for prob in probs if isinstance(prob, (int, float))]
     log_probs = [getattr(segment, 'avg_logprob', None) for segment in segments]
@@ -135,10 +123,13 @@ def assess_quality(segments, text, postprocess_flags=None, postprocess_confidenc
         conf = round(math.exp(sum(log_probs) / len(log_probs)), 3) if log_probs else 0.35
         conf = max(0.10, min(0.55, conf))
         return {'level': 'low', 'needs_review': True, 'confidence': conf,
-                'reason': 'Đoạn có tín hiệu nhận dạng không ổn định; phải soát kỹ bên, phủ định, số đo và đơn vị.'}
+                'reason': 'Đoạn có tín hiệu nhận dạng không ổn định; phải soát kỹ bên, phủ định, số đo và đơn vị.' + warning}
     if probs and max(probs) >= 0.35:
         return {'level': 'caution', 'needs_review': True, 'confidence': 0.65,
-                'reason': 'Có khả năng im lặng hoặc từ không rõ; kiểm tra lại đoạn nhận dạng.'}
+                'reason': 'Có khả năng im lặng hoặc từ không rõ; kiểm tra lại đoạn nhận dạng.' + warning}
+    if postprocess_flags:
+        return {'level': 'caution', 'needs_review': True, 'confidence': postprocess_confidence,
+                'reason': 'Hậu xử lý phát hiện bất thường: ' + '; '.join(postprocess_flags)}
     # All clear – blend postprocess confidence with Whisper signal
     final_conf = round(postprocess_confidence * 0.9 + 0.95 * 0.1, 3) if postprocess_confidence < 0.95 else 0.95
     return {'level': 'ok', 'needs_review': False, 'confidence': final_conf, 'reason': ''}

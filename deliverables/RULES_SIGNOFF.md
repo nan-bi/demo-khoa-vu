@@ -1,7 +1,7 @@
 \1
 > **03/12: không cần ký.** Quy tắc đi theo cách thư ký khoa đang trực tiếp làm; phía khoa còn đang hoàn thiện, chưa thống nhất chính thức. Khi khoa đổi cách làm thì cập nhật theo. Quy tắc hiện hành = công thức bác sĩ (CT-BS) + File mẫu của khoa. Phiếu giữ làm **bảng tra** từng quy tắc; các ô Đúng/Sửa không cần điền.
 
-> Status: v1.2 · 03/12/2026 · Các dòng ghi nguồn **CT-BS** lấy theo công thức tính của bác sĩ khoa (PM/BA xác nhận đúng 03/12; bảng công thức: [BUSINESS_RULES.md §10](BUSINESS_RULES.md)); Trưởng khoa chỉ cần đánh dấu xác nhận · Người xác nhận: Trưởng khoa. Nội dung lấy từ [BUSINESS_RULES.md](BUSINESS_RULES.md) §1–§5 (bản hiện hành) và §9 (quy tắc do công cụ tự đặt, thêm 28/11), viết lại bằng lời thường để khoa đánh dấu nhanh. Thuật ngữ: [GLOSSARY.md](GLOSSARY.md).
+> Status: v1.3 · 05/12/2026 · **v1.3:** thêm G5–G9 (quy tắc công cụ tự đặt ở code 05/12, BUSINESS_RULES CR-05 – CR-09) · Các dòng ghi nguồn **CT-BS** lấy theo công thức tính của bác sĩ khoa (PM/BA xác nhận đúng 03/12; bảng công thức: [BUSINESS_RULES.md §10](BUSINESS_RULES.md)); Trưởng khoa chỉ cần đánh dấu xác nhận · Người xác nhận: Trưởng khoa. Nội dung lấy từ [BUSINESS_RULES.md](BUSINESS_RULES.md) §1–§5 (bản hiện hành) và §9 (quy tắc do công cụ tự đặt, thêm 28/11), viết lại bằng lời thường để khoa đánh dấu nhanh. Thuật ngữ: [GLOSSARY.md](GLOSSARY.md).
 
 **Vì sao cần khoa xác nhận:** đây là cách Nhóm A tính doanh thu nội bộ (dịch vụ nào tính cho khoa, gói nào bị trừ, tuần nào ghi nhận). Đây không phải kiến thức y khoa chung, nên không tra được trên mạng hay trong sách. Nhóm ghi lại các quy tắc này khi quan sát thư ký và bác sĩ làm báo cáo (29/10–16/11). Công cụ chỉ được dùng một quy tắc để ra **số chính thức** sau khi Trưởng khoa xác nhận quy tắc đó.
 
@@ -82,6 +82,11 @@
 | G2 | CR-02 | Dòng chưa biết giá hoặc chưa biết giảm giá thì **không tính là 0**, để riêng cho thư ký kiểm tra; dòng huỷ hoặc chưa hoàn thành không vào tổng | Công cụ 28/11 | ☐ | ☐ | ☐ | |
 | G3 | CR-03 | Hai dòng cùng PID chỉ coi là cùng một khách khi cũng trùng họ tên và ngày sinh; nếu khác hoặc thiếu thì giữ riêng và báo để kiểm tra | Công cụ 28/11 | ☐ | ☐ | ☐ | |
 | G4 | ? | Khoa có gặp trường hợp một khách có 2 PID, hoặc một PID có tên/ngày sinh khác nhau không? Khi đó thư ký xử lý thế nào? | BC 25/11, 26/11; công cụ 28/11 | | | | |
+| G5 | CR-05 | Một dịch vụ có nhiều bác sĩ mà không ghi mỗi người bao nhiêu thì **không chia đều**, để ở dòng "Chưa phân bổ" cho thư ký điền | Công cụ 05/12 | ☐ | ☐ | ☐ | |
+| G6 | CR-06 | Dịch vụ trong gói không tự tính là SKTQ; chỉ tính SKTQ khi khoa chỉ định hoặc mã nguồn ghi rõ, còn lại để "Chưa rõ nguồn" | Công cụ 05/12 | ☐ | ☐ | ☐ | |
+| G7 | CR-07 | Tuần tính từ thứ Hai đến Chủ nhật theo ngày hoàn thành. Hai sheet của cùng một tuần không cộng hai lần | Công cụ 05/12 | ☐ | ☐ | ☐ | |
+| G8 | CR-08 | Thư ký được nhập thêm một dịch vụ vào tuần chưa chốt (mã, tên, đơn giá, số lượng). Đơn giá chỉ áp cho dòng đó; số này cộng vào doanh thu và sản lượng của tuần | Công cụ 05/12 | ☐ | ☐ | ☐ | |
+| G9 | CR-09 | Số đã có trong file (chỉ tiêu, bệnh lý, BI-RADS, tuổi, lượt khám) được dùng trước; số nhập tay không ghi đè số trong file | Công cụ 05/12 | ☐ | ☐ | ☐ | |
 
 ## Xác nhận
 

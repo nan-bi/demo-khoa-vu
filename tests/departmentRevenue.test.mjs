@@ -23,7 +23,7 @@ test('All departments partition revenue once by each axis and include non-combo 
  assert.deepEqual((await runPythonData('department-revenue',{rows,config})).value,value);
 });
 test('Department aliases combine, missing tariffs remain unknown, PID repetition retains all services',async()=>{
- const own=[row(10,{ordering_dept:'Khoa Vú',performing_dept:'CDHA'}),row(11,{ordering_dept:'VU',performing_dept:'CDHA'}),row(12,{ordering_dept:'VU',performing_dept:'CDHA',price_mode:'TRONGGOI',package_id:'OTHER-PACK',package_allocation_vnd:null})];
+ const own=[row(10,{ordering_dept:'Khoa Một',performing_dept:'CDHA'}),row(11,{ordering_dept:'VU',performing_dept:'CDHA'}),row(12,{ordering_dept:'VU',performing_dept:'CDHA',price_mode:'TRONGGOI',package_id:'OTHER-PACK',package_allocation_vnd:null})];
  const value=departmentRevenue(own,config);assert.equal(value.byOrdering.length,1);assert.equal(value.revenue.knownRevenue,200);assert.equal(value.revenue.missingRecords,1);assert.equal(value.records,3);
  assert.deepEqual((await runPythonData('department-revenue',{rows:own,config})).value,value);
  const frozen=allRevenueSnapshot(own,config);own[0].unit_price_vnd=999;config.rates={};assert.equal(frozen.sourceRows[0].unit_price_vnd,100);assert.equal(frozen.revenue.knownRevenue,200);

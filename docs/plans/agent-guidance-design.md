@@ -4,7 +4,7 @@ Trạng thái: người dùng đã chốt cả hai vòng phỏng vấn; triển 
 
 ## Các quyết định người dùng đã chốt ở vòng 1
 
-- Áp dụng cho repo `VinMec-KhoaVu-Local-v8`. Đưa `AGENTS.md` vào Git để dùng chung. Hướng dẫn workspace cha trỏ vào repo; bàn giao phiên giữ cục bộ.
+- Áp dụng cho repo `Clinic-KhoaVu-Local-v8`. Đưa `AGENTS.md` vào Git để dùng chung. Hướng dẫn workspace cha trỏ vào repo; bàn giao phiên giữ cục bộ.
 - `AGENTS.md` là bản đồ: quy tắc bắt buộc, trình tự làm việc và điều kiện đọc từng tài liệu.
 - `PROJECT_CONTEXT.md` do BA sở hữu: mục tiêu, phạm vi, người dùng, quy tắc nghiệp vụ và tiêu chí nghiệm thu. Agent đề xuất thay đổi; BA quyết định nội dung nghiệp vụ.
 - `ARCHITECTURE.md` do người phụ trách kỹ thuật sở hữu: hiện trạng thành phần, ranh giới, luồng dữ liệu và ràng buộc kỹ thuật. Quyết định có đánh đổi đáng kể được xét theo tiêu chí ADR.
@@ -18,7 +18,7 @@ Trạng thái: người dùng đã chốt cả hai vòng phỏng vấn; triển 
 
 ## Khảo sát ban đầu trước triển khai · 03/12/2026
 
-- Repo Git nằm trong `D:\AI VIN\VinMec\VinMec-KhoaVu-Local-v8`; thư mục cha là workspace.
+- Repo Git nằm trong `D:\AI VIN\Clinic\Clinic-KhoaVu-Local-v8`; thư mục cha là workspace.
 - `git check-ignore -v AGENTS.md AI_HANDOFF.md` xác nhận cả hai đang bị ignore bởi `.gitignore`. Chưa sửa ignore.
 - Có `GLOSSARY.md`, `docs/adr/0001-python-single-source-of-truth-behind-node-gateway.md` và `docs/adr/0002-monorepo-with-browser-local-vu-voice-storage.md`. Chưa thấy `PROJECT_CONTEXT.md` hoặc `ARCHITECTURE.md` được Git theo dõi.
 - `package.json` có `test`, `test:python`, `test:all`, `build`; có `scripts/eval/check-dependencies.mjs`. Chưa thấy workflow CI được Git theo dõi. Chưa kiểm tra branch protection trên GitHub.

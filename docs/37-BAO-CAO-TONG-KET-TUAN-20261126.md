@@ -1,4 +1,4 @@
-# Báo Cáo Tổng Kết Tuần — Dự Án Dashboard & Speech-to-Text Khoa Vú (VinMec)
+# Báo Cáo Tổng Kết Tuần — Dự Án Dashboard & Speech-to-Text Khoa Một (Clinic)
 
 - **Kỳ báo cáo:** 19/11/2026 – 26/11/2026
 - **Kho mã nguồn:**
@@ -27,8 +27,8 @@
 - **Cảnh báo tin cậy thấp & So sánh tức thì:** Đặt ngưỡng `CONFIDENCE_THRESHOLD = 0.75` (`needs_review = true` nếu chưa có căn cứ hoặc điểm AI `< 75%`); bổ sung banner cảnh báo và cột **So sánh AI vs Nguồn** ngay cạnh cột **Xác nhận để học** trong `src/features/reports/RevenueAI.jsx`.
 
 ### 1.3. Lưu trữ bền vững & Sao lưu/Khôi phục toàn bộ dữ liệu (`12c3ab5`)
-- **Khắc phục giới hạn 5 MB của `localStorage`:** Bổ sung `src/features/reports/workspaceIdb.mjs` và nâng cấp `src/features/reports/reportStore.mjs` để tự động lưu dữ liệu lớn vào IndexedDB ở chế độ trình duyệt, song song với SQLite (`backend/data/vinmec.sqlite` hiện lưu 16.354 dòng / 51 lần nhập) ở chế độ máy chủ nội bộ.
-- **Tự động nhận diện kỳ dữ liệu & Sao lưu 1 chạm:** Thêm `src/features/reports/workspaceBackup.mjs` và nút **Sao lưu toàn bộ (`.khoavu.json`)** / **Khôi phục từ bản sao lưu** trong `src/main.jsx`; tự động chọn ngày dữ liệu mới nhất khi mở lại Dashboard.
+- **Khắc phục giới hạn 5 MB của `localStorage`:** Bổ sung `src/features/reports/workspaceIdb.mjs` và nâng cấp `src/features/reports/reportStore.mjs` để tự động lưu dữ liệu lớn vào IndexedDB ở chế độ trình duyệt, song song với SQLite (`backend/data/clinic.sqlite` hiện lưu 16.354 dòng / 51 lần nhập) ở chế độ máy chủ nội bộ.
+- **Tự động nhận diện kỳ dữ liệu & Sao lưu 1 chạm:** Thêm `src/features/reports/workspaceBackup.mjs` và nút **Sao lưu toàn bộ (`.clinic.json`)** / **Khôi phục từ bản sao lưu** trong `src/main.jsx`; tự động chọn ngày dữ liệu mới nhất khi mở lại Dashboard.
 
 ### 1.4. Bảo mật hệ thống, Tài liệu & Làm sạch mã nguồn (`0ee6993`, `00398fd`, `8fb09c5`, `1917884`)
 - Siết chặt bảo mật full-stack: CSP, rate limiting 2 lớp, chính sách mật khẩu NIST, vòng đời session và `SQLite secure_delete`.
@@ -51,4 +51,4 @@
 
 ## 3. Kế hoạch đề xuất tuần tới
 1. Thu thập 200–500 câu ghi âm thực tế (đã ẩn danh) của bác sĩ 3 miền qua `speech-training/` để chạy fine-tune LoRA bằng `scripts/finetune-phowhisper.py`.
-2. Thực nghiệm bấm giờ thao tác thư ký y khoa khi đông bệnh nhân với tính năng cảnh báo inline 1 chạm và xuất/nạp file `.khoavu.json` trên máy thực tế.
+2. Thực nghiệm bấm giờ thao tác thư ký y khoa khi đông bệnh nhân với tính năng cảnh báo inline 1 chạm và xuất/nạp file `.clinic.json` trên máy thực tế.

@@ -49,7 +49,7 @@ test('Scope selection still includes VU orders outbound, excludes inbound and un
  assert.deepEqual(selectRevenueRows(rows,config,'ORDERING_VU'),[rows[0]]);
 });
 test('Unavailable Python gives a visible error without changing the JavaScript result',async()=>{
- const before=revenueCalculation([retail],config);await assert.rejects(compareRevenue([retail],config,{python:'vinmec-python-does-not-exist'}),e=>e.status===503);
+ const before=revenueCalculation([retail],config);await assert.rejects(compareRevenue([retail],config,{python:'clinic-python-does-not-exist'}),e=>e.status===503);
  assert.deepEqual(revenueCalculation([retail],config),before);
 });
 test('Comparison API requires session/CSRF and does not mutate the workspace',async()=>{

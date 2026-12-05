@@ -5,7 +5,7 @@ Design rules (medical safety):
 - Never silently rewrite a clinical term if ambiguous. Only correct clear transcription
   artefacts (phonetic near-misses, ASCII/Unicode swaps, digit words, real-voice errors).
 - Lock and strip non-medical filler phrases & Whisper hallucinations so clinical reports
-  adhere to strict medical terminology (Khoa Vú & general medicine).
+  adhere to strict medical terminology (Khoa Một & general medicine).
 - Every substitution or locked phrase is logged to `corrections` / `blocked_terms`
   for physician review.
 - Do NOT change clinical negation words ("không thấy", "không có") or laterality.
@@ -94,7 +94,7 @@ _NORTHERN_RULES: list[tuple[re.Pattern, str]] = [
 # ---------------------------------------------------------------------------
 # 4. Real-voice & cross-specialty medical term corrections
 #    Derived directly from real recordings in 'speech data/' + standard
-#    Khoa Vú & general medical terminology.
+#    Khoa Một & general medical terminology.
 # ---------------------------------------------------------------------------
 _TERM_CORRECTIONS: list[tuple[re.Pattern, str]] = [
     # -- Breast density types (observed in t0 ho, t1 n) --
@@ -134,7 +134,7 @@ _TERM_CORRECTIONS: list[tuple[re.Pattern, str]] = [
     (re.compile(r'\bbởi\s+(đều|rõ)\b', re.I | re.U), r'bờ \1'),
     (re.compile(r'\b(thành|bờ)\s+nhãn\b', re.I | re.U), r'\1 nhẵn'),
 
-    # -- Pathology & general medical terms (Khoa Vú & Đa khoa) --
+    # -- Pathology & general medical terms (Khoa Một & Đa khoa) --
     (re.compile(r'\bsinh\s+ti(?:[eệ][tc]|ết)\b', re.I | re.UNICODE), 'sinh thiết'),
     (re.compile(r'\bgiai\s+ph[ẫẩ]u\b', re.I | re.U), 'giải phẫu'),
     (re.compile(r'\bchẩn\s+do[aá]n\b', re.I | re.U), 'chẩn đoán'),
@@ -265,7 +265,7 @@ def postprocess(text: str) -> dict:
             f"({accent_fired[accent_region]} chỉnh sửa). Soát lại trước khi lưu."
         )
 
-    # -- Step 4: medical term corrections (Khoa Vú + general medicine)
+    # -- Step 4: medical term corrections (Khoa Một + general medicine)
     for pattern, replacement in _TERM_CORRECTIONS:
         text = pattern.sub(lambda m, r=replacement: _sub_and_log(m, r, corrections), text)
 

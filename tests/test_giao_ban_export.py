@@ -58,21 +58,21 @@ def sample_giao_ban_payload():
             'upsaleMri': 2,
             'upsaleDhmVm': 4,
             'clinMatrixRows': [
-                {'doctor': 'Tiềm', 'slut': 2, 'mri': 1, 'mriScreen': 1, 'savm': 2, 'saelasto': 1, 'cem': 0},
+                {'doctor': 'Hai', 'slut': 2, 'mri': 1, 'mriScreen': 1, 'savm': 2, 'saelasto': 1, 'cem': 0},
                 {'doctor': 'Tổng', 'slut': 2, 'mri': 1, 'mriScreen': 1, 'savm': 2, 'saelasto': 1, 'cem': 0},
             ],
             'clinVisitRows': [
-                {'doctor': 'Tiềm', 'days': 5, 'visits': 22, 'revisits': 8},
-                {'doctor': 'Trang', 'days': 5, 'visits': 18, 'revisits': 4},
+                {'doctor': 'Hai', 'days': 5, 'visits': 22, 'revisits': 8},
+                {'doctor': 'Một', 'days': 5, 'visits': 18, 'revisits': 4},
             ],
             'clsSourceRows': [
-                {'source': 'PK Vú', 'sa2d1b': 4, 'sa2d2b': 30, 'sa3d': 2, 'sadhm': 2, 'savm': 2, 'xq2d1b': 1, 'xq2d2b': 10, 'xq3d1b': 0, 'xq3d2b': 2, 'cem': 0, 'mri': 4, 'other': 0, 'total': 57},
+                {'source': 'Khu vực Một', 'sa2d1b': 4, 'sa2d2b': 30, 'sa3d': 2, 'sadhm': 2, 'savm': 2, 'xq2d1b': 1, 'xq2d2b': 10, 'xq3d1b': 0, 'xq3d2b': 2, 'cem': 0, 'mri': 4, 'other': 0, 'total': 57},
                 {'source': 'SKTQ', 'sa2d1b': 0, 'sa2d2b': 24, 'sa3d': 0, 'sadhm': 0, 'savm': 0, 'xq2d1b': 0, 'xq2d2b': 5, 'xq3d1b': 0, 'xq3d2b': 0, 'cem': 0, 'mri': 1, 'other': 0, 'total': 30},
             ],
             'procedures': {'VAE': 1, 'VABB': 1, 'FNA': 1, 'CNB': 1, 'PHCN': 0},
             'cdhaRows': [
-                {'doctor': 'BS Thảo', 'us': 34, 'xq': 10, 'mri': 2, 'interv': 3},
-                {'doctor': 'BS Tôn', 'us': 30, 'xq': 8, 'mri': 3, 'interv': 1},
+                {'doctor': 'BS Sáu', 'us': 34, 'xq': 10, 'mri': 2, 'interv': 3},
+                {'doctor': 'BS Mười', 'us': 30, 'xq': 8, 'mri': 3, 'interv': 1},
             ],
         },
         'ops': {
@@ -81,7 +81,7 @@ def sample_giao_ban_payload():
             'br5Count': 1,
             'over40Count': 12,
             'specialtyConsultCount': 8,
-            'dutyRows': [{'date': '24/11/2026', 'shift': 'Ngày/đêm', 'doctor': 'BS Nghĩa', 'nurse': 'ĐD Diễm'}],
+            'dutyRows': [{'date': '24/11/2026', 'shift': 'Ngày/đêm', 'doctor': 'BS Ba', 'nurse': 'ĐD Mười Hai'}],
             'followUpPatients': [
                 {'slide': 13, 'info': 'BN giả lập 1 | PID: SYN-1', 'diagnosis': 'Theo dõi sau VABB'},
                 {'slide': 14, 'info': 'BN giả lập 2 | PID: SYN-2', 'diagnosis': 'Theo dõi sau VAE'},
@@ -89,10 +89,10 @@ def sample_giao_ban_payload():
                 {'slide': 16, 'info': 'BN giả lập 4 | PID: SYN-4', 'diagnosis': 'Ổn định'},
             ],
             'incident': 'Không ghi nhận sự cố chuyên môn trong kỳ.',
-            'trainingRows': [{'date': '28/11/2026', 'topic': 'Cập nhật BI-RADS', 'speaker': 'BS Ngọc', 'attendees': 'Toàn khoa'}],
-            'weeklySchedule': [{'location': 'TẦNG 3 TT VÚ', 'doctor': 'BS Tiềm', 'nurse': 'ĐD Diễm', 'admin': 'HC Nguyệt'}],
-            'lunchDuty': [{'dept': 'BS CĐHA', 't2': 'Thảo', 't3': 'Tuấn', 't4': 'Tôn', 't5': 'Thúy', 't6': 'Huệ'}],
-            'sktqSchedule': 'TẦNG 4 – TRUNG TÂM KSK 1',
+            'trainingRows': [{'date': '28/11/2026', 'topic': 'Cập nhật BI-RADS', 'speaker': 'BS Bảy', 'attendees': 'Toàn khoa'}],
+            'weeklySchedule': [{'location': 'KHU VỰC BA', 'doctor': 'BS Hai', 'nurse': 'ĐD Mười Hai', 'admin': 'HC Hai Mươi Hai'}],
+            'lunchDuty': [{'dept': 'BS CĐHA', 't2': 'Sáu', 't3': 'Mười Một', 't4': 'Mười', 't5': 'Tám', 't6': 'Chín'}],
+            'sktqSchedule': 'KHU VỰC MỘT',
             'todoNotes': 'Rà soát tiến độ chỉ tiêu doanh thu tuần.',
         },
     }
@@ -136,7 +136,7 @@ class GiaoBanExportTests(unittest.TestCase):
             for shape in slide.shapes
             if shape.has_text_frame
         )
-        self.assertIn('KHOA VÚ VMTC', all_text)
+        self.assertIn('KHOA MỘT', all_text)
         self.assertIn('2. DOANH THU & CHỈ TIÊU TUẦN', all_text)
         self.assertIn('7. TỔNG LƯỢT KHÁM & TỶ LỆ TÁI KHÁM', all_text)
         self.assertIn('22. VIỆC CẦN LÀM & KẾ HOẠCH TUẦN TỚI', all_text)

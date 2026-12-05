@@ -4,7 +4,7 @@ import {revenueChartRows,serviceGroupChartRows} from '../src/features/reports/do
 
 test('Service charts omit inpatient aggregate amounts and retain individual inpatient services',()=>{
  const lines=[
-  {code:'NOI-TRU-VU',name:'Điều trị Nội trú Khoa Vú',revenue:95000000,qty:1,type:'RETAIL'},
+  {code:'NOI-TRU-VU',name:'Điều trị Nội trú Khoa Một',revenue:95000000,qty:1,type:'RETAIL'},
   {code:'DK-NOI-TRU',name:'Doanh thu Nội trú',revenue:20000000,qty:1,type:'RETAIL'},
   {code:'PT',name:'Phẫu thuật nội trú',revenue:3000000,qty:1,type:'RETAIL'},
   {code:'SA',name:'Siêu âm vú',revenue:460000,qty:1,type:'RETAIL'}

@@ -1,3 +1,4 @@
+import {runtimeEnvironment} from '../shared/config/legacyCompatibility.mjs';
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -28,7 +29,7 @@ export function calculationInput(rows,config={}){
  });
  return {rows:clean,config:Object.fromEntries(['rates','serviceKinds','packageTypes'].filter(k=>config[k]!=null).map(k=>[k,config[k]]))};
 }
-export function runPythonData(action,payload,{python=process.env.VINMEC_PYTHON||(existsSync(bundled)?bundled:'python'),timeout=120000,maxBodyBytes=256*1024*1024,maxOutputBytes=256*1024*1024}={}){
+export function runPythonData(action,payload,{python=runtimeEnvironment('PYTHON')||(existsSync(bundled)?bundled:'python'),timeout=120000,maxBodyBytes=256*1024*1024,maxOutputBytes=256*1024*1024}={}){
  if(!payload||typeof payload!=='object'||Array.isArray(payload))return Promise.reject(fail(400,'Cấu trúc tác vụ không hợp lệ.'));
  for(const rows of [payload.rows,payload.state?.rows,payload.current?.rows,payload.loaded?.rows])if(rows!=null&&(!Array.isArray(rows)||rows.length>100000))return Promise.reject(fail(400,'Tối đa 100.000 dòng mỗi tác vụ.'));
  const body=JSON.stringify({action,payload});if(Buffer.byteLength(body)>maxBodyBytes)return Promise.reject(fail(413,'Tác vụ Python vượt giới hạn dung lượng.'));
@@ -39,7 +40,7 @@ export function runPythonData(action,payload,{python=process.env.VINMEC_PYTHON||
   const chunks=[];let size=0,done=false;
   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);running--;const next=queue.shift();if(next)next();if(error){child.kill();reject(error);}else resolve({...value,totalMs:Math.round((performance.now()-started)*1000)/1000});};
   const timer=setTimeout(()=>finish(fail(503,'Python xử lý quá thời gian; dữ liệu chưa được lưu.')),timeout);
-  child.on('error',()=>finish(fail(503,'Chưa mở được Python. Chạy CAI-DAT-DU-LIEU-PYTHON.cmd hoặc đặt VINMEC_PYTHON.')));
+  child.on('error',()=>finish(fail(503,'Chưa mở được Python. Chạy CAI-DAT-DU-LIEU-PYTHON.cmd hoặc đặt CLINIC_PYTHON.')));
   child.stdin.on('error',()=>finish(fail(503,'Chưa gửi được dữ liệu đến Python.')));
   child.stdout.on('data',chunk=>{size+=chunk.length;if(size>maxOutputBytes)finish(fail(413,'Kết quả Python vượt giới hạn.'));else chunks.push(chunk);});
   child.stderr.resume();

@@ -126,7 +126,7 @@ def template_report(options):
     outbound = [r for r in rows if department(r.get('ordering_dept')) == 'VU' and department(r.get('performing_dept')) and department(r.get('performing_dept')) != 'VU']
     if not detail:
         section('CÁC CHỈ ĐỊNH KHÁC ĐÃ HOÀN THÀNH', ['TÊN BÁC SĨ', 'MÃ DỊCH VỤ', 'TÊN DỊCH VỤ', 'SỐ LƯỢNG', 'GIÁ (VND)', 'THÀNH TIỀN (VND)', 'KHOA THỰC HIỆN'],
-                [[doctor(r, 'clinical'), r['service_code'], r.get('service_name'), number(r['completed_qty']), number(r['unit_price_vnd']), number(r['completed_gross_vnd']), r.get('performing_dept')] for r in outbound], 'Vú chỉ định, khoa khác làm. Các dòng này đã có trong bảng chính, không cộng lần nữa.')
+                [[doctor(r, 'clinical'), r['service_code'], r.get('service_name'), number(r['completed_qty']), number(r['unit_price_vnd']), number(r['completed_gross_vnd']), r.get('performing_dept')] for r in outbound], 'Khoa Một chỉ định, khoa khác làm. Các dòng này đã có trong bảng chính, không cộng lần nữa.')
         blood = [r for r in rows if r.get('specimen_type') in ['BLOOD', 'MAU']]
         section('XÉT NGHIỆM MÁU', ['STT', 'PID', 'TÊN DỊCH VỤ', 'SỐ LƯỢNG', 'GIÁ (VND)', 'THÀNH TIỀN (VND)'],
                 [[i + 1, r.get('patient_id'), r.get('service_name'), number(r['completed_qty']), number(r['unit_price_vnd']), number(r['completed_gross_vnd'])] for i, r in enumerate(blood)], 'Chỉ nhận specimen_type = BLOOD / MAU. Không suy xét nghiệm máu từ tên nhóm Xét nghiệm hỗ trợ.', 5)
@@ -142,8 +142,8 @@ def template_report(options):
             age_known = bool(xray) and all(type(r.get('patient_age')) in (int, float) and math.isfinite(r['patient_age']) for r in xray)
             daily.append([i + 1, day, len({r.get('visit_id') for r in ultrasound}), None, None, None, None,
                           len({r.get('visit_id') for r in xray}), len({r.get('visit_id') for r in xray if r['patient_age'] > 40}) if age_known else None])
-        section('SIÊU ÂM TẦNG 4 VÀ TẦNG 7', ['STT', 'NGÀY', 'LƯỢT SIÊU ÂM', 'PR2', 'PR3', 'PR4', 'PR5', 'LƯỢT CHỤP XQ', 'XQ >40'], daily,
-                'Lượt = distinct visit_id trong ngày. Chưa có ánh xạ tầng và PR2–PR5 nên để trống; XQ >40 chỉ tính nếu đủ patient_age.', 4)
+        section('SIÊU ÂM KHU VỰC MỘT VÀ HAI', ['STT', 'NGÀY', 'LƯỢT SIÊU ÂM', 'PR2', 'PR3', 'PR4', 'PR5', 'LƯỢT CHỤP XQ', 'XQ >40'], daily,
+                'Lượt = distinct visit_id trong ngày. Chưa có ánh xạ khu vực và PR2–PR5 nên để trống; XQ >40 chỉ tính nếu đủ patient_age.', 4)
         costs = [[i + 1, business_date(r.get('completed_at')), f"{r.get('patient_id')} / {r.get('visit_id')}", number(r['completed_gross_vnd']), known_money(r.get('drug_cost_vnd')), known_money(r.get('material_cost_vnd')), number(r['unit_price_vnd']), r.get('order_id')] for i, r in enumerate(rows)]
         section('DOANH THU VÀ CHI PHÍ DỊCH VỤ', ['STT', 'NGÀY/THÁNG/NĂM', 'PID/VISIT', 'DOANH THU TRƯỚC GIẢM', 'DƯỢC (VND)', 'VTTH (VND)', 'GIÁ (VND)', 'MÃ CHỈ ĐỊNH'], costs,
                 'Mỗi dòng là một chỉ định; cùng lượt có thể có nhiều dòng. Chi phí thiếu để trống, không tự trừ chi phí thành lợi nhuận.', 5)
@@ -341,13 +341,13 @@ def giao_ban_workbook(payload):
     vu = perf.get('vu') or {}
     other = perf.get('other') or {}
     summary_rows = [
-        ['BÁO CÁO GIAO BAN KHOA VÚ VMTC', range_label],
+        ['BÁO CÁO GIAO BAN KHOA MỘT', range_label],
         [],
         ['CHỈ TIÊU DOANH THU', 'GIÁ TRỊ (VND)', 'SO SÁNH'],
         ['Chỉ tiêu tuần', computed.get('target', 0), f"{computed.get('pctTarget', 0)}%"],
         ['TB tuần 6 tháng đầu năm', computed.get('baseline', 0), f"{computed.get('pctBaseline', 0)}%"],
         ['Doanh thu thực đạt', computed.get('totalGross', 0), f"{period_agg.get('qty') or 0} dịch vụ"],
-        ['Khoa Vú trực tiếp thực hiện', vu.get('gross') or 0, f"{vu.get('qty') or 0} dịch vụ"],
+        ['Khoa Một trực tiếp thực hiện', vu.get('gross') or 0, f"{vu.get('qty') or 0} dịch vụ"],
         ['Các khoa khác thực hiện', other.get('gross') or 0, f"{other.get('qty') or 0} dịch vụ"],
         [],
         ['TÌNH HÌNH CHUNG', 'SỐ LƯỢNG'],

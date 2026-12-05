@@ -159,8 +159,8 @@ def extract_dept_summary_stream(table, filename, sheet_name, digest, ingested_at
         if not base6m_val or base6m_val <= 0:
             base6m_val = 585951547 * (4 if granularity == 'month' else 1)
         components = [
-            ('DK-NGOAI-TRU', 'Doanh thu Ngoại trú PK Vú (Luồng Quản trị Khoa)', dt_out, 'VU', 'VU'),
-            ('DK-NOI-TRU', 'Doanh thu Nội trú Khoa Vú (Luồng Quản trị Khoa)', dt_inp, 'VU', 'VU'),
+            ('DK-NGOAI-TRU', 'Doanh thu Ngoại trú Khu vực Một (Luồng Quản trị Khoa)', dt_out, 'VU', 'VU'),
+            ('DK-NOI-TRU', 'Doanh thu Nội trú Khoa Một (Luồng Quản trị Khoa)', dt_inp, 'VU', 'VU'),
             ('DK-SKTQ', 'Doanh thu Khám SKTQ (Luồng Quản trị Khoa)', dt_sktq, 'KSKTQ', 'CDHA'),
             ('DK-UPSALE', 'Doanh thu UpSale KSKTQ (Luồng Quản trị Khoa)', dt_upsale, 'VU', 'CDHA'),
             ('DK-CK-KHAC', 'Doanh thu Chuyên khoa khác (Luồng Quản trị Khoa)', dt_ck, 'VU', 'CDHA'),

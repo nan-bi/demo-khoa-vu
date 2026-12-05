@@ -1,6 +1,6 @@
-# Plan to reorganize the VinMec Khoa Vu codebase
+# Plan to reorganize the Clinic Khoa Một codebase
 
-This plan breaks the reorganization of `VinMec-KhoaVu-Local-v8` into nine small GitHub Issues and PRs. Each PR makes one verifiable change, ends with passing unit, live, and performance checks, and does not touch files outside its scope. Domain vocabulary lives in [GLOSSARY.md](../../GLOSSARY.md), and the two structural decisions live in [ADR 0001](../adr/0001-python-single-source-of-truth-behind-node-gateway.md) and [ADR 0002](../adr/0002-monorepo-with-browser-local-vu-voice-storage.md).
+This plan breaks the reorganization of `Clinic-KhoaVu-Local-v8` into nine small GitHub Issues and PRs. Each PR makes one verifiable change, ends with passing unit, live, and performance checks, and does not touch files outside its scope. Domain vocabulary lives in [GLOSSARY.md](../../GLOSSARY.md), and the two structural decisions live in [ADR 0001](../adr/0001-python-single-source-of-truth-behind-node-gateway.md) and [ADR 0002](../adr/0002-monorepo-with-browser-local-vu-voice-storage.md).
 
 ## Landing order and dependency graph
 
@@ -62,7 +62,7 @@ ISSUE-01 (foundation: .gitignore + WIP commit + trunk baseline)
 ### Verification
 
 - [x] **Unit.** `npm test` (`297/297` pass), `.\.speech-venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` (`92/92` pass), and `git diff --check` (exit `0`).
-- [x] **Live.** Verified running backend `http://127.0.0.1:4180/api/health` returned HTTP `200` with `{"service":"vinmec-internal-backend","status":"ok","version":1,"setupRequired":false}`.
+- [x] **Live.** Verified running backend `http://127.0.0.1:4180/api/health` returned HTTP `200` with `{"service":"clinic-internal-backend","status":"ok","version":1,"setupRequired":false}`.
 - [x] **Perf.** Recorded trunk baseline from 1 run after final edit: `npm test` `43.36s` (`44.09s` wall), Python `unittest` `2.45s` (`3.36s` wall), `npm run build` `19.43s` (`20.85s` wall), `dist/` total `281,100,262` bytes (~268.08 MiB), `dist/assets/main-CxkX4WWE.js` `1,709.00 kB` (`193.86 kB` gzip).
 
 ---
@@ -227,7 +227,7 @@ ISSUE-01 (foundation: .gitignore + WIP commit + trunk baseline)
 ### Verification
 
 - [x] **Unit.** Run `npm run test:all` (`229/229` Node in `33.96s` + `87/87` Python in `2.255s`, total `38.15s`), `npm run build` (`12.16s`, `dist/assets/main-DWJeYEEG.js` `352.49 kB`), and `node scripts/eval/check-dependencies.mjs` (`{"ok":true,"violations":[]}`).
-- [x] **Live.** Start `node scripts/runtime/start-dashboard-speech.mjs` (isolated temp `VINMEC_DB`), upload a synthetic `.xlsx` file in the dashboard import panel via headless Brave (`200` on `/api/data/ingest` + `/api/data/prepare-import`, `0` page errors), and run `/api/calculation/compare` (`200`, `match: true` on `1200` rows).
+- [x] **Live.** Start `node scripts/runtime/start-dashboard-speech.mjs` (isolated temp `CLINIC_DB`), upload a synthetic `.xlsx` file in the dashboard import panel via headless Brave (`200` on `/api/data/ingest` + `/api/data/prepare-import`, `0` page errors), and run `/api/calculation/compare` (`200`, `match: true` on `1200` rows).
 - [x] **Perf.** Measure `/api/data/prepare-import` latency on the 1,200-row V2 workbook (`433.45 ms` HTTP median, `174.555 ms` Python compute median across 5 runs).
 
 ---
@@ -261,7 +261,7 @@ ISSUE-01 (foundation: .gitignore + WIP commit + trunk baseline)
 ### Verification
 
 - [x] **Unit.** Run `node scripts/eval/check-dependencies.mjs` (`ok: true`), `npm run test:all` (Node `230/230`, Python `87/87`), `npm run audit` (`passed: true`), and `npm run build`; all pass with `0` broken imports across `141` JS/JSX/MJS files.
-- [x] **Live.** Open the Giao Ban report tab in the live dashboard (`:4180`, isolated temp `VINMEC_DB`), export both Excel (`BAO_CAO_GIAO_BAN_KHOA_VU_02_12_2026.xlsx`, `6` non-empty sheets) and PowerPoint (`BAO_CAO_GIAO_BAN_KHOA_VU_02_12_2026.pptx`, `21` XML slides covering numbered sections `1..22` with Slides 7 & 8 combined on slide 7 per original layout) using the UI buttons in headless Brave (`0` page errors).
+- [x] **Live.** Open the Giao Ban report tab in the live dashboard (`:4180`, isolated temp `CLINIC_DB`), export both Excel (`BAO_CAO_GIAO_BAN_KHOA_VU_02_12_2026.xlsx`, `6` non-empty sheets) and PowerPoint (`BAO_CAO_GIAO_BAN_KHOA_VU_02_12_2026.pptx`, `21` XML slides covering numbered sections `1..22` with Slides 7 & 8 combined on slide 7 per original layout) using the UI buttons in headless Brave (`0` page errors).
 - [x] **Perf.** Measure `vite build` duration (`11.74s` vs `12.16s` in `ISSUE-06`) and `dist/assets/main-*.js` size (`342.71 kB` / `88.57 kB` gzip vs `352.49 kB` / `91.53 kB` gzip in `ISSUE-06`, `-9.78 kB` via lazy `standardGiaoBanExport` chunk).
 
 ---
@@ -324,17 +324,17 @@ ISSUE-01 (foundation: .gitignore + WIP commit + trunk baseline)
 ### Verification
 
 - [x] **Unit.** Ran `npm run test:all` (Node `228/228` + Python `93/93` in `3.132s` including `tests/test_giao_ban_export.py`), `npm run audit` (`passed: true`, `2,700` rows, `182` comparisons, `0%` error), `node scripts/eval/audit-revenue.mjs` (`104` checks, `passed: true`), `check-dependencies.mjs` (`ok: true`, `0` violations, enforcing `0` `xlsx`/`pptxgenjs`/`jszip` imports in `src/`), and `npm run build` (`3,093` modules in `13.96s`); verified Python export tests validate `21` XML slides covering sections `1..22`, all `6` sheet names, formula-injection escaping, and `0` `<f>` formula elements (`rawNumbersNoFormulas`).
-- [x] **Live.** Triggered Excel and PowerPoint downloads from the live Giao Ban page via Brave headless Playwright on an isolated SQLite workspace (`BAO_CAO_GIAO_BAN_KHOA_VU_02_12_2026.xlsx`: `7,871` bytes, `6` sheets with `14, 8, 7, 4, 2, 11` non-empty rows matching `ISSUE-07`, `hasFormulas: false`; `BAO_CAO_GIAO_BAN_KHOA_VU_02_12_2026.pptx`: `64,424` bytes, `21` XML slides numbered `1..22`, `13` editable `<a:tbl>` tables, intact Vietnamese UTF-8 `KHOA VÚ VMTC` headers; plus `BANG_DU_LIEU_2026-12-02.xlsx` table export) with `0` `pageErrors` and `0` authenticated HTTP errors.
+- [x] **Live.** Triggered Excel and PowerPoint downloads from the live Giao Ban page via Brave headless Playwright on an isolated SQLite workspace (`BAO_CAO_GIAO_BAN_KHOA_VU_02_12_2026.xlsx`: `7,871` bytes, `6` sheets with `14, 8, 7, 4, 2, 11` non-empty rows matching `ISSUE-07`, `hasFormulas: false`; `BAO_CAO_GIAO_BAN_KHOA_VU_02_12_2026.pptx`: `64,424` bytes, `21` XML slides numbered `1..22`, `13` editable `<a:tbl>` tables, intact Vietnamese UTF-8 `KHOA MỘT` headers; plus `BANG_DU_LIEU_2026-12-02.xlsx` table export) with `0` `pageErrors` and `0` authenticated HTTP errors.
 - [x] **Perf.** Measured `dist/` after `npm run build`: `3,652,853` bytes (`3.48 MB`, `15` files total, `< 8 MB` target, down from `4.37 MB` / `18` files in `ISSUE-03`); `powerpoint` (`373.57 kB`), `excel` (`492.33 kB`), and `standardGiaoBanExport` (`11.39 kB`) JS chunks are completely gone (`-877.29 kB` minified JS removed). Export latency (5 runs): Giao Ban `.xlsx` HTTP median `631.60 ms` (`p95 669.86 ms`, Python compute `205.28 ms`), Giao Ban `.pptx` HTTP median `1,778.15 ms` (`p95 1,892.49 ms`, Python compute `1,321.33 ms`).
 
 ---
 
-## Appendix: Manual workspace cleanup outside Git (`d:\AI VIN\VinMec`)
+## Appendix: Manual workspace cleanup outside Git (`d:\AI VIN\Clinic`)
 
-Because the parent folder `d:\AI VIN\VinMec` is not a Git repository and no code in `VinMec-KhoaVu-Local-v8` imports it, handle it manually outside GitHub Issues after `ISSUE-01` lands.
+Because the parent folder `d:\AI VIN\Clinic` is not a Git repository and no code in `Clinic-KhoaVu-Local-v8` imports it, handle it manually outside GitHub Issues after `ISSUE-01` lands.
 
-- [ ] Move old snapshots and archives (`backup_DATA_KHOAVU/`, `data_gialap/`, `data_gialap_test_moi/`, `data_hoan_chinh_20261109/`, `data_so_lieu_theo_bao_cao/`, `speech_data_phong_sieu_am/`, `VinMec-KhoaVu-Local-v8.zip`, `VinMec-KhoaVu-Local-v9.zip`, `VINMEC_DATA_DAY_DU_20261109.zip`) into `d:\AI VIN\VinMec\archive\`.
-- [ ] Move the 6 standalone root `.py` scripts, `service_weights.json`, `part2_source.txt`, `daotao2710.txt`, and `WORKFLOW.md` into `d:\AI VIN\VinMec\archive\legacy-scripts\`.
-- [ ] Move the 9 standalone `.docx`, `.pdf`, and `.pptx` report documents into `d:\AI VIN\VinMec\reports\` (outside the code folder).
-- [ ] Delete the empty `d:\AI VIN\VinMec\bao_cao_tiep_nhan\` folder.
-- [ ] Keep active workspace config (`AGENTS.md`, `AI-START-HERE.md`, `AI_HANDOFF.md`, `CLAUDE.md`, `GEMINI.md`, `VinMec-AI.code-workspace`, `.github/`, `ai-api-setup/`, `skills-setup/`, `video-setup/`) in `d:\AI VIN\VinMec\`.
+- [ ] Move old snapshots and archives (`backup_DATA_KHOAVU/`, `data_gialap/`, `data_gialap_test_moi/`, `data_hoan_chinh_20261109/`, `data_so_lieu_theo_bao_cao/`, `speech_data_phong_sieu_am/`, `Clinic-KhoaVu-Local-v8.zip`, `Clinic-KhoaVu-Local-v9.zip`, `CLINIC_DATA_DAY_DU_20261109.zip`) into `d:\AI VIN\Clinic\archive\`.
+- [ ] Move the 6 standalone root `.py` scripts, `service_weights.json`, `part2_source.txt`, `daotao2710.txt`, and `WORKFLOW.md` into `d:\AI VIN\Clinic\archive\legacy-scripts\`.
+- [ ] Move the 9 standalone `.docx`, `.pdf`, and `.pptx` report documents into `d:\AI VIN\Clinic\reports\` (outside the code folder).
+- [ ] Delete the empty `d:\AI VIN\Clinic\bao_cao_tiep_nhan\` folder.
+- [ ] Keep active workspace config (`AGENTS.md`, `AI-START-HERE.md`, `AI_HANDOFF.md`, `CLAUDE.md`, `GEMINI.md`, `Clinic-AI.code-workspace`, `.github/`, `ai-api-setup/`, `skills-setup/`, `video-setup/`) in `d:\AI VIN\Clinic\`.

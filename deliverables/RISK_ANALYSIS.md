@@ -17,7 +17,7 @@
 | R07 | Thư ký không tự cài, chạy được (Node, Python, build, 3 cổng); CNTT không cho cài | 4 | 3 | 12 | Đóng gói một lệnh chạy; trình bày song song khuyến nghị làm ngay trong Excel (BUSINESS_PROCESS §1.4) | Tech Lead | 27/11 |
 | R16 | Bộ dữ liệu giả không giống lời đọc thật (giọng người thân, mẫu do nhóm soạn) → số đo đẹp hơn thực tế | 4 | 3 | 12 | Mentor duyệt mẫu; đa dạng người đọc, tốc độ, nhiễu; chia test theo người đọc; báo cáo rõ giới hạn | Cả nhóm | 26/11 |
 | R20 | Tệp sao lưu một chạm (26/11) chứa toàn bộ kho gồm PID, họ tên, ngày sinh ở dạng đọc được → lộ dữ liệu nếu lưu hoặc gửi sai chỗ khi đã dùng dữ liệu thật | 2 | 5 | 10 | Giai đoạn này chỉ dùng dữ liệu giả lập (quy định hiện hành); trước khi nhận dữ liệu thật, nhóm thống nhất nơi lưu tệp sao lưu (GAP C3) | Tech Lead | Trước khi nhận dữ liệu thật |
-| R01 | Speech trùng một phần với một hệ thống speech-to-text đã có trong bệnh viện → bị hỏi giá trị riêng của nhóm | 3 | 3 | 9 | Định vị rõ: tiếng Việt chuyên khoa vú, sửa trên mẫu bình thường, chạy local, cảnh báo bên vú. Không nêu song ngữ là điểm khác biệt (hệ thống đã có hỗ trợ tiếng Anh theo mô tả, cần đối chiếu). Đối chiếu hệ thống đó thực tế làm được gì để chốt điểm khác biệt (BC 18/11 §6–§7) | PM/BA | 25/11 |
+| R01 | Speech trùng một phần với một hệ thống speech-to-text đã có trong bệnh viện → bị hỏi giá trị riêng của nhóm | 3 | 3 | 9 | Định vị rõ: tiếng Việt chuyên khoa mẫu, sửa trên mẫu bình thường, chạy local, cảnh báo bên vú. Không nêu song ngữ là điểm khác biệt (hệ thống đã có hỗ trợ tiếng Anh theo mô tả, cần đối chiếu). Đối chiếu hệ thống đó thực tế làm được gì để chốt điểm khác biệt (BC 18/11 §6–§7) | PM/BA | 25/11 |
 | R09 | Trùng với công cụ sắp có: quick text trên OH, hệ thống speech-to-text đã có trong bệnh viện, các đề tài giọng nói / điều phối luồng khám của nhóm khác trong chương trình | 3 | 3 | 9 | Đối chiếu tính năng hệ thống đã có; hỏi CNTT lộ trình quick text; định vị speech là bản nháp local, bổ trợ quick text | PM/BA | 25/11 |
 | R10 | Lệch nguồn Report/OH là do khác đơn vị đếm, không phải lỗi → công cụ báo lỗi sai | 3 | 3 | 9 | Bảng đối chiếu có cột lý do và đơn vị; không tự chọn nguồn thắng | Tech Lead | 27/11 |
 | R13 | Mốc thời gian prototype khác báo cáo ("chưa làm bản thử") → mất tin cậy với mentor | 3 | 3 | 9 | Trình bày trung thực mốc 31/10, 11/11, 15/11 trong báo cáo tuần 3 | PM/BA | 19/11 |
@@ -41,6 +41,6 @@ Các ghi nhận khác về quy trình và bảo mật dữ liệu tại khoa đ�
 
 | Tình huống | Hành động |
 |---|---|
-| Chương trình yêu cầu thu hẹp speech vì trùng | Họp mentor trong 48 giờ; giữ phần khác biệt (chuyên khoa vú, sửa trên mẫu bình thường, cảnh báo bên vú, local) |
+| Chương trình yêu cầu thu hẹp speech vì trùng | Họp mentor trong 48 giờ; giữ phần khác biệt (chuyên khoa mẫu, sửa trên mẫu bình thường, cảnh báo bên vú, local) |
 | Phát hiện số sai trên PPT đã xuất | Đánh dấu snapshot lỗi, ghi lý do, không xoá; xuất lại từ snapshot mới |
 | Lỗi bên vú trong thử speech | Dừng thử, báo bác sĩ phụ trách, ghi vào bảng failure case, sửa cảnh báo trước khi thử lại |

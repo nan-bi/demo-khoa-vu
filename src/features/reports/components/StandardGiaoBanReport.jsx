@@ -74,8 +74,8 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
  return <section className="panel" style={{marginTop:16}}>
   <div className="panel-head">
    <div>
-    <div className="eyebrow">MẪU GIAO BAN CHUẨN CỐ ĐỊNH · KHOA VÚ VMTC (22 SLIDE)</div>
-    <h2>Giao ban Khoa Vú VMTC · Kỳ {rangeLabel}</h2>
+    <div className="eyebrow">MẪU GIAO BAN CHUẨN CỐ ĐỊNH · KHOA MỘT (22 SLIDE)</div>
+    <h2>Giao ban Khoa Một · Kỳ {rangeLabel}</h2>
    </div>
    <Space wrap>
     <Button type="primary" icon={<FilePptOutlined/>} onClick={()=>openExportPrompt('pptx')}>Xuất PowerPoint Giao Ban Chuẩn (22 Slide)</Button>
@@ -88,7 +88,7 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
   <div className="mutedbox" style={{marginTop:12,display:'flex',flexWrap:'wrap',gap:16,alignItems:'center',justifyContent:'space-between'}}>
    <div>
     <b>Cấu hình Chỉ tiêu theo Giai đoạn Năm ({activeYear}) & Công thức 4 nguồn doanh thu chuẩn Excel</b>
-    <div className="subtle">Tổng doanh thu = Ngoại trú PK Vú & UpSale ({money(computed.outpatientGross)} đ) + KSKTQ Tầng 4&7 ({money(computed.ksktqGross)} đ) + Nội trú ({money(computed.inpatientGross)} đ) + CK khác ({money(computed.otherDeptGross)} đ).</div>
+    <div className="subtle">Tổng doanh thu = Ngoại trú Khu vực Một & UpSale ({money(computed.outpatientGross)} đ) + KSKTQ Khu vực Một & Hai ({money(computed.ksktqGross)} đ) + Nội trú ({money(computed.inpatientGross)} đ) + CK khác ({money(computed.otherDeptGross)} đ).</div>
    </div>
    <Space wrap>
     <span>Năm chỉ tiêu:</span>
@@ -145,17 +145,17 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
    </div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(210px, 1fr))',gap:12}}>
     <div>
-     <div className="subtle">1. Ngoại trú PK Vú & UpSale (VND)</div>
+     <div className="subtle">1. Ngoại trú Khu vực Một & UpSale (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.outpatientGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({outpatientGross:val,totalGross:val+computed.ksktqGross+computed.inpatientGross+computed.otherDeptGross});}}/>
     </div>
     <div>
-     <div className="subtle">2. Gói KSKTQ Tầng 4 & 7 tầng (VND)</div>
+     <div className="subtle">2. Gói KSKTQ Khu vực Một & Hai (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.ksktqGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({ksktqGross:val,totalGross:computed.outpatientGross+val+computed.inpatientGross+computed.otherDeptGross});}}/>
     </div>
     <div>
-     <div className="subtle">3. Điều trị Nội trú Khoa Vú (VND)</div>
+     <div className="subtle">3. Điều trị Nội trú Khoa Một (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.inpatientGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({inpatientGross:val,totalGross:computed.outpatientGross+computed.ksktqGross+val+computed.otherDeptGross});}}/>
     </div>
@@ -242,17 +242,17 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
    <div style={{marginBottom:8}}><b style={{fontSize:13,color:'#74445b'}}>BƯỚC 2 · KIỂM TRA & XÁC NHẬN DOANH THU THỰC ĐẠT TRONG KỲ ({rangeLabel})</b></div>
    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
     <div>
-     <div className="subtle">1. Ngoại trú PK Vú & UpSale (VND)</div>
+     <div className="subtle">1. Ngoại trú Khu vực Một & UpSale (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.outpatientGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({outpatientGross:val,totalGross:val+computed.ksktqGross+computed.inpatientGross+computed.otherDeptGross});}}/>
     </div>
     <div>
-     <div className="subtle">2. Gói KSKTQ Tầng 4 & 7 tầng (VND)</div>
+     <div className="subtle">2. Gói KSKTQ Khu vực Một & Hai (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.ksktqGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({ksktqGross:val,totalGross:computed.outpatientGross+val+computed.inpatientGross+computed.otherDeptGross});}}/>
     </div>
     <div>
-     <div className="subtle">3. Điều trị Nội trú Khoa Vú (VND)</div>
+     <div className="subtle">3. Điều trị Nội trú Khoa Một (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.inpatientGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({inpatientGross:val,totalGross:computed.outpatientGross+computed.ksktqGross+val+computed.otherDeptGross});}}/>
     </div>
@@ -348,7 +348,7 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
      label:'Slide 9–11: Cận lâm sàng, Phẫu thuật Can thiệp & BS CĐHA',
      children:<div style={{display:'grid',gap:16}}>
       <div>
-       <h3>Slide 9 · Cận lâm sàng theo nguồn (PK Vú · CK Khác · SKTQ)</h3>
+       <h3>Slide 9 · Cận lâm sàng theo nguồn (Khu vực Một · CK Khác · SKTQ)</h3>
        <Table
         size="small"
         rowKey="source"

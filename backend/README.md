@@ -1,4 +1,4 @@
-# Backend nội bộ — Dashboard Khoa Vú v8
+# Backend nội bộ — Dashboard Khoa Một v8
 
 Node.js **22.14 trở lên**, Python **3.12**, SQLite tích hợp trong Node. Cài thư viện dữ liệu bằng `CAI-DAT-DU-LIEU-PYTHON.cmd`; không cần máy chủ cơ sở dữ liệu riêng. Không có lời gọi AI/cloud/HIS hoặc API bên ngoài. Các đường dẫn `/api/...` là giao tiếp nội bộ giữa dashboard và máy chủ này.
 
@@ -42,7 +42,7 @@ Dashboard ở chế độ backend lưu kho báo cáo, chỉnh sửa, cấu hình
 | reviewer | Có | Không | Không | Có | Không |
 | viewer | Có | Không | Không | Không | Không |
 
-Quyền đọc hiện áp dụng toàn bộ kho chung của Khoa Vú, **chưa giới hạn theo từng phòng hoặc từng bệnh nhân**. Admin có thể đổi góc nhìn vai trò trên giao diện; server vẫn kiểm tra tài khoản thực. Người dùng khác không đổi vai trò qua dropdown. Có thể quản lý danh sách/tạo tài khoản qua lệnh CLI; chưa có trang quản trị tài khoản riêng.
+Quyền đọc hiện áp dụng toàn bộ kho chung của Khoa Một, **chưa giới hạn theo từng phòng hoặc từng bệnh nhân**. Admin có thể đổi góc nhìn vai trò trên giao diện; server vẫn kiểm tra tài khoản thực. Người dùng khác không đổi vai trò qua dropdown. Có thể quản lý danh sách/tạo tài khoản qua lệnh CLI; chưa có trang quản trị tài khoản riêng.
 
 ## Cấu trúc
 
@@ -105,32 +105,32 @@ node backend/manage.mjs users
 node backend/manage.mjs audit 50
 
 # Sao lưu cơ sở dữ liệu an toàn (VACUUM INTO)
-node backend/manage.mjs backup "D:/VinMecBackup/vinmec-backup.sqlite"
+node backend/manage.mjs backup "D:/ClinicBackup/clinic-backup.sqlite"
 ```
 
 ## Sao lưu và khôi phục
 
-Cơ sở dữ liệu mặc định: `backend/data/vinmec.sqlite`. Không xóa file `.sqlite-wal` khi máy chủ đang chạy.
+Cơ sở dữ liệu mặc định: `backend/data/clinic.sqlite`. Không xóa file `.sqlite-wal` khi máy chủ đang chạy.
 
 Tạo bản sao nhất quán bằng lệnh sau, chọn đường dẫn file mới trong thư mục đã có:
 
 ```powershell
-node backend/manage.mjs backup "D:/VinMecBackup/vinmec-2026-11-12.sqlite"
+node backend/manage.mjs backup "D:/ClinicBackup/clinic-2026-11-12.sqlite"
 ```
 
-Lệnh dùng SQLite `VACUUM INTO`, không sao chép thô database đang ghi, và từ chối ghi đè file đã tồn tại. Bản sao có cả tài khoản, nhãn và lịch sử, cần được bảo quản như dữ liệu gốc. Thử mở bản sao bằng `VINMEC_DB` ở một máy chủ kiểm thử. Để khôi phục, dừng máy chủ rồi cấu hình đường dẫn tới bản sao; không ghi đè database đang mở.
+Lệnh dùng SQLite `VACUUM INTO`, không sao chép thô database đang ghi, và từ chối ghi đè file đã tồn tại. Bản sao có cả tài khoản, nhãn và lịch sử, cần được bảo quản như dữ liệu gốc. Thử mở bản sao bằng `CLINIC_DB` ở một máy chủ kiểm thử. Để khôi phục, dừng máy chủ rồi cấu hình đường dẫn tới bản sao; không ghi đè database đang mở.
 
 ## Cấu hình triển khai nội bộ
 
 `.env.example` chỉ là tài liệu tham khảo; máy chủ không tự nạp `.env`. Dùng biến môi trường PowerShell:
 
 ```powershell
-$env:VINMEC_PORT='4180'
-$env:VINMEC_DB='D:/VinMecData/vinmec.sqlite'
+$env:CLINIC_PORT='4180'
+$env:CLINIC_DB='D:/ClinicData/clinic.sqlite'
 node backend/server.mjs
 ```
 
-Mặc định chỉ lắng nghe loopback `127.0.0.1`; chưa mở ra LAN. Khi triển khai máy chủ nội bộ thật, quản trị hạ tầng cấu hình địa chỉ bind bằng `VINMEC_HOST`, HTTPS/reverse proxy và quyền truy cập mạng. Đặt `VINMEC_SECURE_COOKIE=1` khi người dùng truy cập qua HTTPS. Database không được phục vụ qua HTTP; chỉ `dist` là thư mục tĩnh.
+Mặc định chỉ lắng nghe loopback `127.0.0.1`; chưa mở ra LAN. Khi triển khai máy chủ nội bộ thật, quản trị hạ tầng cấu hình địa chỉ bind bằng `CLINIC_HOST`, HTTPS/reverse proxy và quyền truy cập mạng. Đặt `CLINIC_SECURE_COOKIE=1` khi người dùng truy cập qua HTTPS. Database không được phục vụ qua HTTP; chỉ `dist` là thư mục tĩnh.
 
 ## Kiểm tra
 
@@ -141,3 +141,10 @@ npm run build
 ```
 
 Test dùng SQLite/tài khoản tạm riêng, không thêm tài khoản thử nghiệm vào cơ sở dữ liệu người dùng. Bao gồm đăng nhập/đăng xuất, CSRF/origin, vượt quyền, ghi stale, bảo toàn mã, số liệu snapshot do server tính, lịch sử bất biến, nhãn model, restart và sao lưu.
+
+
+## Tương thích cấu hình cũ
+
+Cài mới dùng `CLINIC_HOST`, `CLINIC_PORT`, `CLINIC_DB`, `CLINIC_PYTHON`, `CLINIC_SECURE_COOKIE` và `backend/data/clinic.sqlite`. Adapter tương thích đọc tên cấu hình cũ khi chưa có cấu hình mới. Nếu database mới chưa tồn tại và database cũ còn ở vị trí mặc định, tiếp tục mở đúng file cũ, không tạo database rỗng thay thế hoặc tự di chuyển dữ liệu. Biến đường dẫn được khai báo tường minh luôn được ưu tiên.
+
+Phiên đăng nhập cũ được nhận diện và cấp cookie tên mới; đăng xuất thu hồi cả hai tên. localStorage, IndexedDB và bản sao lưu cũ vẫn đọc được; dữ liệu mới ghi bằng khóa/định dạng trung lập. Không xóa dữ liệu trình duyệt hoặc database để đổi nhãn. Đóng các tab phiên bản cũ trước khi dùng bản mới để tránh ghi đồng thời bằng hai bộ khóa.

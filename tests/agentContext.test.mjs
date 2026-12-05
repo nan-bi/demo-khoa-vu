@@ -9,7 +9,7 @@ import {handleContextEvent} from '../scripts/agents/context-guard.mjs';
 
 const automatic={hook_event_name:'PreCompact',trigger:'auto',session_id:'synthetic-session',turn_id:'synthetic-turn'};
 function fixture(t){
- const root=mkdtempSync(path.join(tmpdir(),'vinmec-context-'));
+ const root=mkdtempSync(path.join(tmpdir(),'clinic-context-'));
  t.after(()=>rmSync(root,{recursive:true,force:true}));
  return root;
 }

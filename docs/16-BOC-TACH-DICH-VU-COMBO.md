@@ -41,7 +41,7 @@ Cấu hình giá áp dụng cho dữ liệu chưa chốt. Báo cáo mới lưu c
 | Phân bổ SLUT 1 | 200.000 | 300.000 | — | — |
 | Phân bổ SLUT 2 | 180.000 | 250.000 | 370.000 | 570.000 |
 
-Đơn vị VND. Đây không phải giá Vinmec thực tế. Combo SLUT 1 có tổng mẫu 500.000; SLUT 2 có tổng mẫu 800.000 nếu XQ 2D hoặc 1.000.000 nếu XQ 3D.
+Đơn vị VND. Đây không phải giá Clinic thực tế. Combo SLUT 1 có tổng mẫu 500.000; SLUT 2 có tổng mẫu 800.000 nếu XQ 2D hoặc 1.000.000 nếu XQ 3D.
 
 Các file ở `data_gialap/DICH_VU_COMBO/`: `GIALAP_KHAM_COMBO.csv`, `GIALAP_SIEU_AM.csv`, `GIALAP_XQ_2D.csv`, `GIALAP_XQ_3D.csv` và `GIA_GIALAP.json`. Không cần nhập lại vì đã gắn sẵn.
 
@@ -55,6 +55,6 @@ Nếu mở phiên đã chốt báo cáo trước khi cập nhật, bộ mới ch
 
 Đã bỏ trường mã chỉ định HIS khỏi bảng, biểu mẫu sửa và các CSV cho người dùng. Các khóa kỹ thuật vẫn nối đúng dữ liệu, kết quả và lịch sử; không cần nhập mã chỉ định. Dữ liệu cũ trong trình duyệt được giữ nguyên để bảo toàn báo cáo. Bộ nhập vẫn đọc được cấu trúc cũ để tương thích.
 
-Ba CSV hành trình trong data_gialap dùng internal_link_key cùng các khóa phụ thuộc để giữ quan hệ kỹ thuật. JSON nguồn của mô hình và kho nội bộ vẫn giữ liên kết để không làm hỏng hành trình. Bản CSV trước cập nhật lưu ở D:/AI VIN/VinMec/backup_v8_cachtinh_20261112/.
+Ba CSV hành trình trong data_gialap dùng internal_link_key cùng các khóa phụ thuộc để giữ quan hệ kỹ thuật. JSON nguồn của mô hình và kho nội bộ vẫn giữ liên kết để không làm hỏng hành trình. Bản CSV trước cập nhật lưu ở D:/AI VIN/Clinic/backup_v8_cachtinh_20261112/.
 
 Mục Tiếp đón & phòng khám đã được gỡ khỏi menu v8. Ứng dụng tập trung vào kho dữ liệu, phân tích và báo cáo.

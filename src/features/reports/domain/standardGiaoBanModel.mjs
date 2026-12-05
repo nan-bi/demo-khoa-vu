@@ -1,4 +1,5 @@
 import {resolveDeptCode as resolveDept} from '../../../../shared/domain/departmentConstants.mjs';
+import legacyLabels from '../../../../shared/config/legacyDomainLabels.json' with {type:'json'};
 
 export const DEFAULT_TARGET=768990641;
 export const DEFAULT_BASELINE=585951547;
@@ -41,10 +42,10 @@ export const DEFAULT_OPS={
  br5Count:0,
  over40Count:49,
  specialtyConsultCount:21,
- workDays:{Trang:5,Tiềm:4,Nghĩa:4,Thanh:5.5,Hoa:1,'Chuyên khoa khác':0},
+ workDays:{Một:5,Hai:4,Ba:4,Bốn:5.5,Năm:1,'Chuyên khoa khác':0},
  dutyRows:[
-  {key:'1',date:'18/11/2026',shift:'Ngày/đêm',doctor:'BS Nghĩa',nurse:'Hà B - Diễm'},
-  {key:'2',date:'19/11/2026',shift:'Ngày/đêm',doctor:'BS Thảo / BS Tiềm',nurse:'ĐD Hoàng - Hà B'}
+  {key:'1',date:'18/11/2026',shift:'Ngày/đêm',doctor:'BS Ba',nurse:'Mười Ba - Mười Hai'},
+  {key:'2',date:'19/11/2026',shift:'Ngày/đêm',doctor:'BS Sáu / BS Hai',nurse:'ĐD Mười Bốn - Mười Ba'}
  ],
  followUpPatients:[
   {key:'1',slide:13,info:'Họ tên – tuổi | PID:',diagnosis:'Theo dõi / Phẫu thuật'},
@@ -54,21 +55,21 @@ export const DEFAULT_OPS={
  ],
  incident:'Không ghi nhận sự cố chuyên môn trong kỳ.',
  trainingRows:[
-  {key:'1',date:'16/12/2026',topic:'Siêu âm hòa hình trong siêu âm vú',speaker:'BS Ngọc',attendees:'Toàn khoa'}
+  {key:'1',date:'16/12/2026',topic:'Siêu âm hòa hình trong siêu âm vú',speaker:'BS Bảy',attendees:'Toàn khoa'}
  ],
  weeklySchedule:[
-  {key:'1',location:'TẦNG 3 TT VÚ · Lâm sàng',doctor:'Bs Tiềm: T2->T7 | Bs Trang: T2->T7 | Bs Thanh: T2->T7 | Bs Nghĩa: T2->T6 | Bs Hoa: T7 (cả ngày)',nurse:'ĐD. Diễm',admin:'Ngồi quầy: HC.Nguyệt/ Huyền'},
-  {key:'2',location:'TẦNG 3 TT VÚ · CĐHA',doctor:'P.3032 (SA): Bs.Thúy | P.3034 (SA): Bs.Thảo | RD1 all: Bs.Huệ | Đọc MRI+SA 3D+RD2 all: Bs.Tôn | Can thiệp: Bs.Thảo',nurse:'ĐGBĐ/lấy máu/đặt vein: KTV Như | PHCN: ĐD Hà B | XQ, MRI: KTV.Hiền/Phương | Phụ can thiệp: ĐD An/Hoàng',admin:'HC. Chi / Partime mới'},
-  {key:'3',location:'PK 7 TẦNG',doctor:'Siêu âm + RD2 7 tầng: Bs.Partime',nurse:'XQ, MRI: KTV Trà',admin:'HC. Trang'},
-  {key:'4',location:'TẦNG 4 SKTQ & Điều phối',doctor:'Bs. Partime',nurse:'Điều phối chung: Hà A',admin:'HC. Hiền Anh'}
+  {key:'1',location:'Khu vực Một',doctor:'Bs Hai: T2->T7 | Bs Một: T2->T7 | Bs Bốn: T2->T7 | Bs Ba: T2->T6 | Bs Năm: T7 (cả ngày)',nurse:'ĐD. Mười Hai',admin:'Ngồi quầy: HC.Hai Mươi Hai/ Hai Mươi Ba'},
+  {key:'2',location:'Khu vực Hai',doctor:'Siêu âm: Bs.Tám | Siêu âm bổ sung: Bs.Sáu | RD1 all: Bs.Chín | Đọc MRI+SA 3D+RD2 all: Bs.Mười | Can thiệp: Bs.Sáu',nurse:'ĐGBĐ/lấy máu/đặt vein: KTV Mười Lăm | PHCN: ĐD Mười Ba | XQ, MRI: KTV.Mười Bảy/Mười Tám | Phụ can thiệp: ĐD Mười Chín/Mười Bốn',admin:'HC. Hai Mươi Bốn / Partime mới'},
+  {key:'3',location:'Khu vực Ba',doctor:'Siêu âm + RD2 khu vực Ba: Bs.Partime',nurse:'XQ, MRI: KTV Hai Mươi',admin:'HC. Một'},
+  {key:'4',location:'Khu vực Bốn',doctor:'Bs. Partime',nurse:'Điều phối chung: Hai Mươi Một',admin:'HC. Mười Sáu'}
  ],
  lunchDuty:[
-  {key:'1',dept:'BS CĐHA',t2:'Thảo',t3:'Tuấn',t4:'Tôn',t5:'Thúy',t6:'Huệ'},
-  {key:'2',dept:'BS LS',t2:'Thanh',t3:'Nghĩa',t4:'Trang',t5:'Tiềm',t6:'Thanh'},
-  {key:'3',dept:'ĐD/KTV',t2:'Diễm/Hiền',t3:'Hà B/Phương',t4:'Hà A/Hiền',t5:'Hoàng/Phương',t6:'An/Hiền'},
-  {key:'4',dept:'Hành Chính',t2:'Huyền',t3:'Hiền Anh',t4:'Nguyệt',t5:'Chi',t6:'Huyền'}
+  {key:'1',dept:'BS CĐHA',t2:'Sáu',t3:'Mười Một',t4:'Mười',t5:'Tám',t6:'Chín'},
+  {key:'2',dept:'BS LS',t2:'Bốn',t3:'Ba',t4:'Một',t5:'Hai',t6:'Bốn'},
+  {key:'3',dept:'ĐD/KTV',t2:'Mười Hai/Mười Bảy',t3:'Mười Ba/Mười Tám',t4:'Hai Mươi Một/Mười Bảy',t5:'Mười Bốn/Mười Tám',t6:'Mười Chín/Mười Bảy'},
+  {key:'4',dept:'Hành Chính',t2:'Hai Mươi Ba',t3:'Mười Sáu',t4:'Hai Mươi Hai',t5:'Hai Mươi Bốn',t6:'Hai Mươi Ba'}
  ],
- sktqSchedule:'PHÒNG KHÁM QUỐC TẾ: Thứ 2 → Thứ 6 (–) | Thứ 7 (–) | Chủ nhật (–)\nTẦNG 4 – TRUNG TÂM KSK 1: Thứ 2 → Thứ 7 (–) | Chủ nhật (–)',
+ sktqSchedule:'KHU VỰC MỘT: Thứ 2 → Thứ 6 (–) | Thứ 7 (–) | Chủ nhật (–)\nKHU VỰC HAI: Thứ 2 → Thứ 7 (–) | Chủ nhật (–)',
  todoNotes:'– Rà soát tiến độ chỉ tiêu doanh thu tuần và tỷ lệ UpSale cận lâm sàng.\n– Theo dõi sát danh sách bệnh nhân sau can thiệp / sinh thiết và trả kết quả giải phẫu bệnh.'
 };
 
@@ -79,7 +80,7 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
 
  let rawOutpatient=0,rawKsktq=0,rawInpatient=0,rawOtherDept=0,rawUnclassified=0,missingRevenueRecords=0,unclassifiedRevenueRecords=0;
  const outpatientDetails={'Chỉ định dịch vụ vú':0,'Chỉ định khác':0,'Xét nghiệm máu':0,'UpSale từ SKTQ':0};
- const ksktqSites={'Tầng 4':0,'Phòng khám quốc tế':0,'Chưa rõ địa điểm':0};
+ const ksktqSites={'Khu vực Một':0,'Khu vực Hai':0,'Chưa rõ địa điểm':0};
  for(const r of rows){
   if(r.completed_gross_vnd==null||r.completed_gross_vnd===''){missingRevenueRecords++;continue;}
   const g=Number(r.completed_gross_vnd);
@@ -91,7 +92,7 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
   else if(c.startsWith('KSKTQ-')||c==='DK-SKTQ'||resolveDept(r.ordering_dept)==='KSKTQ'){
    rawKsktq+=g;
    const site=norm(r.performing_room);
-   const key=site.includes('tang 4')?'Tầng 4':/quoc te|pkqt|7 tang/.test(site)?'Phòng khám quốc tế':'Chưa rõ địa điểm';
+   const key=site.includes('khu vuc mot')?'Khu vực Một':site.includes('khu vuc hai')?'Khu vực Hai':Object.entries(legacyLabels.sites).find(([label])=>site.includes(label))?.[1]||'Chưa rõ địa điểm';
    ksktqSites[key]+=g;
   }
   else if(c.startsWith('CK-KHAC-')||c==='DK-CK-KHAC'||(resolveDept(r.ordering_dept)&&resolveDept(r.ordering_dept)!=='VU'))rawOtherDept+=g;
@@ -126,7 +127,7 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
  const clinVisits={};
  const visitDoc=name=>{clinVisits[name]??={doctor:name,days:ops.workDays?.[name]??0,visits:0,revisits:0};return name;};
  const clsSource={
-  'PK Vú':{source:'PK Vú',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0},
+  'Khu vực Một':{source:'Khu vực Một',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0},
   'CK Khác':{source:'CK Khác',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0},
   'SKTQ':{source:'SKTQ',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0}
  };
@@ -148,8 +149,8 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
   const isUpsaleRow=text.includes('upsale');
   const isKsktqRow=code.startsWith('KSKTQ-')||resolveDept(r.ordering_dept)==='KSKTQ';
   const isOtherDeptRow=code.startsWith('CK-KHAC-');
-  const srcBucket=isOtherDeptRow?'CK Khác':(isUpsaleRow||isKsktqRow)?'SKTQ':resolveDept(r.ordering_dept)==='VU'?'PK Vú':resolveDept(r.ordering_dept)?'CK Khác':'Chưa rõ nguồn';
-  if(!clsSource[srcBucket])clsSource[srcBucket]={...clsSource['PK Vú'],source:srcBucket,...Object.fromEntries(Object.keys(clsSource['PK Vú']).filter(key=>key!=='source').map(key=>[key,0]))};
+  const srcBucket=isOtherDeptRow?'CK Khác':(isUpsaleRow||isKsktqRow)?'SKTQ':resolveDept(r.ordering_dept)==='VU'?'Khu vực Một':resolveDept(r.ordering_dept)?'CK Khác':'Chưa rõ nguồn';
+  if(!clsSource[srcBucket])clsSource[srcBucket]={...clsSource['Khu vực Một'],source:srcBucket,...Object.fromEntries(Object.keys(clsSource['Khu vực Một']).filter(key=>key!=='source').map(key=>[key,0]))};
 
   if(code==='E45.02.0006'||text.includes('tai kham')){
    examRevisit+=qty;

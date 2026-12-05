@@ -1,4 +1,4 @@
-"""Offline LoRA fine-tuning scaffold for PhoWhisper-small (Khoa Vú domain).
+"""Offline LoRA fine-tuning scaffold for PhoWhisper-small (Khoa Một domain).
 
 Trains on local de-identified doctor recordings (WAV 16kHz mono + transcript CSV)
 using HuggingFace PEFT/LoRA so the model adapts to regional Vietnamese accents
@@ -51,7 +51,7 @@ def validate_manifest(manifest_path: Path) -> list[dict]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Offline LoRA fine-tuning for PhoWhisper-small (Khoa Vú)')
+    parser = argparse.ArgumentParser(description='Offline LoRA fine-tuning for PhoWhisper-small (Khoa Một)')
     parser.add_argument('--manifest', type=Path, required=True, help='Đường dẫn file CSV (audio_path, transcript)')
     parser.add_argument('--base-model', type=str, default='vinai/PhoWhisper-small', help='Model gốc (local cache hoặc HF)')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'speech-models/phowhisper-small-khoavu-lora')

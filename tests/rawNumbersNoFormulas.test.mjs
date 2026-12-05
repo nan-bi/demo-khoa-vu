@@ -28,8 +28,8 @@ test('Weekly Excel with ALL formulas, unit prices, and total rows deleted still 
   // Raw numbers ONLY: no =D*E, no =SUM(...), no =D-E-F, no =C142+C143, and unit prices omitted!
   const grid = [
     ['Dịch vụ', null, 'Mã dịch vụ', 'Số lượng', 'Giá tiền', 'Thành tiền', 'Công việc của bác sĩ CĐHA', null, 'Công việc của bác sĩ lâm sàng', null],
-    [null, null, null, null, null, null, 'Tôn', 'Thảo', 'Tiềm', 'Trang'],
-    // 1. MAIN PK Vú (even Số lượng on row 1 is blank -> summed from Tiềm=8 + Trang=5 = 13; Giá tiền & Thành tiền blank!)
+    [null, null, null, null, null, null, 'Mười', 'Sáu', 'Hai', 'Một'],
+    // 1. MAIN Khu vực Một (even Số lượng on row 1 is blank -> summed from Hai=8 + Một=5 = 13; Giá tiền & Thành tiền blank!)
     [1, 'E45.02.0006', 'Tái khám vú.', null, null, null, null, null, 8, 5],
     [2, 'E45.02.0001', 'Khám Vú (có hẹn).', 71, null, null, null, null, 35, 36],
     [3, 'FA.04.0027', 'Siêu âm tuyến vú 2 bên.', 54, null, null, 30, 24, null, null],
@@ -40,23 +40,23 @@ test('Weekly Excel with ALL formulas, unit prices, and total rows deleted still 
     ['Chỉ định khác', null, null, null, null, null],
     ['Tên bác sĩ', 'Mã dịch vụ', 'Tên dịch vụ', null, null, null],
     ['16/11', 24.5098, 'Vi khuẩn nuôi cấy, định danh và kháng thuốc hệ thống tự động', 1, null, null],
-    ['Thanh', null, 'CEM', 1, null, null],
+    ['Bốn', null, 'CEM', 1, null, null],
     // 3. Xét nghiệm máu (no STT, raw Tiền only, no Tổng)
     ['Xét nghiệm máu', null, null, null, null, null],
     ['STT', 'PID', null, null, 'Tiền', null],
     [null, 820062661, null, null, 450000, null],
     [null, 816055957, null, null, 1167880, null],
-    // 4. Upsale KSKTQ (Số lượng blank -> summed from clinical doctors Tiềm=2 + Trang=4 = 6; Giá tiền & Thành tiền deleted!)
+    // 4. Upsale KSKTQ (Số lượng blank -> summed from clinical doctors Hai=2 + Một=4 = 6; Giá tiền & Thành tiền deleted!)
     ['Upsale KSKTQ', null, null, null, null, null],
     ['STT', 'Mã dịch vụ', 'Dịch vụ', 'Số lượng', 'Giá tiền', 'Thành tiền'],
     [1, null, 'Xquang 3D 2 bên', null, null, null, null, null, 2, 4],
     [2, null, 'Vi mạch 2 bên', 1, null, null],
-    // 5. KSKTQ Tầng 4 & 7 tầng (Tổng SA/XQ summary rows completely deleted -> auto-sums Tầng 4 + 7 tầng raw counts, ignores Tầng 3!)
-    ['Siêu âm KSKTQ Tầng 4 và 7 tầng', null, null, null, null, null],
+    // 5. KSKTQ Khu vực Một & Hai (Tổng SA/XQ summary rows completely deleted -> auto-sums Khu vực Một + Hai raw counts, ignores Khu vực Ba!)
+    ['Siêu âm KSKTQ Khu vực Một và Hai', null, null, null, null, null],
     ['STT', 'Ngày thực hiện', 'Tổng siêu âm', 'Br 2', 'Br 3', 'Br 4', 'Br 5', 'Tổng XQ2D', 'Tổng XQ3D'],
-    ['Tầng 4', null, 147, 23, 41, 13, 0, 51, 8],
-    ['7 tầng', null, 116, 27, 35, 4, 0, 47, 5],
-    ['Tầng 3 khoa Vú', null, 60, 16, 32, 7, 0, 2, 13],
+    ['Khu vực Một', null, 147, 23, 41, 13, 0, 51, 8],
+    ['Khu vực Hai', null, 116, 27, 35, 4, 0, 47, 5],
+    ['Khu vực Ba', null, 60, 16, 32, 7, 0, 2, 13],
     // 6. Nội trú (Thành tiền =D-E-F deleted -> auto-calculates Tổng doanh thu - Dược - VTTH)
     ['Nội trú', null, null, null, null, null, null],
     ['STT', 'Ngày vv', 'PID/Visit', 'Tổng doanh thu', 'Dược', 'VTTH', 'Thành tiền'],

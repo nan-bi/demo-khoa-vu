@@ -1,6 +1,6 @@
 # Thống nhất giao diện và vá lỗi
 
-Ngày kiểm tra: 15/11/2026. Thay đổi trực tiếp tại VinMec-KhoaVu-Local-v8.
+Ngày kiểm tra: 15/11/2026. Thay đổi trực tiếp tại Clinic-KhoaVu-Local-v8.
 
 ## Giao diện và thao tác
 

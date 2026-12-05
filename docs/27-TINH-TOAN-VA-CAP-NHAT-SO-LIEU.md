@@ -5,11 +5,11 @@ Ngày 16/11/2026.
 ## Vì sao nhập rồi chưa thấy kết quả đầy đủ
 Kiểm tra chỉ đọc workspace vận hành revision 1: 8.270 dòng dịch vụ, 170 hợp lệ và 8.100 dòng bị cách ly vì cùng mã khác nội dung. Trong nhóm lỗi, 2.700 dòng còn lỗi ngày chỉ định và 2.391 dòng thiếu ngày hoàn thành hợp lệ; các loại lỗi chồng nhau. 23.405 dòng tham chiếu nằm riêng. Chưa có snapshot. Không chỉnh sửa hoặc xóa nguồn trong lượt kiểm tra này.
 
-170 dòng hợp lệ có ngày hoàn thành từ 19 đến 25/10/2026; 140 dòng thuộc phạm vi Khoa Vú chỉ định, 30 dòng ngoài phạm vi. Chọn ngày khác hoặc xem một ngày riêng không cho tổng của cả tuần.
+170 dòng hợp lệ có ngày hoàn thành từ 19 đến 25/10/2026; 140 dòng thuộc phạm vi Khoa Một chỉ định, 30 dòng ngoài phạm vi. Chọn ngày khác hoặc xem một ngày riêng không cho tổng của cả tuần.
 
 ## Thay đổi giao diện
 - Thêm khối Tính toán & cập nhật số liệu ở Tổng quan, Chi tiết số liệu, Đối soát: số dòng đã lưu, hợp lệ, cách ly, đủ điều kiện trong kỳ; phân biệt bảng tham chiếu và lý do chưa tính.
-- Nút Xem tính toán & doanh thu đi thẳng sang Chi tiết; nút Chọn toàn kỳ có dữ liệu hợp lệ đổi lịch sang min/max ngày hoàn thành hợp lệ thuộc Khoa Vú và in_snapshot=1, không đổi dữ liệu nguồn.
+- Nút Xem tính toán & doanh thu đi thẳng sang Chi tiết; nút Chọn toàn kỳ có dữ liệu hợp lệ đổi lịch sang min/max ngày hoàn thành hợp lệ thuộc Khoa Một và in_snapshot=1, không đổi dữ liệu nguồn.
 - Nút Cập nhật số liệu đọc lại workspace và yêu cầu tính lại bảng Python. Nút Tính lại giá × số lượng chạy lại phép tính với nguồn/quy tắc/bộ lọc hiện tại. Không tạo giao dịch doanh thu mới và không sửa snapshot đã chốt.
 - Khi lưu dữ liệu hoặc quy tắc, số liệu vẫn tự cập nhật như trước. Cần đối soát hết lỗi để chốt báo cáo đầy đủ; xem trang đối soát chưa đồng nghĩa giải quyết hết lỗi.
 
@@ -44,4 +44,4 @@ Nút **Nhập dữ liệu** nhỏ ở góc phải phần tổng mở khung trư�
 
 ## Chọn khoa chỉ định trong phần bóc tách
 
-Dropdown trong **Bóc tách khám · siêu âm · X-quang** gồm **Tất cả**, **Khoa Vú chỉ định** (mặc định) và **Khoa khác chỉ định**. Dựa theo khoa chỉ định đã xác nhận, bao gồm các khoa thực hiện tương ứng và cùng ngày hoàn thành/kỳ ở lịch. Tất cả là hợp hai nhóm, không cộng dòng chưa xác nhận khoa. Đổi bộ lọc sẽ tính lại bảng cấu phần, giá, doanh thu và các dòng nguồn bên dưới; nguồn chi tiết có cả khoa chỉ định và khoa thực hiện. Tổng báo cáo Khoa Vú phía trên và snapshot đã chốt giữ phạm vi Vú chỉ định.
+Dropdown trong **Bóc tách khám · siêu âm · X-quang** gồm **Tất cả**, **Khoa Một chỉ định** (mặc định) và **Khoa khác chỉ định**. Dựa theo khoa chỉ định đã xác nhận, bao gồm các khoa thực hiện tương ứng và cùng ngày hoàn thành/kỳ ở lịch. Tất cả là hợp hai nhóm, không cộng dòng chưa xác nhận khoa. Đổi bộ lọc sẽ tính lại bảng cấu phần, giá, doanh thu và các dòng nguồn bên dưới; nguồn chi tiết có cả khoa chỉ định và khoa thực hiện. Tổng báo cáo Khoa Một phía trên và snapshot đã chốt giữ phạm vi Khoa Một chỉ định.

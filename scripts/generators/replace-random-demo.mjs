@@ -1,3 +1,4 @@
+import {backendDatabasePath} from '../../backend/runtime-config.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -6,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const seedFile=path.join(root,'tests','fixtures','random-demo-v2.json');
-const dbFile=path.join(root,'backend','data','vinmec.sqlite');
+const dbFile=backendDatabasePath(root);
 const cacheDir=path.join(root,'.speech-cache');
 const dataOnly=process.argv.includes('--data-only');
 fs.mkdirSync(cacheDir,{recursive:true});
@@ -151,7 +152,7 @@ const state={
 };
 
 if(fs.existsSync(dbFile)){
- const backup=path.join(cacheDir,'vinmec-before-random-demo-v2-20261130.sqlite');
+ const backup=path.join(cacheDir,'clinic-before-random-demo-v2-20261130.sqlite');
  if(!fs.existsSync(backup)){
   const db=new DatabaseSync(dbFile);
   db.prepare('VACUUM INTO ?').run(backup);
@@ -167,5 +168,5 @@ db.prepare(`UPDATE review_state SET revision=1,payload=? WHERE id=1`)
  .run('{"version":1,"revision":1,"items":{}}');
 db.close();
 
-console.log(JSON.stringify({catalog:catalog.length,rows:canonical.length,sourceFiles:sourceFiles.length,seedFile,dbFile,backup:fs.existsSync(path.join(cacheDir,'vinmec-before-random-demo-v2-20261130.sqlite'))?path.join(cacheDir,'vinmec-before-random-demo-v2-20261130.sqlite'):null},null,2));
+console.log(JSON.stringify({catalog:catalog.length,rows:canonical.length,sourceFiles:sourceFiles.length,seedFile,dbFile,backup:fs.existsSync(path.join(cacheDir,'clinic-before-random-demo-v2-20261130.sqlite'))?path.join(cacheDir,'clinic-before-random-demo-v2-20261130.sqlite'):null},null,2));
 }

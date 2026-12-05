@@ -33,6 +33,10 @@ test('Rules changes require permissions, unlocked report and reason; retain prio
  assert.throws(()=>saveCalculationConfig({report:{}},config,'Nhập / đối soát','Lý do đối soát'));
  const s=saveCalculationConfig({},config,'Nhập / đối soát','Xác nhận phân loại gói');assert.equal(s.calculationHistory.length,1);assert.equal(s.calculationHistory[0].after.packageTypes['SIM-SLUT1-2026'],'SLUT1');
 });
-test('New user-facing CSV files contain no synthetic indication codes or order_id column',()=>{
- for(const name of ['GIALAP_KHAM_COMBO.csv','GIALAP_SIEU_AM.csv','GIALAP_XQ_2D.csv','GIALAP_XQ_3D.csv']){const p=new URL('../data_gialap/DICH_VU_COMBO/'+name,import.meta.url);if(!fs.existsSync(p))continue;const csv=fs.readFileSync(p,'utf8');assert.ok(!csv.includes('SIM-CALC-'));assert.ok(!csv.includes('"order_id"'));assert.ok(!csv.includes('"his_order_id"'));}
+test('synthetic service fixture records preserve explicit indication and service identifiers',()=>{
+ for(const row of demo.rows){
+  assert.ok(row.order_id);
+  assert.ok(row.service_code);
+  assert.match(row.clinical_doctor,/GIẢ LẬP/);
+ }
 });

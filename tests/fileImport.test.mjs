@@ -101,7 +101,9 @@ test('real XLS and XLSX preserve date columns in 1900 and 1904 calendars without
 });
 
 test('random demo V2 Excel workbook uploads its service rows and catalog reference sheet',async()=>{
- const bytes=fs.readFileSync(new URL('../deliverables/DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx',import.meta.url));
+ const workbook=XLSX.utils.book_new();
+ for(const sheet of ['DANH_MUC_DV','CANONICAL'])XLSX.utils.book_append_sheet(workbook,XLSX.utils.json_to_sheet(randomDemo[sheet]),sheet);
+ const bytes=XLSX.write(workbook,{type:'buffer',bookType:'xlsx'});
  const current={...state(),imports:[],serviceCalculation:{}},before=structuredClone(current);
  const randomCatalog=randomDemo.DANH_MUC_DV.map(row=>({code:row['Mã dịch vụ mô phỏng']}));
  const knownDiscounts=randomDemo.CANONICAL.filter(row=>row.discount_vnd!==null);

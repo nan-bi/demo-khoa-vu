@@ -1,3 +1,5 @@
+import {backendDatabasePath} from './runtime-config.mjs';
+import {runtimeEnvironment,SESSION_COOKIE,SESSION_COOKIES} from '../shared/config/legacyCompatibility.mjs';
 import {extendCatalog} from '../shared/domain/serviceCatalog.mjs';
 import {ROUTES} from '../shared/domain/departmentConstants.mjs';
 import {runPythonData,PUBLIC_TASKS,compareRevenue} from './python-data.mjs';
@@ -58,13 +60,19 @@ async function body(req,limit){
  for await(const c of req){size+=c.length;if(size>limit)throw new HttpError(413,'Nội dung vượt giới hạn.');chunks.push(c)}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw new HttpError(400,'JSON không hợp lệ.')}
 }
-export async function createBackend({databasePath=process.env.VINMEC_DB||path.join(project,'backend/data/vinmec.sqlite'),dist=path.join(project,'dist'),initialState,catalog:providedCatalog,secureCookie=false}={}){
+export async function createBackend({databasePath=backendDatabasePath(project),dist=path.join(project,'dist'),initialState,catalog:providedCatalog,secureCookie=false}={}){
  const db=openDatabase(databasePath);
  const baseCatalogData=JSON.parse(await readFile(path.join(project,'shared/data/baseCatalog.json'),'utf8'));
  const catalog=providedCatalog||baseCatalogData.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng'],name:r['Tên đơn vị dịch vụ mô phỏng'],group:r['Nhóm'],dept:r['Khoa thực hiện mô phỏng'],price:r['Giá SIM-P2 (VND)']}));
  seedWorkspace(db,initialState||emptyWorkspace());
  const limiter=new LoginRateLimiter();
- const cookie=token=>`vinmec_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${secureCookie?'; Secure':''}`;
+ const cookie=(token,expires=Date.now()+28800000)=>`${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${Math.max(0,Math.floor((expires-Date.now())/1000))}${secureCookie?'; Secure':''}`;
+ const clearCookies=()=>SESSION_COOKIES.map(name=>`${name}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secureCookie?'; Secure':''}`);
+ const requestSession=(req,res)=>{
+  const session=getSession(db,req.headers.cookie);
+  if(session&&!String(req.headers.cookie||'').split(';').some(value=>value.trim()===`${SESSION_COOKIE}=${session.token}`))res.setHeader('Set-Cookie',[cookie(session.token,session.expires),...clearCookies().slice(1)]);
+  return session;
+ };
  const server=http.createServer(async(req,res)=>{
   const requestId=randomUUID();
   res.setHeader('X-Request-ID',requestId);
@@ -82,7 +90,7 @@ export async function createBackend({databasePath=process.env.VINMEC_DB||path.jo
    const url=new URL(req.url,'http://localhost'),route=url.pathname;
    if((route.startsWith('/api/')||route.startsWith('/speech-api/'))&&req.headers['sec-fetch-site']==='cross-site')throw new HttpError(403,'Yêu cầu cross-site bị chặn.');
    if(route.startsWith('/speech-api/')){
-    const session=getSession(db,req.headers.cookie);if(!session)throw new HttpError(401,'Cần đăng nhập.');
+    const session=requestSession(req,res);if(!session)throw new HttpError(401,'Cần đăng nhập.');
     if(!['GET','HEAD'].includes(req.method)&&(!req.headers.origin||new URL(req.headers.origin).host!==req.headers.host))throw new HttpError(403,'Nguồn yêu cầu không hợp lệ.');
     const subRoute=route.slice('/speech-api'.length);
     if(!process.env.VU_VOICE_KEY)return send(res,503,{error:'Máy chủ PhoWhisper offline chưa bật; hãy chọn Cloud Voice-Only hoặc chạy CAI-DAT-SPEECH.cmd.'});
@@ -104,7 +112,7 @@ export async function createBackend({databasePath=process.env.VINMEC_DB||path.jo
     if(!req.headers.origin||new URL(req.headers.origin).host!==req.headers.host)throw new HttpError(403,'Nguồn yêu cầu không hợp lệ.');
     if(!(req.headers['content-type']||'').startsWith('application/json'))throw new HttpError(415,'Yêu cầu application/json.');
    }
-   if(route==='/api/health'&&req.method==='GET')return send(res,200,{service:'vinmec-internal-backend',status:'ok',version:1,setupRequired:!db.prepare('SELECT 1 FROM users WHERE active=1 LIMIT 1').get()});
+   if(route==='/api/health'&&req.method==='GET')return send(res,200,{service:'clinic-internal-backend',status:'ok',version:1,setupRequired:!db.prepare('SELECT 1 FROM users WHERE active=1 LIMIT 1').get()});
    if(route==='/api/auth/login'&&req.method==='POST'){
     const ip=req.socket.remoteAddress||'127.0.0.1',now=Date.now(),ipKey='ip:'+ip;
     if(limiter.isBlocked(ipKey,now))throw new HttpError(429,'Quá nhiều lần đăng nhập từ địa chỉ này. Thử lại sau 15 phút.');
@@ -121,14 +129,14 @@ export async function createBackend({databasePath=process.env.VINMEC_DB||path.jo
     limiter.reset(ipKey);limiter.reset(usernameKey);
     const session=createSession(db,user);
     audit(db,user,'LOGIN',{ip});
-    return send(res,200,{user,csrf:session.csrf,expires:session.expires},{'Set-Cookie':cookie(session.token)});
+    return send(res,200,{user,csrf:session.csrf,expires:session.expires},{'Set-Cookie':[cookie(session.token,session.expires),...clearCookies().slice(1)]});
    }
    if(route.startsWith('/api/')){
-    const session=getSession(db,req.headers.cookie);if(!session)throw new HttpError(401,'Cần đăng nhập.');
+    const session=requestSession(req,res);if(!session)throw new HttpError(401,'Cần đăng nhập.');
     if(!['GET','HEAD'].includes(req.method)&&req.headers['x-csrf-token']!==session.csrf)throw new HttpError(403,'Mã bảo vệ phiên không hợp lệ.');
     const user=session.user;
     if(route==='/api/auth/session'&&req.method==='GET')return send(res,200,{user,csrf:session.csrf,expires:session.expires});
-    if(route==='/api/auth/logout'&&req.method==='POST'){db.prepare('DELETE FROM sessions WHERE token_hash=?').run(hashToken(session.token));audit(db,user,'LOGOUT',{ip:req.socket.remoteAddress});return send(res,200,{ok:true},{'Set-Cookie':'vinmec_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'});}
+    if(route==='/api/auth/logout'&&req.method==='POST'){db.prepare('DELETE FROM sessions WHERE token_hash=?').run(hashToken(session.token));audit(db,user,'LOGOUT',{ip:req.socket.remoteAddress});return send(res,200,{ok:true},{'Set-Cookie':clearCookies()});}
     if(route==='/api/auth/change-password'&&req.method==='POST'){
      const b=await body(req,4096);
      if(!b||typeof b.oldPassword!=='string'||typeof b.newPassword!=='string')throw new HttpError(400,'Thiếu mật khẩu cũ hoặc mật khẩu mới.');
@@ -220,9 +228,9 @@ export async function createBackend({databasePath=process.env.VINMEC_DB||path.jo
  return {server,db,close:async()=>{server.closeIdleConnections();if(server.listening)await new Promise(resolve=>server.close(resolve));db.close()}};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const port=Number(process.env.VINMEC_PORT||4180),host=process.env.VINMEC_HOST||'127.0.0.1';
- const app=await createBackend({databasePath:process.env.VINMEC_DB||path.join(project,'backend/data/vinmec.sqlite'),secureCookie:process.env.VINMEC_SECURE_COOKIE==='1'});
+ const port=Number(runtimeEnvironment('PORT')||4180),host=runtimeEnvironment('HOST')||'127.0.0.1';
+ const app=await createBackend({databasePath:backendDatabasePath(project),secureCookie:runtimeEnvironment('SECURE_COOKIE')==='1'});
  app.server.on('error',e=>{console.error(e.code==='EADDRINUSE'?`Port ${port} is already in use.`:e.message);app.db.close();process.exitCode=1});
- app.server.listen(port,host,()=>console.log(`VinMec internal dashboard: http://${host}:${port}/\nDatabase: ${process.env.VINMEC_DB||path.join(project,'backend/data/vinmec.sqlite')}\nCreate account: node backend/manage.mjs create-user\nNo external API or cloud service.`));
+ app.server.listen(port,host,()=>console.log(`Clinic internal dashboard: http://${host}:${port}/\nDatabase: ${backendDatabasePath(project)}\nCreate account: node backend/manage.mjs create-user\nNo external API or cloud service.`));
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>app.close().then(()=>process.exit(0)));
 }

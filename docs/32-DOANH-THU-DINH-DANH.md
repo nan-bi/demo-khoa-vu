@@ -21,7 +21,7 @@ Cập nhật ngày 18/11/2026 trong bản v8. Hướng tham khảo: https://troi
 
 Doanh thu theo giá dịch vụ = tổng tiền của từng dòng dịch vụ hợp lệ trong kỳ. Tiền từng dòng được tính bằng số nguyên VND và số lượng có tối đa 6 chữ số thập phân, làm tròn nửa lên rồi mới cộng (`PRICE-QTY-2`). Không làm tròn sau khi gộp lượng vì có thể lệch tiền khi lượng là số lẻ. Ví dụ hai dòng 0,5 × 1 VND cho 1 + 1 = 2 VND. Giá lẻ, SKTQ, SLUT1, SLUT2 và XQ 2D/3D giữ riêng; không cộng gói cha với phân bổ dịch vụ con. Đây chưa phải thực thu, đối soát tiền thanh toán hay hoàn tiền một phần.
 
-Phạm vi mặc định vẫn là toàn bộ dịch vụ Khoa Vú chỉ định, kể cả khoa khác thực hiện. Dòng hủy/chưa hoàn thành, ngoài kỳ, chưa chốt nguồn hoặc lỗi không vào tổng hoàn thành. Phân loại chưa rõ khoa chờ xác nhận.
+Phạm vi mặc định vẫn là toàn bộ dịch vụ Khoa Một chỉ định, kể cả khoa khác thực hiện. Dòng hủy/chưa hoàn thành, ngoài kỳ, chưa chốt nguồn hoặc lỗi không vào tổng hoàn thành. Phân loại chưa rõ khoa chờ xác nhận.
 
 AI tự cập nhật tập học từ danh mục và các nhãn đã lưu, dùng Multinomial Naive Bayes và đối chiếu tên chuẩn. Chỉ tên dịch vụ và nhãn nhóm/phép tính tham gia học; PID, tên người bệnh, ngày sinh và số tiền không dùng để huấn luyện mô hình phân loại. Kết quả gợi ý chưa xác nhận không tự đổi nhóm tính tiền. AI không tự sinh công thức kế toán, đơn giá hoặc số tiền. Phép tính thực hiện bằng bộ quy tắc xác định trên máy.
 

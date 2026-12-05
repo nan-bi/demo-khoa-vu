@@ -1,4 +1,4 @@
-# PhoWhisper trong dashboard Khoa Vú
+# PhoWhisper trong dashboard Khoa Một
 
 ## Cấu hình
 

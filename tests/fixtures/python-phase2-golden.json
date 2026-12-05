@@ -47968,7 +47968,7 @@
       "excluded": 30,
       "pending": 0
     },
-    "scopeLabel": "Khoa Vú chỉ định · bao gồm khoa khác thực hiện"
+    "scopeLabel": "Khoa Một chỉ định · bao gồm khoa khác thực hiện"
   },
   "calculation": {
     "families": [
@@ -71082,7 +71082,7 @@
             "CÁC CHỈ ĐỊNH KHÁC ĐÃ HOÀN THÀNH"
           ],
           [
-            "Vú chỉ định, khoa khác làm. Các dòng này đã có trong bảng chính, không cộng lần nữa."
+            "Khoa Một chỉ định, khoa khác làm. Các dòng này đã có trong bảng chính, không cộng lần nữa."
           ],
           [
             "TÊN BÁC SĨ",
@@ -71134,10 +71134,10 @@
           ],
           [],
           [
-            "SIÊU ÂM TẦNG 4 VÀ TẦNG 7"
+            "SIÊU ÂM KHU VỰC MỘT VÀ HAI"
           ],
           [
-            "Lượt = distinct visit_id trong ngày. Chưa có ánh xạ tầng và PR2–PR5 nên để trống; XQ >40 chỉ tính nếu đủ patient_age."
+            "Lượt = distinct visit_id trong ngày. Chưa có ánh xạ khu vực và PR2–PR5 nên để trống; XQ >40 chỉ tính nếu đủ patient_age."
           ],
           [
             "STT",
@@ -103142,7 +103142,7 @@
   },
   "slides": [
     {
-      "title": "Báo cáo giao ban Khoa Vú",
+      "title": "Báo cáo giao ban Khoa Một",
       "headers": [
         "Chỉ tiêu",
         "Giá trị",
@@ -103313,22 +103313,22 @@
       ],
       "rows": [
         [
-          "Vú chỉ định · Vú thực hiện",
+          "Khoa Một chỉ định · Khoa Một thực hiện",
           "140",
           "82.000.000"
         ],
         [
-          "Vú chỉ định · khoa khác thực hiện",
+          "Khoa Một chỉ định · khoa khác thực hiện",
           "0",
           "0"
         ],
         [
-          "Khoa khác chỉ định · Vú thực hiện",
+          "Khoa khác chỉ định · Khoa Một thực hiện",
           "30",
           "17.000.000"
         ],
         [
-          "Ngoài phạm vi Khoa Vú",
+          "Ngoài phạm vi Khoa Một",
           "0",
           "0"
         ],

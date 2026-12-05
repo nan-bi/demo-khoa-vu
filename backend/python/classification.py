@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 """Local department classification and tariff service calculation.
 
 Naive Bayes produces suggestions only. An unresolved department pair is never
@@ -8,6 +10,7 @@ import re
 import unicodedata
 from collections import Counter
 from copy import deepcopy
+from legacy_compatibility import LABELS as LEGACY_LABELS
 
 from data_rules import (aggregate, business_date, json_text, number, sum_money,
                         sum_quantity, integer)
@@ -23,15 +26,12 @@ DEPARTMENTS = {'VU', 'CDHA', 'KSKTQ', 'NOITRU', 'GPB', 'DITRUYEN', 'NGOAI',
 ALIASES = {'KHOA-VU': 'VU', 'KHOA-CDHA': 'CDHA', 'KHOA-SKTQ': 'KSKTQ',
            'SKTQ': 'KSKTQ', 'KHOA-GMHS': 'GAYME', 'GMHS': 'GAYME',
            'KHOA-UNGBUOU': 'UNGBUOU'}
-NAMES = {'KHOA VU': 'VU', 'CHUYEN KHOA VU': 'VU',
-         'KHOA CHAN DOAN HINH ANH': 'CDHA', 'TRUNG TAM CHAN DOAN HINH ANH': 'CDHA',
-         'KHOA XET NGHIEM': 'XETNGHIEM', 'TRUNG TAM XET NGHIEM': 'XETNGHIEM',
-         'KHOA SUC KHOE TONG QUAT': 'KSKTQ', 'SUC KHOE TONG QUAT': 'KSKTQ',
-         'KHOA UNG BUOU': 'UNGBUOU'}
+DEPARTMENT_LABELS = json.loads((Path(__file__).resolve().parents[2] / 'shared/data/departmentLabels.json').read_text(encoding='utf-8'))
+NAMES = {**LEGACY_LABELS['departmentNames'], **DEPARTMENT_LABELS['names']}
 BILLING_NAMES = {'SKTQ': 'Gói SKTQ', 'SLUT1': 'Combo SLUT 1', 'SLUT2': 'Combo SLUT 2',
                  'OTHER': 'Gói khác', 'UNKNOWN': 'Chờ phân loại', 'RETAIL': 'CK/lẻ ngoài gói'}
-ROUTE_NAMES = {'INTERNAL': 'Vú chỉ định · Vú thực hiện', 'OUTBOUND': 'Vú chỉ định · khoa khác thực hiện',
-               'INBOUND': 'Khoa khác chỉ định · Vú thực hiện', 'EXTERNAL': 'Ngoài phạm vi Khoa Vú',
+ROUTE_NAMES = {'INTERNAL': 'Khoa Một chỉ định · Khoa Một thực hiện', 'OUTBOUND': 'Khoa Một chỉ định · khoa khác thực hiện',
+               'INBOUND': 'Khoa khác chỉ định · Khoa Một thực hiện', 'EXTERNAL': 'Ngoài phạm vi Khoa Một',
                'UNKNOWN': 'Chưa rõ khoa · cần đối soát'}
 
 
@@ -152,7 +152,7 @@ def breast_aggregate(rows, catalog, start, end, config=None):
     def in_period(row):
         day = business_date(row.get('completed_at'))
         return row.get('status') == 'HOANTHANH' and number(row.get('in_snapshot')) == 1 and day is not None and start <= day < end
-    stats.update(revenueScope='ORDERING_VU', scopeLabel='Khoa Vú chỉ định · bao gồm khoa khác thực hiện',
+    stats.update(revenueScope='ORDERING_VU', scopeLabel='Khoa Một chỉ định · bao gồm khoa khác thực hiện',
                  classification=dict(version=AI_VERSION, reviewedPairs=scope['reviewedCount'],
                                      included=sum(in_period(r) for r in scope['included']),
                                      excluded=sum(in_period(r['row']) for r in scope['excluded']),

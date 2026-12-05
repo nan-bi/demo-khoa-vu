@@ -25,13 +25,13 @@ test('duplicate / cancelled / invalid amount cannot reach template output',async
 });
 test('full report follows all reference sections, detailed report respects passed filter',async()=>{
  const a=await templateReport({rows:[row()],catalog}),b=await templateReport({rows:[row()],catalog,detail:true,meta:{filter:'Siêu âm'}});
- const labels=a.sheets[0].rows.map(r=>r[0]);for(const label of ['XÉT NGHIỆM MÁU','UPSALE KSKTQ','SIÊU ÂM TẦNG 4 VÀ TẦNG 7','DOANH THU VÀ CHI PHÍ DỊCH VỤ','SỐ LƯỢT KHÁM BÁC SĨ','CHUYÊN KHOA KHÁC','SỰ CỐ','BỆNH NHÂN THEO DÕI','ĐÀO TẠO','NỘI TRÚ'])assert.ok(labels.includes(label));
+ const labels=a.sheets[0].rows.map(r=>r[0]);for(const label of ['XÉT NGHIỆM MÁU','UPSALE KSKTQ','SIÊU ÂM KHU VỰC MỘT VÀ HAI','DOANH THU VÀ CHI PHÍ DỊCH VỤ','SỐ LƯỢT KHÁM BÁC SĨ','CHUYÊN KHOA KHÁC','SỰ CỐ','BỆNH NHÂN THEO DÕI','ĐÀO TẠO','NỘI TRÚ'])assert.ok(labels.includes(label));
  assert.equal(b.sheets[0].name,'CHI_TIET_THEO_MAU');assert.ok(!b.sheets[0].rows.some(r=>r[0]==='ĐÀO TẠO'));assert.equal(b.sheets[1].rows.length,2);
 });
 test('lab not automatically blood, unknown PR and age stay blank, daily distinct visits',async()=>{
  const report=await templateReport({rows:[row(),row('ORD-2'),{...row('ORD-3'),service_code:'LAB'}],catalog}),s=report.sheets[0];
  const labTitle=s.rows.findIndex(r=>r[0]==='XÉT NGHIỆM MÁU');assert.match(s.rows[labTitle+3][0],/Chưa có/);
- const daily=s.rows.findIndex(r=>r[0]==='SIÊU ÂM TẦNG 4 VÀ TẦNG 7');assert.deepEqual(s.rows[daily+3].slice(2,9),[1,null,null,null,null,0,null]);
+ const daily=s.rows.findIndex(r=>r[0]==='SIÊU ÂM KHU VỰC MỘT VÀ HAI');assert.deepEqual(s.rows[daily+3].slice(2,9),[1,null,null,null,null,0,null]);
 });
 test('xlsx opens with merged two-tier headers, styles, cached SUM, escaped strings and evidence',async()=>{
  const {bytes,report}=await templateWorkbook({rows:[row()],catalog});const b=XLSX.read(bytes,{type:'array',cellStyles:true});assert.deepEqual(b.SheetNames,['DATA_KHOAVU','CHI_TIET_NGUON','THONG_TIN']);

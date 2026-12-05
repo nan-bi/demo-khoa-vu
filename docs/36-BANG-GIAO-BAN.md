@@ -18,7 +18,7 @@ Các đoạn giới thiệu dưới tên trang, hướng dẫn lịch, kho dữ 
 | 2 | Tổng SA, X-quang; bệnh lý SA; BI-RADS; khách X-quang trên 40 tuổi | Dịch vụ hoàn thành. Bệnh lý, BI-RADS và tuổi nhập xác nhận theo kỳ |
 | 3 | Công việc bác sĩ lâm sàng: SLUT, MRI, MRI sàng lọc, SA vi mạch, SA đàn hồi mô, CEM | Dịch vụ hoàn thành có bác sĩ chỉ định trong nguồn |
 | 4 | Lượt khám và tái khám riêng từng bác sĩ | Ưu tiên bảng bác sĩ trong file; tái khám nằm trong lượt khám. Không có cột ngày làm việc |
-| 5 | Cận lâm sàng từ PK Vú, chuyên khoa khác và SKTQ; chi tiết SA, X-quang, CEM, MRI | Dịch vụ hoàn thành, cùng kỳ |
+| 5 | Cận lâm sàng từ Khu vực Một, chuyên khoa khác và SKTQ; chi tiết SA, X-quang, CEM, MRI | Dịch vụ hoàn thành, cùng kỳ |
 | 6 | Phẫu thuật và can thiệp | Số dịch vụ hoàn thành theo loại; PHCN giữ riêng |
 | 7 | Dịch vụ chẩn đoán hình ảnh và can thiệp: số lượng, tiền trước giảm nguồn, tiền sau giảm đã biết và tổng | Mỗi dòng nguồn được cộng một lần; thiếu tiền được ghi rõ, không suy thành thực thu |
 
@@ -42,7 +42,7 @@ Giữ đúng ngưỡng trong nguồn: `Br ≥5` hiển thị “BI-RADS từ 5 t
 
 Bảng lượt khám/tái khám ưu tiên bảng bác sĩ ghi rõ trong file; nếu chỉ có dòng dịch vụ thì dùng bác sĩ khám thực hiện, sau đó bác sĩ lâm sàng/chỉ định. Mỗi bác sĩ có dòng riêng, không coi chuỗi nhiều tên là một bác sĩ và không chia đều khi thiếu phân bổ. Bảng bác sĩ nguồn không cộng lần nữa vào dòng tổng chưa phân bổ.
 
-Khối **Sản lượng theo tuần và dịch vụ tổng theo tuần** giữ biểu đồ cột tổng sản lượng mỗi tuần trong file đang chọn. Đã bỏ các biểu đồ so sánh riêng từng dịch vụ qua các tuần theo yêu cầu người dùng. Bảng chi tiết bên dưới vẫn có sản lượng từng dịch vụ/tuần, hai cột Khoa Vú chỉ định/thực hiện và tổng. Hai phạm vi có thể giao nhau, không cộng hai cột thành tổng.
+Khối **Sản lượng theo tuần và dịch vụ tổng theo tuần** giữ biểu đồ cột tổng sản lượng mỗi tuần trong file đang chọn. Đã bỏ các biểu đồ so sánh riêng từng dịch vụ qua các tuần theo yêu cầu người dùng. Bảng chi tiết bên dưới vẫn có sản lượng từng dịch vụ/tuần, hai cột Khoa Một chỉ định/thực hiện và tổng. Hai phạm vi có thể giao nhau, không cộng hai cột thành tổng.
 
 Khi đổi kỳ, file hoặc cấu hình giá, màn hình chờ tính xong rồi mới hiện bảng số liệu tương ứng; không đưa kết quả cũ vào kỳ mới hoặc cho chốt khi chưa tính xong. Nếu tính thất bại, giữ thông báo lỗi và nút thử lại. Chỉ có một sheet nguồn thì hiển thị một lựa chọn nguồn, tránh lặp nút chọn cùng dữ liệu. Bảy bảng giao ban và hai phần doanh thu theo khoa/dịch vụ vẫn được giữ.
 

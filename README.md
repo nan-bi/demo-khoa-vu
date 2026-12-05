@@ -1,4 +1,4 @@
-# Dashboard Doanh Thu & Vú Voice · Khoa Vú VMTC
+# Dashboard Doanh Thu & Vú Voice · Khoa Một
 
 Hệ thống **Dashboard Doanh thu, Đối soát & Báo cáo Giao ban** tích hợp **Vú Voice (Đọc kết quả siêu âm)** trên **một địa chỉ nội bộ duy nhất (`http://127.0.0.1:4180/`)**, được tối ưu cho máy tính văn phòng bệnh viện cấu hình phổ thông (**không yêu cầu card đồ họa GPU**).
 
@@ -111,7 +111,7 @@ Dòng bổ sung là số tổng hợp tuần. Giá trị sau giảm giữ chưa 
 
 Bộ slide giao ban hiện có được giữ nguyên:
 
-- Tại mục **Báo cáo giao ban**, hệ thống dựng sẵn mẫu **Giao ban Khoa Vú VMTC chuẩn 22 mục** (Doanh thu 4 nguồn so với Chỉ tiêu năm & TB 6 tháng đầu năm, Cơ cấu dịch vụ, Siêu âm/X-Quang/MRI, UpSale, Ma trận BS Lâm sàng, Tái khám, Cận lâm sàng theo nguồn, Thủ thuật can thiệp `VAE/VABB/FNA/CNB/CAS`, Công việc BS CĐHA, Trực nội trú, Bệnh nhân theo dõi, Sự cố, Đào tạo, Lịch làm việc & Lịch trực trưa).
+- Tại mục **Báo cáo giao ban**, hệ thống dựng sẵn mẫu **Giao ban Khoa Một chuẩn 22 mục** (Doanh thu 4 nguồn so với Chỉ tiêu năm & TB 6 tháng đầu năm, Cơ cấu dịch vụ, Siêu âm/X-Quang/MRI, UpSale, Ma trận BS Lâm sàng, Tái khám, Cận lâm sàng theo nguồn, Thủ thuật can thiệp `VAE/VABB/FNA/CNB/CAS`, Công việc BS CĐHA, Trực nội trú, Bệnh nhân theo dõi, Sự cố, Đào tạo, Lịch làm việc & Lịch trực trưa).
 - Trước khi xuất **PowerPoint (`.pptx`)**, **Excel 6 sheet không công thức (`.xlsx`)** hoặc **In PDF**, hộp thoại xác nhận cho phép điền/kiểm tra lại **Chỉ tiêu Năm** (tự chia 52 tuần) và **Doanh thu thực đạt** để tính tỷ lệ đạt chỉ tiêu.
 
 ### 4. Đọc kết quả siêu âm — Vú Voice tích hợp sẵn
@@ -134,7 +134,7 @@ Chi tiết ngôn ngữ miền và quyết định kiến trúc được ghi nh�
 - [ADR 0002 — Hợp nhất Dashboard & Vú Voice trên một trang local với kho ca lưu trình duyệt](docs/adr/0002-monorepo-with-browser-local-vu-voice-storage.md)
 
 ```text
-VinMec-KhoaVu-Local-v8/
+Clinic-KhoaVu-Local-v8/
 ├── backend/
 │   ├── server.mjs, auth.mjs, workspace.mjs, python-data.mjs   # Cổng HTTP :4180, Auth scrypt, CSRF, SQLite, hàng đợi Python & proxy /speech-api
 │   └── python/                                                # Nghiệp vụ dữ liệu và xuất file
@@ -186,7 +186,7 @@ npm run build
 git diff --check
 ```
 
-CI dùng Node.js `22.14.0` và Python `3.11`. Khi chuẩn bị môi trường kiểm thử riêng, cài dependency bằng `npm ci` và `python -m pip install -r requirements-ci.txt`. Có thể đặt `VINMEC_PYTHON` để chọn Python cho `npm run test:python`.
+CI dùng Node.js `22.14.0` và Python `3.11`. Khi chuẩn bị môi trường kiểm thử riêng, cài dependency bằng `npm ci` và `python -m pip install -r requirements-ci.txt`. Có thể đặt `CLINIC_PYTHON` để chọn Python cho `npm run test:python`.
 
 Kiểm thử audio tự tạo fixture WAV trong thư mục tạm, không cần tải model hoặc bộ âm thanh local. Khi đã có đủ bộ mẫu cục bộ, kiểm tra riêng bằng `python scripts/eval/check-speech-package.py speech-test-data`.
 
@@ -200,3 +200,6 @@ Kiểm thử audio tự tạo fixture WAV trong thư mục tạm, không cần t
 - Chỉ dùng lựa chọn miễn phí. Không đưa secret, thông tin bệnh nhân, dữ liệu vận hành hoặc model vào commit; test dùng dữ liệu giả lập.
 
 Quy tắc đầy đủ và cách cập nhật `AI_HANDOFF.md` nằm trong [AGENTS.md](AGENTS.md) và [quy trình làm việc](docs/agent-workflow.md).
+
+
+Tên tổ chức, khoa, khu vực và nhân sự mặc định đều là nhãn mẫu; các biệt danh số không nhận diện người thật. Dữ liệu nhập được giữ theo nguồn để đối soát, không tự gộp các bác sĩ có tên khác nhau. Ảnh chụp, workbook minh họa cũ và thư mục dữ liệu local không được phân phối trong Git; dùng fixture tổng hợp trong `tests/fixtures/` để kiểm thử. Tương thích cấu hình/lưu trữ cũ được mô tả trong [hướng dẫn backend](backend/README.md#tương-thích-cấu-hình-cũ).

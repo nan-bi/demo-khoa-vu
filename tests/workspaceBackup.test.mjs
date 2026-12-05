@@ -33,7 +33,7 @@ test('createBackupPayload and parseBackupPayload round-trip full workspace state
 
 test('parseBackupPayload rejects invalid JSON or foreign backup format',()=>{
  assert.throws(()=>parseBackupPayload('{bad json'),{name:'Error'});
- assert.throws(()=>parseBackupPayload(JSON.stringify({format:'other',workspace:{}})),/Khoa Vú/);
+ assert.throws(()=>parseBackupPayload(JSON.stringify({format:'other',workspace:{}})),/Khoa Một/);
  assert.throws(()=>validateWorkspaceState({version:2,rows:[]}),/lỗi/);
 });
 

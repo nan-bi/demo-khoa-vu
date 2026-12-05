@@ -72,10 +72,10 @@ def build_perf_summaries(rows, all_value='ALL'):
     completed = [r for r in rows if r.get('status') == 'HOANTHANH' and number(r.get('in_snapshot')) == 1]
     vu_rows = [r for r in completed if resolve_dept(r.get('performing_dept')) == 'VU']
     other_rows = [r for r in completed if resolve_dept(r.get('performing_dept')) != 'VU']
-    all_entry = {'title': 'Tất cả dịch vụ đã thực hiện (Khoa Vú & Khoa khác)', 'summary': summarize_performing_group(completed), 'showDepts': True}
+    all_entry = {'title': 'Tất cả dịch vụ đã thực hiện (Khoa Một & Khoa khác)', 'summary': summarize_performing_group(completed), 'showDepts': True}
     out = {
         'ALL': all_entry,
-        'PERFORMING_VU': {'title': 'Các dịch vụ Khoa Vú thực hiện', 'summary': summarize_performing_group(vu_rows), 'showDepts': False},
+        'PERFORMING_VU': {'title': 'Các dịch vụ Khoa Một thực hiện', 'summary': summarize_performing_group(vu_rows), 'showDepts': False},
         'PERFORMING_OTHER': {'title': 'Các dịch vụ Khoa khác thực hiện', 'summary': summarize_performing_group(other_rows), 'showDepts': True},
     }
     if all_value != 'ALL':
@@ -152,7 +152,7 @@ def overview_bundle(payload):
     }
     stats.update({
         'revenueScope': 'ORDERING_VU',
-        'scopeLabel': 'Khoa Vú chỉ định · bao gồm khoa khác thực hiện',
+        'scopeLabel': 'Khoa Một chỉ định · bao gồm khoa khác thực hiện',
         'classification': {
             'version': 'VU-REVENUE-NB-1',
             'included': len(scope_obj['included']),

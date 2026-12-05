@@ -16,7 +16,7 @@ const seed=JSON.parse(await fs.readFile(new URL('../tests/fixtures/seed.json',im
 const catalog=seed.DANH_MUC_DV.map(r=>({code:r['Mã dịch vụ mô phỏng'],name:r['Tên đơn vị dịch vụ mô phỏng'],group:r['Nhóm']}));
 const initialState=()=>({version:1,revision:0,rows:[seed.CANONICAL.find(r=>r.status==='HOANTHANH'&&r.price_mode==='MUALE'&&r.discount_known===1)],excluded:[],imports:[],hashes:[],logs:[],report:null});
 test('Internal backend authentication, persistence, authorization and report integrity',async t=>{
- const folder=await fs.mkdtemp(path.join(os.tmpdir(),'vinmec-backend-')),databasePath=path.join(folder,'test.sqlite');
+ const folder=await fs.mkdtemp(path.join(os.tmpdir(),'clinic-backend-')),databasePath=path.join(folder,'test.sqlite');
  const app=await createBackend({databasePath,initialState:initialState(),catalog});
  for(const role of ['admin','editor','reviewer','viewer'])createUser(app.db,{username:role,password:'Internal-Test-Only-1234',role});
  await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));const origin=`http://127.0.0.1:${app.server.address().port}`;
@@ -141,9 +141,9 @@ test('Internal backend authentication, persistence, authorization and report int
   });
   await t.test('Backup command creates a consistent, reopenable SQLite copy and refuses overwrite',()=>{
    const destination=path.join(folder,'backup.sqlite'),script=fileURLToPath(new URL('../backend/manage.mjs',import.meta.url));
-   const result=spawnSync(process.execPath,[script,'backup',destination],{env:{...process.env,VINMEC_DB:databasePath},encoding:'utf8'});assert.equal(result.status,0,result.stderr);
+   const result=spawnSync(process.execPath,[script,'backup',destination],{env:{...process.env,CLINIC_DB:databasePath},encoding:'utf8'});assert.equal(result.status,0,result.stderr);
    const copy=openDatabase(destination);try{assert.equal(getWorkspace(copy).revision,getWorkspace(app.db).revision);assert.equal(copy.prepare('SELECT revision FROM review_state').get().revision,1)}finally{copy.close()}
-   assert.equal(spawnSync(process.execPath,[script,'backup',destination],{env:{...process.env,VINMEC_DB:databasePath},encoding:'utf8'}).status,1);
+   assert.equal(spawnSync(process.execPath,[script,'backup',destination],{env:{...process.env,CLINIC_DB:databasePath},encoding:'utf8'}).status,1);
   });
  }finally{await app.close();}
  const reopened=openDatabase(databasePath);try{assert.ok(getWorkspace(reopened).revision>0);assert.equal(getWorkspace(reopened).archivedReports.length,1);assert.ok(reopened.prepare('SELECT count(*) AS n FROM audit').get().n>0)}finally{reopened.close();await fs.rm(folder,{recursive:true,force:true})}

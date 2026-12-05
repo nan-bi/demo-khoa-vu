@@ -24,21 +24,8 @@ export default function ServiceCalculation({completed,allRows,catalog,config,can
 
  const view=pythonData?.inputKey===inputKey?pythonData.value:null;
  const result=view?.result||null;
- const performingDepts=view?.performingDepts||[];
  const performingComparison=view?.performingComparison||{all:{qty:0,gross:0,net:0,services:[]},vu:{qty:0,gross:0,net:0,services:[]},other:{qty:0,gross:0,net:0,services:[]},otherDepts:[]};
  const allClinicalGroups=view?.allClinicalGroups||[];
-
- const extraOptions=useMemo(()=>[
-  {label:'Theo luồng chỉ định & thực hiện',options:[
-   {value:'VU_INTERNAL',label:'Vú chỉ định · Vú thực hiện'},
-   {value:'VU_OUTBOUND',label:'Vú chỉ định · Khoa khác thực hiện'},
-   {value:'VU_INBOUND',label:'Khoa khác chỉ định · Vú thực hiện'},
-   {value:'EXTERNAL_UNRELATED',label:'Khoa khác chỉ định · Khoa khác thực hiện'},
-   {value:'ORDERING_VU',label:'Khoa Vú chỉ định (gồm cả Vú & khoa khác làm)'},
-   {value:'ORDERING_OTHER',label:'Khoa khác chỉ định'}
-  ]},
-  ...(performingDepts.length?[{label:'Xem riêng từng khoa thực hiện',options:performingDepts}]:[])
- ],[performingDepts]);
 
  const packages=[...new Set(allRows.map(r=>r.package_id).filter(Boolean))].sort();
  const open=()=>{setDraft(structuredClone(config||{packageTypes:{},serviceKinds:DEFAULT_SERVICE_KINDS}));setReason('');setQuery('');setConfigTab('rates');setEditing(true)};

@@ -78,6 +78,22 @@ def transition(current, supplied, user, catalog, expected_revision, operation=No
             fail('Cấu trúc phân vùng quản trị khoa (Phần 2) không hợp lệ.')
     if any(not isinstance(r, dict) for r in next_state['rows']):
         fail('Dòng dữ liệu không hợp lệ.')
+    if operation != 'append-supplemental-service' and any(row.get('source_kind') == 'SUPPLEMENTAL' for row in next_state['rows'][len(current['rows']):]):
+        fail('Dịch vụ bổ sung phải được lưu qua thao tác bổ sung có kiểm chứng.')
+    if operation == 'append-supplemental-service':
+        from supplemental_service import append_service
+        if len(next_state['rows']) != len(current['rows']) + 1:
+            fail('Mỗi lần bổ sung chỉ được thêm một dịch vụ.')
+        entry = next_state['rows'][-1].get('supplemental_entry')
+        expected = append_service(current, entry, catalog, expected_revision)
+        if set(next_state['rows'][-1]) == {'supplemental_entry'}:
+            proposal = deepcopy(current)
+            proposal['rows'].append(dict(supplemental_entry=entry))
+            if not equal(without(proposal, ['logs']), without(next_state, ['logs'])):
+                fail('Không thay đổi dữ liệu khác trong cùng lần bổ sung dịch vụ.')
+            next_state = expected
+        elif not equal(without(expected, ['logs']), without(next_state, ['logs'])):
+            fail('Dịch vụ bổ sung phải khớp đơn giá, số lượng và nguồn của tuần đang xem.')
     catalog = extend_catalog(catalog, next_state.get('serviceCalculation'))
     excluded = next_state['excluded']
     if any(type(i) is not int or not 0 <= i < len(next_state['rows']) for i in excluded) or len(set(excluded)) != len(excluded):
@@ -85,8 +101,13 @@ def transition(current, supplied, user, catalog, expected_revision, operation=No
     source_changed = any(not field_equal(next_state, current, key) for key in SOURCE_KEYS)
     if source_changed and (role not in ['admin', 'editor'] or current.get('report')):
         fail('Không được đổi nguồn: thiếu quyền hoặc báo cáo đang khóa.', 403)
-    if operation not in [None, 'replace-service-files']:
+    if operation not in [None, 'replace-service-files', 'resume-editing', 'append-supplemental-service']:
         fail('Thao tác cập nhật không được hỗ trợ.')
+    if operation == 'resume-editing':
+        if role not in ['admin', 'editor'] or not current.get('report') or next_state.get('report'):
+            fail('Không có quyền mở lại nhập liệu.', 403)
+        if not equal(without(current, ['report', 'archivedReports', 'logs']), without(next_state, ['report', 'archivedReports', 'logs'])):
+            fail('Chỉ được mở lại nhập liệu, không đổi nguồn trong cùng thao tác.')
     edited_indices = []
     if operation == 'replace-service-files':
         if role not in ['admin', 'editor'] or current.get('report'):
@@ -206,7 +227,10 @@ def transition(current, supplied, user, catalog, expected_revision, operation=No
     elif old and not report:
         if role not in ['admin', 'editor']:
             fail('Không được mở kỳ mới.', 403)
-        if old['status'] == 'draft':
+        if operation == 'resume-editing':
+            if len(archives) != len(old_archives) + 1 or not equal(archives[-1], old):
+                fail('Phải lưu nguyên báo cáo hiện tại trước khi mở lại nhập liệu.')
+        elif old['status'] == 'draft':
             if len(archives) != len(old_archives):
                 fail('Không lưu trữ bản nháp bằng thao tác này.')
         elif old['status'] == 'approved':
@@ -230,16 +254,22 @@ def transition(current, supplied, user, catalog, expected_revision, operation=No
                 report['approvedAt'] = stamp()
             else:
                 report.pop('approvedAt', None)
-    if len(archives) > len(old_archives) and not (old and old.get('status') == 'approved' and not report):
+    if len(archives) > len(old_archives) and not (old and not report and (old.get('status') == 'approved' or operation == 'resume-editing')):
         fail('Không được tự thêm báo cáo lưu trữ.')
     final_report = next_state.get('report')
     if final_report and (not isinstance(final_report.get('narrative'), str) or len(final_report['narrative']) > 50000):
         fail('Nhận xét phải là văn bản không quá 50.000 ký tự.')
     next_state['revision'] = current['revision'] + 1
-    next_state['logs'] = [dict(time=stamp(), role=role, action=f"{user['username']}: {'Cập nhật nguồn dữ liệu' if source_changed else 'Cập nhật báo cáo'} · phiên bản {next_state['revision']}")] + current['logs'][:4999]
+    action = 'Mở lại nhập liệu và lưu báo cáo vào lịch sử' if operation == 'resume-editing' else 'Cập nhật nguồn dữ liệu' if source_changed else 'Cập nhật báo cáo'
+    if operation == 'append-supplemental-service':
+        row = next_state['rows'][-1]
+        action = f"Bổ sung dịch vụ {row['service_code']} · số lượng {row['completed_qty']} · đơn giá {row['unit_price_vnd']} VND"
+    next_state['logs'] = [dict(time=stamp(), role=role, action=f"{user['username']}: {action} · phiên bản {next_state['revision']}")] + current['logs'][:4999]
     audit = dict(sourceChanged=source_changed, editedIndices=edited_indices,
                  addedRows=len(next_state['rows']) - len(current['rows']),
                  excludedAdded=[i for i in excluded if i not in current['excluded']],
                  excludedRemoved=[i for i in current['excluded'] if i not in excluded],
                  reportStatus=(final_report or {}).get('status'))
+    if operation in ['resume-editing', 'append-supplemental-service']:
+        audit['operation'] = operation
     return dict(state=next_state, audit=audit)

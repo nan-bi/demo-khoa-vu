@@ -80,6 +80,9 @@ def billing_type(row, config):
 def applied_rate(row, group, config):
     if group == 'UNKNOWN':
         return None, 'Chờ phân loại gói'
+    if row.get('source_kind') == 'SUPPLEMENTAL':
+        gross_amount(1, row.get('unit_price_vnd'))
+        return int(row['unit_price_vnd']), 'Đơn giá bổ sung xác nhận'
     configured = config.get('rates', {}).get(row['service_code'], {}).get(group)
     if configured is not None:
         if not integer(configured) or Decimal(str(configured)) < 0:

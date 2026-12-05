@@ -9,7 +9,6 @@ import DeptCurrentOverview from './DeptCurrentOverview.jsx';
 
 export default function DeptGrowthDashboard({records = [], dateRange = [], onSelectPeriod, onUpload, referenceTables=[], sourceRows=[],catalog=[]}) {
   const [timeMode, setTimeMode] = useState('week'); // 'week' | 'month' | 'selected'
-  const [comparisonOpen, setComparisonOpen] = useState(false);
   const [selectedPeriodKey, setSelectedPeriodKey] = useState(null);
   const [exporting, setExporting] = useState(false);
 
@@ -65,9 +64,6 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
             <h2>Doanh thu & hoạt động khoa</h2>
           </div>
           <Space wrap>
-            <Button disabled={!records.length} aria-expanded={comparisonOpen} aria-controls="dept-period-comparison" onClick={()=>setComparisonOpen(open=>!open)}>
-              {comparisonOpen?'Ẩn so sánh tuần / kỳ':'So sánh qua các Tuần / Kỳ'}
-            </Button>
             <Button disabled={!series.length} loading={exporting} onClick={exportComparison}>Xuất Excel</Button>
             <Button type="primary" icon={<CloudUploadOutlined />} onClick={onUpload}>
               Nạp thêm kỳ mới
@@ -75,7 +71,7 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
           </Space>
         </div>
 
-        {comparisonOpen&&activeSummaryRecords.length>0&&<div className="metrics dept-comparison-metrics" style={{marginTop: 14}}>
+        {activeSummaryRecords.length>0&&<div className="metrics dept-comparison-metrics" style={{marginTop: 14}}>
           <div className="metric">
             <div className="metric-top">Tổng doanh thu thực đạt <BarChartOutlined className="metric-icon" /></div>
             <div className="metric-value">{money(summary.totalRevenue)}<span>VND</span></div>
@@ -100,7 +96,7 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
       </section>
 
       <DeptCurrentOverview rows={sourceRows} records={records} catalog={catalog} dateRange={dateRange}/>
-      <div id="dept-period-comparison" hidden={!comparisonOpen}>
+      <div id="dept-period-comparison">
       <div className="toolbar" style={{marginTop:16}}>
         <select className="data-filter-select" aria-label="Chế độ xem thời gian Quản trị Khoa" value={timeMode} onChange={event=>{setTimeMode(event.target.value);setSelectedPeriodKey(null);}}>
           <option value="week">So sánh các tuần / kỳ</option>

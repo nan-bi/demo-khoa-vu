@@ -86,11 +86,11 @@ test('Revenue tables remain while both redundant header and toolbar rows are rem
  try{
   const {default:Panel}=await server.ssrLoadModule('/src/features/reports/components/AllRevenuePanel.jsx');
   const rows=[{order_id:'SYN-1',service_code:'SYN-SA',service_name:'Dịch vụ giả lập',status:'HOANTHANH',in_snapshot:1,completed_qty:1,completed_gross_vnd:100,completed_net_vnd:100,performing_dept:'VU'},{order_id:'SYN-2',service_code:'SYN-SA',service_name:'Dịch vụ giả lập',status:'HOANTHANH',in_snapshot:1,completed_qty:2,completed_gross_vnd:200,completed_net_vnd:200,performing_dept:'CDHA'}];
-  const precomputed={byPerforming:[{key:'VU',label:'Khoa Vú',records:1,qty:1,knownRevenue:100,missingRecords:0},{key:'CDHA',label:'Chẩn đoán hình ảnh',records:1,qty:2,knownRevenue:200,missingRecords:0}],byOrdering:[],byRoute:[],byBilling:[],revenue:{knownRevenue:300,missingRecords:0,lines:[{key:'SYN-SA-RETAIL',code:'SYN-SA',name:'Dịch vụ giả lập',type:'RETAIL',kind:'US',price:100,qty:3,revenue:300,recordCount:2,basis:'Giá giả lập'}]}};
+  const precomputed={byPerforming:[{key:'VU',label:'Khoa Một',records:1,qty:1,knownRevenue:100,missingRecords:0},{key:'CDHA',label:'Chẩn đoán hình ảnh',records:1,qty:2,knownRevenue:200,missingRecords:0}],byOrdering:[],byRoute:[],byBilling:[],revenue:{knownRevenue:300,missingRecords:0,lines:[{key:'SYN-SA-RETAIL',code:'SYN-SA',name:'Dịch vụ giả lập',type:'RETAIL',kind:'US',price:100,qty:3,revenue:300,recordCount:2,basis:'Giá giả lập'}]}};
   const html=renderToStaticMarkup(React.createElement(Panel,{rows,precomputed,catalog:[{code:'SYN-SA',name:'Dịch vụ giả lập',group:'Siêu âm',dept:'VU'}]}));
   const tables=html.match(/<table\b[\s\S]*?<\/table>/g)||[];
   assert.equal(tables.length,2);
-  assert.ok(tables[0].includes('Khoa Vú'));
+  assert.ok(tables[0].includes('Khoa Một'));
   assert.ok(tables[0].includes('Chẩn đoán hình ảnh'));
   assert.ok(tables[1].includes('Dịch vụ giả lập'));
   assert.ok(tables[1].includes('300'));

@@ -1,12 +1,12 @@
-# Kịch bản video Dashboard Khoa Vú
+# Kịch bản video Dashboard Khoa Một
 
 Thuyết minh tổng hợp bằng Piper tiếng Việt, chạy local. Dữ liệu kiểm thử riêng; không phải bảng giá hay doanh thu chính thức. Video ghép từ các cảnh thao tác thực tế, có dừng hình theo lời đọc. Mục speech chỉ giới thiệu giao diện.
 
-## 1. Dashboard Khoa Vú (00:00:00,000)
+## 1. Dashboard Khoa Một (00:00:00,000)
 
 Luồng làm việc từ dữ liệu đến báo cáo
 
-Video này giới thiệu cách thao tác trên Dashboard Khoa Vú, từ tiếp nhận dữ liệu, đối soát, tính doanh thu đến lập báo cáo giao ban. Toàn bộ phần trình diễn dùng dữ liệu kiểm thử trong một kho riêng. Ứng dụng chạy nội bộ trên máy. Những số tiền xuất hiện chỉ minh họa cách tính, không phải doanh thu thực tế hoặc bảng giá đã được bệnh viện xác nhận.
+Video này giới thiệu cách thao tác trên Dashboard Khoa Một, từ tiếp nhận dữ liệu, đối soát, tính doanh thu đến lập báo cáo giao ban. Toàn bộ phần trình diễn dùng dữ liệu kiểm thử trong một kho riêng. Ứng dụng chạy nội bộ trên máy. Những số tiền xuất hiện chỉ minh họa cách tính, không phải doanh thu thực tế hoặc bảng giá đã được bệnh viện xác nhận.
 
 ## 2. Nhập dữ liệu (00:00:18,667)
 
@@ -30,7 +30,7 @@ Sau khi nhập, chọn ngày hoặc khoảng ngày cần xem. Dashboard tổng h
 
 Chi tiết số liệu → Đối soát dữ liệu
 
-Tiếp theo là đối soát. Hệ thống tách bốn luồng: Vú chỉ định và Vú làm; Vú chỉ định nhưng khoa khác làm; khoa khác chỉ định và Vú làm; cùng phần ngoài phạm vi. Mô hình local học từ cặp khoa đã được xác nhận. Cặp chưa rõ phải có người kiểm tra, không tự kết luận chỉ từ tên tệp. Dòng lỗi bị giữ ngoài tổng, giúp tránh cộng nhầm doanh thu.
+Tiếp theo là đối soát. Hệ thống tách bốn luồng: Khoa Một chỉ định và Khoa Một làm; Khoa Một chỉ định nhưng khoa khác làm; khoa khác chỉ định và Khoa Một làm; cùng phần ngoài phạm vi. Mô hình local học từ cặp khoa đã được xác nhận. Cặp chưa rõ phải có người kiểm tra, không tự kết luận chỉ từ tên tệp. Dòng lỗi bị giữ ngoài tổng, giúp tránh cộng nhầm doanh thu.
 
 ## 6. Bóc tách dịch vụ và gói (00:01:34,500)
 

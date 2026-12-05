@@ -64,4 +64,4 @@ const server=http.createServer(async(req,res)=>{
  }catch(e){res.writeHead(e.code==='ENOENT'||e.code==='EISDIR'?404:400).end('File unavailable');}
 });
 server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Port 4173 is already in use. Close the previous demo terminal or open http://127.0.0.1:4173/':e.message);process.exit(1);});
-server.listen(port,'127.0.0.1',()=>console.log('\nVinMec Khoa Vu - local demo\nOpen: http://127.0.0.1:4173/\nStop: Ctrl+C\nSynthetic data only.\n'));
+server.listen(port,'127.0.0.1',()=>console.log('\nClinic Khoa Một - local demo\nOpen: http://127.0.0.1:4173/\nStop: Ctrl+C\nSynthetic data only.\n'));

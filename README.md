@@ -1,8 +1,10 @@
-# Dashboard Doanh Thu & Vú Voice · Khoa Vú VMTC
+# Dashboard Doanh Thu & Vú Voice · Khoa Vú
 
 Hệ thống **Dashboard Doanh thu, Đối soát & Báo cáo Giao ban** tích hợp **Vú Voice (Đọc kết quả siêu âm)** trên **một địa chỉ nội bộ duy nhất (`http://127.0.0.1:4180/`)**, được tối ưu cho máy tính văn phòng bệnh viện cấu hình phổ thông (**không yêu cầu card đồ họa GPU**).
 
 Dashboard có hai phần dữ liệu độc lập. Phần 1 hiển thị bảy bảng giao ban, doanh thu theo khoa/dịch vụ và sản lượng tuần. Phần 2 hiển thị ngay số liệu trong kỳ, biểu đồ so sánh và bảng tổng hợp khi chuyển sang. Người có quyền nhập có thể bổ sung dịch vụ vào tuần đang xem.
+
+Tên hiển thị sản phẩm giữ **Dashboard Khoa Vú**, kể cả tên tab và điều hướng. Tổ chức, khoa, khu vực trong dữ liệu mặc định dùng nhãn mẫu; bác sĩ và kỹ thuật viên dùng biệt danh số như Một, Hai, Ba. Tên sản phẩm không thay đổi các khóa lưu trữ trung lập hoặc khôi phục danh tính đã loại khỏi dữ liệu mẫu.
 
 ## Tài liệu dự án
 
@@ -111,7 +113,7 @@ Dòng bổ sung là số tổng hợp tuần. Giá trị sau giảm giữ chưa 
 
 Bộ slide giao ban hiện có được giữ nguyên:
 
-- Tại mục **Báo cáo giao ban**, hệ thống dựng sẵn mẫu **Giao ban Khoa Vú VMTC chuẩn 22 mục** (Doanh thu 4 nguồn so với Chỉ tiêu năm & TB 6 tháng đầu năm, Cơ cấu dịch vụ, Siêu âm/X-Quang/MRI, UpSale, Ma trận BS Lâm sàng, Tái khám, Cận lâm sàng theo nguồn, Thủ thuật can thiệp `VAE/VABB/FNA/CNB/CAS`, Công việc BS CĐHA, Trực nội trú, Bệnh nhân theo dõi, Sự cố, Đào tạo, Lịch làm việc & Lịch trực trưa).
+- Tại mục **Báo cáo giao ban**, hệ thống dựng sẵn **mẫu giao ban chuẩn 22 mục** (Doanh thu 4 nguồn so với Chỉ tiêu năm & TB 6 tháng đầu năm, Cơ cấu dịch vụ, Siêu âm/X-Quang/MRI, UpSale, Ma trận BS Lâm sàng, Tái khám, Cận lâm sàng theo nguồn, Thủ thuật can thiệp `VAE/VABB/FNA/CNB/CAS`, Công việc BS CĐHA, Trực nội trú, Bệnh nhân theo dõi, Sự cố, Đào tạo, Lịch làm việc & Lịch trực trưa).
 - Trước khi xuất **PowerPoint (`.pptx`)**, **Excel 6 sheet không công thức (`.xlsx`)** hoặc **In PDF**, hộp thoại xác nhận cho phép điền/kiểm tra lại **Chỉ tiêu Năm** (tự chia 52 tuần) và **Doanh thu thực đạt** để tính tỷ lệ đạt chỉ tiêu.
 
 ### 4. Đọc kết quả siêu âm — Vú Voice tích hợp sẵn
@@ -134,7 +136,7 @@ Chi tiết ngôn ngữ miền và quyết định kiến trúc được ghi nh�
 - [ADR 0002 — Hợp nhất Dashboard & Vú Voice trên một trang local với kho ca lưu trình duyệt](docs/adr/0002-monorepo-with-browser-local-vu-voice-storage.md)
 
 ```text
-VinMec-KhoaVu-Local-v8/
+Clinic-KhoaVu-Local-v8/
 ├── backend/
 │   ├── server.mjs, auth.mjs, workspace.mjs, python-data.mjs   # Cổng HTTP :4180, Auth scrypt, CSRF, SQLite, hàng đợi Python & proxy /speech-api
 │   └── python/                                                # Nghiệp vụ dữ liệu và xuất file
@@ -186,9 +188,17 @@ npm run build
 git diff --check
 ```
 
-CI dùng Node.js `22.14.0` và Python `3.11`. Khi chuẩn bị môi trường kiểm thử riêng, cài dependency bằng `npm ci` và `python -m pip install -r requirements-ci.txt`. Có thể đặt `VINMEC_PYTHON` để chọn Python cho `npm run test:python`.
+CI dùng Node.js `22.14.0` và Python `3.11`. Khi chuẩn bị môi trường kiểm thử riêng, cài dependency bằng `npm ci` và `python -m pip install -r requirements-ci.txt`. Có thể đặt `CLINIC_PYTHON` để chọn Python cho `npm run test:python`.
 
 Kiểm thử audio tự tạo fixture WAV trong thư mục tạm, không cần tải model hoặc bộ âm thanh local. Khi đã có đủ bộ mẫu cục bộ, kiểm tra riêng bằng `python scripts/eval/check-speech-package.py speech-test-data`.
+
+Kiểm tra riêng nhãn hiển thị, biệt danh nhân sự và khả năng đọc dữ liệu cũ:
+
+```powershell
+node --test tests/demoPrivacy.test.mjs tests/legacyCompatibility.test.mjs
+```
+
+Các ca này kiểm tra tên dashboard, nhãn mẫu, ưu tiên cấu hình mới, tài khoản/phiên SQLite tạm, localStorage, IndexedDB và định dạng sao lưu cũ. Chúng cũng nằm trong `npm test` và CI; không dùng database vận hành.
 
 ### 4. Quy tắc đóng góp và agent
 
@@ -200,3 +210,12 @@ Kiểm thử audio tự tạo fixture WAV trong thư mục tạm, không cần t
 - Chỉ dùng lựa chọn miễn phí. Không đưa secret, thông tin bệnh nhân, dữ liệu vận hành hoặc model vào commit; test dùng dữ liệu giả lập.
 
 Quy tắc đầy đủ và cách cập nhật `AI_HANDOFF.md` nằm trong [AGENTS.md](AGENTS.md) và [quy trình làm việc](docs/agent-workflow.md).
+
+
+### 5. Cập nhật phiên bản và dữ liệu cũ
+
+Cài mới dùng cấu hình `CLINIC_*`, database `backend/data/clinic.sqlite`, cookie `clinic_session` và định dạng sao lưu `clinic-backup-v1`. Cấu hình mới được ưu tiên; adapter vẫn đọc cấu hình và dữ liệu phiên bản cũ. Nếu database mới chưa tồn tại, ứng dụng tiếp tục dùng database cũ ở vị trí mặc định khi có, giữ tài khoản và dữ liệu. Bản cập nhật không tự di chuyển hay xóa database.
+
+Trước khi dùng bản mới, đóng các tab phiên bản cũ để tránh ghi đồng thời bằng hai bộ khóa. Giữ dữ liệu trình duyệt và database hiện có; sao lưu theo [hướng dẫn backend](backend/README.md#sao-lưu-và-khôi-phục). Chi tiết localStorage, IndexedDB và cookie nằm tại [tương thích cấu hình cũ](backend/README.md#tương-thích-cấu-hình-cũ).
+
+Dữ liệu nhập được giữ theo nguồn để đối soát, không tự gộp các bác sĩ có tên khác nhau. Việc đổi nhãn mặc định không ẩn danh dữ liệu đã nhập, bản chốt hoặc lịch sử Git. Ảnh chụp, workbook minh họa cũ và thư mục dữ liệu local không được phân phối trong bản hiện hành; dùng fixture tổng hợp trong `tests/fixtures/` để kiểm thử.

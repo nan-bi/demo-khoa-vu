@@ -1,10 +1,10 @@
-# Bối cảnh dự án Khoa Vú
+# Bối cảnh dự án Khoa Một
 
 Chủ sở hữu: BA. Agent đề xuất sửa, BA duyệt nội dung nghiệp vụ. Bản khởi tạo ngày 04/12/2026 tổng hợp README, glossary và mã liên quan; **BA cần rà soát trước khi coi tiêu chí dưới đây là nghiệm thu nghiệp vụ chính thức**. Quy tắc làm việc của agent đã được người dùng chốt trong `docs/plans/agent-guidance-design.md`.
 
 ## Mục tiêu và người dùng
 
-Hỗ trợ bác sĩ, nhân viên điều phối và quản trị Khoa Vú nhập dữ liệu dịch vụ, kiểm tra cách tính, so sánh kỳ và xuất báo cáo; hỗ trợ bác sĩ ghi, soát và lưu lời đọc siêu âm bằng Vú Voice.
+Hỗ trợ bác sĩ, nhân viên điều phối và quản trị Khoa Một nhập dữ liệu dịch vụ, kiểm tra cách tính, so sánh kỳ và xuất báo cáo; hỗ trợ bác sĩ ghi, soát và lưu lời đọc siêu âm bằng Vú Voice.
 
 ## Phạm vi hiện có cần BA xác nhận
 
@@ -33,3 +33,7 @@ Hỗ trợ bác sĩ, nhân viên điều phối và quản trị Khoa Vú nhập
 5. Speech có bước bác sĩ kiểm tra; nơi lưu và giới hạn bảo mật mô tả đúng hiện trạng.
 
 BA bổ sung người nghiệm thu, fixture giả lập được duyệt và bằng chứng từng tiêu chí trước khi chấp nhận phát hành. Thuật ngữ: [GLOSSARY.md](GLOSSARY.md). Hiện trạng kỹ thuật: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Nhãn trong bản phân phối
+
+Theo yêu cầu ẩn danh, nội dung mặc định dùng nhãn khoa/khu vực mẫu và biệt danh nhân sự dạng số. Đây là cách trình bày dữ liệu thử nghiệm, không thay định nghĩa y khoa, mã liên kết hoặc quy tắc tính. Dữ liệu nguồn người dùng nhập và bản chốt có sẵn không bị thay tên tự động; cần quy trình ẩn danh riêng trước khi chia sẻ.

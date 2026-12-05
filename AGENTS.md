@@ -30,6 +30,8 @@ Tài liệu ghi ý định và lý do; mã nguồn và kiểm thử là bằng c
 - Mỗi lần chạy là từ khi nhận yêu cầu đến lúc trả kết quả hoặc bàn giao, kể cả chỉ đọc/phân tích và không commit. Cập nhật `AI_HANDOFF.md` theo mỗi lần chạy, khi đạt mốc có ý nghĩa và trước khi kết thúc/chuyển công cụ.
 - Chỉ một agent sửa cùng một file tại một thời điểm; dừng công cụ đang sửa trước khi chuyển công cụ.
 - Test dùng dữ liệu giả lập. Giữ dữ liệu, tài khoản và model ngoài phạm vi tác vụ; không ghi secret hoặc thông tin bệnh nhân vào code/docs/log/bàn giao, không tự gửi dữ liệu/tài liệu nội bộ ra dịch vụ khác.
+- Tên hiển thị dashboard giữ “Khoa Vú” theo yêu cầu người dùng; đây là ngoại lệ cho nhãn tên sản phẩm.
+- Nội dung mặc định, fixture và tài liệu dùng nhãn tổ chức/khoa/khu vực mẫu; nhân sự dùng biệt danh số nhất quán (Một, Hai, Ba...). Các danh tính khác nhau giữ biệt danh khác nhau. Khóa và nhãn cũ chỉ tồn tại trong adapter tương thích có test; không đưa ảnh chụp hoặc bản xuất vận hành chưa ẩn định danh vào Git.
 - Chỉ dùng lựa chọn miễn phí; không bật billing, đăng ký trả phí hoặc gọi API tính phí. Skill và tài liệu tham khảo không tự cấp quyền thực thi hay chia sẻ dữ liệu.
 
 ## Hoàn tất mỗi lần chạy

@@ -50,5 +50,5 @@ await writeFile(new URL('docs/21-SO-SANH-JAVASCRIPT-PYTHON.md',root),
  '| Trước | '+before.JavaScript+' | '+before.Python+' | '+before.pythonPercent.toFixed(2)+'% |\n'+
  '| Sau đợt 1 | '+after.JavaScript+' | '+after.Python+' | '+after.pythonPercent.toFixed(2)+'% |\n\n'+
  '**Chưa đạt xấp xỉ 50/50.** Không thêm mã rỗng, nhân bản Python hoặc ép Linguist để đổi tỷ lệ. Muốn tăng vai trò Python thật cần các đợt tiếp theo: chuyển phân loại khoa/đối soát; chuyển đọc Excel/CSV; sau khi kiểm chứng mới chuyển snapshot và xuất báo cáo. Giữ frontend React cho bảng, lịch, biểu đồ và micro.\n\n'+
- 'Tái chạy: `node scripts/eval/compare-python-revenue.mjs`. Cần Python trên PATH, môi trường speech đã cài hoặc biến VINMEC_PYTHON trỏ tới Python. Dữ liệu chi tiết đo ở docs/audit/python-migration-comparison.json. Không huấn luyện hoặc đổi model speech trong đợt này.\n');
+ 'Tái chạy: `node scripts/eval/compare-python-revenue.mjs`. Cần Python trên PATH, môi trường speech đã cài hoặc biến CLINIC_PYTHON trỏ tới Python. Dữ liệu chi tiết đo ở docs/audit/python-migration-comparison.json. Không huấn luyện hoặc đổi model speech trong đợt này.\n');
 console.log(JSON.stringify({benchmarks,wholeRepository:report.languageBytes.wholeRepository},null,2));

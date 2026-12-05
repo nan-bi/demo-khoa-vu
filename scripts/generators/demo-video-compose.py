@@ -50,7 +50,7 @@ def stamp(sec):
  ms=round(sec*1000);hh,ms=divmod(ms,3600000);mm,ms=divmod(ms,60000);ss,ms=divmod(ms,1000)
  return f'{hh:02}:{mm:02}:{ss:02},{ms:03}'
 (OUT/'phu-de.srt').write_text('\n\n'.join(f'{i}\n{stamp(a)} --> {stamp(b)}\n{t}' for i,a,b,t in srt)+'\n',encoding='utf-8')
-(OUT/'kich-ban.md').write_text('# Kịch bản video Dashboard Khoa Vú\n\nThuyết minh tổng hợp bằng Piper tiếng Việt, chạy local. Dữ liệu kiểm thử riêng; không phải bảng giá hay doanh thu chính thức. Video ghép từ các cảnh thao tác thực tế, có dừng hình theo lời đọc. Mục speech chỉ giới thiệu giao diện.\n\n'+'\n\n'.join(f"## {i}. {c['title']} ({stamp(c['start'])})\n\n{c['step']}\n\n{c['text']}" for i,c in enumerate(chapters,1)),encoding='utf-8')
+(OUT/'kich-ban.md').write_text('# Kịch bản video Dashboard Khoa Một\n\nThuyết minh tổng hợp bằng Piper tiếng Việt, chạy local. Dữ liệu kiểm thử riêng; không phải bảng giá hay doanh thu chính thức. Video ghép từ các cảnh thao tác thực tế, có dừng hình theo lời đọc. Mục speech chỉ giới thiệu giao diện.\n\n'+'\n\n'.join(f"## {i}. {c['title']} ({stamp(c['start'])})\n\n{c['step']}\n\n{c['text']}" for i,c in enumerate(chapters,1)),encoding='utf-8')
 # Contact sheet for reviewing captured scenes.
 sheet=Image.new('RGB',(1280,12*210),'white');sd=ImageDraw.Draw(sheet)
 for n,ch in enumerate(chapters,1):

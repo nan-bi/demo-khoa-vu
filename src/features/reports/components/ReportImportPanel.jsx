@@ -187,7 +187,7 @@ export default function ReportImportPanel({
               {(preview.referenceTables || []).reduce((n, t) => n + t.rows.length, 0)} dòng bảng tham chiếu
             </b>
             <div>
-              Phân loại: {preview.classification.included} dòng Khoa Vú · {preview.classification.excluded} dòng ngoài phạm vi ·{' '}
+              Phân loại: {preview.classification.included} dòng Khoa Một · {preview.classification.excluded} dòng ngoài phạm vi ·{' '}
               {preview.classification.pending} dòng chờ xác nhận · {preview.duplicateCount} dòng trùng đã chặn.
             </div>
           </div>

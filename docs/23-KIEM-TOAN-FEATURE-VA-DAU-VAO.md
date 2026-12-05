@@ -1,6 +1,6 @@
-# Kiểm toán tính năng và đầu vào dashboard Khoa Vú
+# Kiểm toán tính năng và đầu vào dashboard Khoa Một
 
-Ngày: 15/11/2026. Dự án được kiểm tra: `VinMec-KhoaVu-Local-v8`, mã nguồn tại gốc repository; không dùng bản lịch sử `prototype-local-v8` để suy ra chức năng hiện hành.
+Ngày: 15/11/2026. Dự án được kiểm tra: `Clinic-KhoaVu-Local-v8`, mã nguồn tại gốc repository; không dùng bản lịch sử `prototype-local-v8` để suy ra chức năng hiện hành.
 
 ## Kết luận
 
@@ -12,7 +12,7 @@ Phạm vi đối chiếu nghiệp vụ là yêu cầu của người dùng trong
 
 ## Project giải quyết bài toán gì?
 
-Hỗ trợ Khoa Vú tổng hợp số liệu giao ban từ file xuất: lưu nguồn, bóc tách dịch vụ lẻ/gói/SKTQ, phân loại khoa, đối soát, chốt và xuất báo cáo. Phạm vi doanh thu được người dùng chốt là **Khoa Vú chỉ định, gồm cả dịch vụ khoa khác thực hiện**. Dịch vụ khoa khác chỉ định đến Vú thực hiện được giữ để đối chiếu nhưng không cộng vào tổng theo phạm vi này.
+Hỗ trợ Khoa Một tổng hợp số liệu giao ban từ file xuất: lưu nguồn, bóc tách dịch vụ lẻ/gói/SKTQ, phân loại khoa, đối soát, chốt và xuất báo cáo. Phạm vi doanh thu được người dùng chốt là **Khoa Một chỉ định, gồm cả dịch vụ khoa khác thực hiện**. Dịch vụ khoa khác chỉ định đến Khoa Một thực hiện được giữ để đối chiếu nhưng không cộng vào tổng theo phạm vi này.
 
 Doanh thu trong dashboard gồm các góc nhìn: giá trị nguồn trước giảm, sau giảm/phân bổ đã biết và giá cấu hình × số lượng. Chúng không được cộng chồng và chưa phải tiền thực thu đã quyết toán.
 
@@ -64,7 +64,7 @@ Khóa nội bộ của file lịch 1900 giữ cách tính trước đây; chỉ 
 | Nhu cầu | Trạng thái | Phần còn thiếu |
 |---|---|---|
 | Lấy file trên máy và mở lại để chỉnh | Có | Cần thử đủ bộ Export thật, chưa có bằng chứng bao phủ toàn bộ biểu mẫu |
-| Phân biệt doanh thu Vú chỉ định/khoa khác chỉ định | Có điều kiện | Phụ thuộc danh mục khoa và nhãn xác nhận; chưa có đánh giá phân loại trên bộ chuẩn bệnh viện độc lập |
+| Phân biệt doanh thu Khoa Một chỉ định/khoa khác chỉ định | Có điều kiện | Phụ thuộc danh mục khoa và nhãn xác nhận; chưa có đánh giá phân loại trên bộ chuẩn bệnh viện độc lập |
 | Tách SA/XQ/khám lẻ với SKTQ và SLUT1/2 | Có bộ máy tính | Cần giá, mã gói, phân bổ và quy tắc thực đã duyệt; không lấy số combo bán thay cho kỹ thuật hoàn thành |
 | Giữ dòng lỗi/truy nguồn/chống xuất lặp | Có cơ chế | Không thể cam kết nhận diện sự kiện hoàn hảo khi nguồn thiếu khóa phân biệt |
 | Kiểm tra đủ 8 nguồn/bảng và xử lý nguồn mâu thuẫn | Chưa đầy đủ | Thiếu khai báo nguồn bắt buộc theo chỉ tiêu, kỳ, mức ưu tiên và quy tắc xử lý chênh lệch |

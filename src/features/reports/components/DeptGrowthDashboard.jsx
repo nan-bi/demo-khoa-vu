@@ -179,7 +179,7 @@ export default function DeptGrowthDashboard({records = [], dateRange = [], onSel
           <div className="panel-head">
             <div>
               <h2>2. Phân tích Nguồn doanh thu chủ yếu đến từ đâu</h2>
-              <div className="subtle">Xếp hạng tỷ trọng đóng góp của 5 nguồn doanh thu Khoa Vú.</div>
+              <div className="subtle">Xếp hạng tỷ trọng đóng góp của 5 nguồn doanh thu Khoa Một.</div>
             </div>
           </div>
           {/* Thanh stacked 100% */}

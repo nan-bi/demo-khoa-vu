@@ -54,7 +54,7 @@ function Await($WinRtTask, $ResultType) {
   return $netTask.Result
 }
 
-$file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($env:VINMEC_OCR_FILE)) ([Windows.Storage.StorageFile])
+$file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($env:CLINIC_OCR_FILE)) ([Windows.Storage.StorageFile])
 $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
 try {
   $decoder = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
@@ -85,7 +85,7 @@ try {
 }
 """
     env = dict(os.environ)
-    env['VINMEC_OCR_FILE'] = image_path
+    env['CLINIC_OCR_FILE'] = image_path
     proc = subprocess.run(
         ['powershell', '-NoProfile', '-NonInteractive', '-Command', ps_script],
         capture_output=True,
@@ -270,7 +270,7 @@ def ingest_ocr_payload(payload: dict):
         digest = hashlib.sha256(raw).hexdigest()
         if sys.platform != 'win32':
             raise ValueError('OCR local không cần GPU hiện hỗ trợ trực tiếp trên Windows 10/11.')
-        fd, tmp_path = tempfile.mkstemp(suffix=ext, prefix='vinmec_ocr_')
+        fd, tmp_path = tempfile.mkstemp(suffix=ext, prefix='clinic_ocr_')
         os.close(fd)
         try:
             Path(tmp_path).write_bytes(raw)

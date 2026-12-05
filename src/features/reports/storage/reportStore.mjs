@@ -1,6 +1,7 @@
+import {LEGACY_IDENTIFIERS,readCompatibleStorage} from '../../../../shared/config/legacyCompatibility.mjs';
 import {isBackend,backendState,loadWorkspace,saveWorkspace} from '../../backend/client.mjs';
 import {readWorkspaceIdb,writeWorkspaceIdb} from './workspaceIdb.mjs';
-export const REPORT_KEY='vinmec-demo-v1';
+export const REPORT_KEY='clinic-demo-v1';
 
 export function validateWorkspaceState(s){
  if(s?.version!==1||!Array.isArray(s.rows)||!Array.isArray(s.excluded)||!Array.isArray(s.logs)||!Array.isArray(s.imports)||!Array.isArray(s.hashes)||s.rows.some(r=>!r||typeof r!=='object')||(s.report&&(!['draft','submitted','approved'].includes(s.report.status)||!Array.isArray(s.report.stats?.table))))throw Error('Dữ liệu báo cáo lưu có lỗi; giữ nguyên để kiểm tra, không tự thay bằng dữ liệu mẫu.');
@@ -11,7 +12,7 @@ export function validateWorkspaceState(s){
 }
 
 function readLocalRaw(storage){
- const raw=storage.getItem(REPORT_KEY);if(raw==null)return null;
+ const raw=readCompatibleStorage(storage,REPORT_KEY,LEGACY_IDENTIFIERS.reportKey);if(raw==null)return null;
  const parsed=JSON.parse(raw);
  if(parsed?.idbMirror)return {idbMirror:true,revision:parsed.revision??0};
  return validateWorkspaceState(parsed);
@@ -41,13 +42,14 @@ export function transactReport(storage,expected,fn){
  const raw=JSON.stringify(next);validateWorkspaceState(JSON.parse(raw));storage.setItem(REPORT_KEY,raw);return next;
 }
 
-async function lock(fn){if(!navigator.locks?.request)throw Error('Dùng Chrome/Edge mới trên localhost để bảo đảm khóa ghi báo cáo.');return navigator.locks.request('vinmec-report-write',fn);}
+async function lock(fn){if(!navigator.locks?.request)throw Error('Dùng Chrome/Edge mới trên localhost để bảo đảm khóa ghi báo cáo.');return navigator.locks.request('clinic-report-write',fn);}
 
 export const initializeReport=base=>isBackend()?loadWorkspace():lock(async()=>{
  const local=readLocalRaw(localStorage);
- if(local&&!local.idbMirror){await writeWorkspaceIdb(local).catch(()=>{});return local;}
- const idb=await readWorkspaceIdb().catch(()=>null);
- if(idb){const valid=validateWorkspaceState(idb);tryWriteLocal(localStorage,valid);return valid;}
+ if(local&&!local.idbMirror){await writeWorkspaceIdb(local).catch(()=>{});tryWriteLocal(localStorage,local);return local;}
+ const idb=await readWorkspaceIdb();
+ if(idb){const valid=validateWorkspaceState(idb);await writeWorkspaceIdb(valid);tryWriteLocal(localStorage,valid);return valid;}
+ if(local?.idbMirror)throw Error('Không tìm thấy kho dữ liệu đã lưu; giữ nguyên dấu vết để khôi phục.');
  const s={...base,revision:0};
  await writeWorkspaceIdb(s).catch(()=>{});
  tryWriteLocal(localStorage,s);

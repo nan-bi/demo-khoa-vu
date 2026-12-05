@@ -1,6 +1,6 @@
 1
 00:00:00,700 --> 00:00:04,437
-Video này giới thiệu cách thao tác trên Dashboard Khoa Vú, từ tiếp nhận dữ liệu, đối
+Video này giới thiệu cách thao tác trên Dashboard Khoa Một, từ tiếp nhận dữ liệu, đối
 
 2
 00:00:04,437 --> 00:00:06,634
@@ -92,11 +92,11 @@ Tiếp theo là đối soát. Hệ thống tách bốn luồng:
 
 24
 00:01:18,988 --> 00:01:21,745
-Vú chỉ định và Vú làm; Vú chỉ định nhưng khoa khác làm;
+Khoa Một chỉ định và Khoa Một làm; Khoa Một chỉ định nhưng khoa khác làm;
 
 25
 00:01:21,745 --> 00:01:24,291
-khoa khác chỉ định và Vú làm; cùng phần ngoài phạm vi.
+khoa khác chỉ định và Khoa Một làm; cùng phần ngoài phạm vi.
 
 26
 00:01:24,291 --> 00:01:26,624

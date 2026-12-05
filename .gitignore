@@ -44,3 +44,13 @@ speech-training/*.jsonl
 
 /docs/python-migration-trial.png
 /docs/dashboard-removed-comparison.png
+
+/data_gialap/
+/deliverables/DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx
+/docs/demo-video/*.jpg
+/docs/demo-video/*.xlsx
+/docs/kinh-phi-20261117/*.jpg
+/docs/kinh-phi-20261117/*.xlsx
+/docs/all-department-revenue-proof.jpg
+/docs/medical-finance-proof.jpg
+/docs/medical-identity-proof.jpg

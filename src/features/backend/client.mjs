@@ -1,3 +1,4 @@
+import {LEGACY_IDENTIFIERS} from '../../../shared/config/legacyCompatibility.mjs';
 let enabled=false,session=null,cache=null,reviews=null;
 export const isBackend=()=>enabled;
 export const backendUser=()=>session?.user||null;
@@ -9,7 +10,7 @@ export async function request(path,options={}){
  const data=await response.json().catch(()=>null);if(!response.ok)throw Object.assign(Error(data?.error||`HTTP ${response.status}`),{status:response.status});if(data==null)throw Error('Máy chủ trả dữ liệu không hợp lệ.');return data;
 }
 export async function detectBackend(){
- const response=await fetch('/api/health',{cache:'no-store'});if(response.status===404)return null;if(!response.ok)throw Error('Máy chủ chưa sẵn sàng. Vui lòng tải lại.');if(!(response.headers.get('content-type')||'').includes('application/json'))return null;const data=await response.json();if(data.service!=='vinmec-internal-backend')throw Error('Không xác định được chế độ dữ liệu.');enabled=true;return data;
+ const response=await fetch('/api/health',{cache:'no-store'});if(response.status===404)return null;if(!response.ok)throw Error('Máy chủ chưa sẵn sàng. Vui lòng tải lại.');if(!(response.headers.get('content-type')||'').includes('application/json'))return null;const data=await response.json();if(!['clinic-internal-backend',LEGACY_IDENTIFIERS.backendService].includes(data.service))throw Error('Không xác định được chế độ dữ liệu.');enabled=true;return data;
 }
 export async function restoreSession(){session=await request('/api/auth/session');await Promise.all([loadWorkspace(),loadReviews()]);return session;}
 export async function login(username,password){session=await request('/api/auth/login',{method:'POST',body:JSON.stringify({username,password})});await Promise.all([loadWorkspace(),loadReviews()]);return session;}

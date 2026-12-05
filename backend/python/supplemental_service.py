@@ -53,7 +53,7 @@ def append_service(state, entry, catalog, expected_revision):
             raise ValueError('Chọn khoa chỉ định và khoa thực hiện hợp lệ.')
         entry[key] = resolved
     if 'VU' not in [entry['orderingDept'], entry['performingDept']]:
-        raise ValueError('Dịch vụ bổ sung phải do Khoa Vú chỉ định hoặc thực hiện.')
+        raise ValueError('Dịch vụ bổ sung phải do Khoa Một chỉ định hoặc thực hiện.')
     quantity = Decimal(str(entry['quantity']))
     entry.update(id=entry_id, price=int(Decimal(str(entry['price']))), quantity=int(quantity) if quantity == quantity.to_integral_value() else format(quantity.normalize(), 'f'))
     order_id = 'SUP-' + entry_id

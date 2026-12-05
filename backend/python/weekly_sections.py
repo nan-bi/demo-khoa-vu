@@ -1,6 +1,7 @@
 """Sub-table extractors for multi-section weekly spreadsheets."""
 import hashlib
 import math
+from legacy_compatibility import LABELS as LEGACY_LABELS
 
 from data_rules import number
 from datakhoa_stream import (MONTH_NAMES, extract_dept_summary_stream,
@@ -52,7 +53,7 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
         if not code and not name:
             if not has_money:
                 continue
-            code, name = 'CHI-DINH-KHAC', f'Chỉ định khác ngoại trú PK Vú{f" · BS {cur_clin_doc}" if cur_clin_doc else ""}'
+            code, name = 'CHI-DINH-KHAC', f'Chỉ định khác ngoại trú Khu vực Một{f" · BS {cur_clin_doc}" if cur_clin_doc else ""}'
         elif not code:
             code = 'DV-' + hashlib.sha256(name.encode('utf-8')).hexdigest()[:8].upper()
         elif not name:
@@ -81,7 +82,7 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
         amt_bt = finite_num(vals[bt_money_idx]) if bt_money_idx is not None and bt_money_idx < len(vals) else None
         if amt_bt is not None and 0 < amt_bt <= 10_000_000_000:
             amt_int = int(round(amt_bt))
-            sub_extracted.append(make_row(phys, 'XN-MAU', 'Xét nghiệm máu ngoại trú PK Vú', 1, amt_int, amt_int, ord_dept='VU', perf_dept='XETNGHIEM', section_tag='BLOOD_TEST'))
+            sub_extracted.append(make_row(phys, 'XN-MAU', 'Xét nghiệm máu ngoại trú Khu vực Một', 1, amt_int, amt_int, ord_dept='VU', perf_dept='XETNGHIEM', section_tag='BLOOD_TEST'))
 
     up_qty_idx, up_price_idx, up_amt_idx = qty_idx, price_idx, amt_idx
     for phys, vals in section_rows['UPSALE']:
@@ -144,13 +145,13 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
                 elif 'tong xq' in hk:
                     xq2d_floor_idx = idx
             continue
-        if k0 in {'tang 4', '7 tang'}:
+        if k0 in LEGACY_LABELS['weeklyIncludedSites']:
             floor_anchor_phys = floor_anchor_phys or phys
             floor_sa += (finite_num(vals[sa_floor_idx]) or 0.0) if sa_floor_idx is not None and sa_floor_idx < len(vals) else 0.0
             floor_xq2d += (finite_num(vals[xq2d_floor_idx]) or 0.0) if xq2d_floor_idx is not None and xq2d_floor_idx < len(vals) else 0.0
             floor_xq3d += (finite_num(vals[xq3d_floor_idx]) or 0.0) if xq3d_floor_idx is not None and xq3d_floor_idx < len(vals) else 0.0
             continue
-        if k0.startswith('tang 3'):
+        if any(k0.startswith(prefix) for prefix in LEGACY_LABELS['weeklyExcludedPrefixes']):
             continue
         if k0.startswith('tong sa') or k0.startswith('tong xq'):
             mod = 'SA' if 'sa' in k0 else ('XQ3D' if '3d' in k0 else 'XQ2D')
@@ -177,14 +178,14 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
             if q_sub is not None and q_sub > 0:
                 unit_p, gross_p = int(round(p_sub)), int(round(q_sub * int(round(p_sub))))
                 s_code = 'KSKTQ-SA' if mod == 'SA' else ('KSKTQ-XQ2D' if mod == 'XQ2D' else 'KSKTQ-XQ3D')
-                s_name = 'Siêu âm vú KSKTQ (Tầng 4 & 7)' if mod == 'SA' else ('X-quang vú 2D KSKTQ (Tầng 4 & 7)' if mod == 'XQ2D' else 'X-quang vú 3D KSKTQ (Tầng 4 & 7)')
+                s_name = 'Siêu âm vú KSKTQ (Khu vực Một & Hai)' if mod == 'SA' else ('X-quang vú 2D KSKTQ (Khu vực Một & Hai)' if mod == 'XQ2D' else 'X-quang vú 3D KSKTQ (Khu vực Một & Hai)')
                 ksktq_qty[mod] += q_sub
                 sub_extracted.append(make_row(phys, s_code, s_name, q_sub, unit_p, gross_p, ord_dept='KSKTQ', perf_dept='CDHA', section_tag='KSKTQ'))
 
     for mod, fl_qty, def_p, s_code, s_name in (
-        ('SA', floor_sa, 355000, 'KSKTQ-SA', 'Siêu âm vú KSKTQ (Tầng 4 & 7)'),
-        ('XQ2D', floor_xq2d, 850000, 'KSKTQ-XQ2D', 'X-quang vú 2D KSKTQ (Tầng 4 & 7)'),
-        ('XQ3D', floor_xq3d, 1500000, 'KSKTQ-XQ3D', 'X-quang vú 3D KSKTQ (Tầng 4 & 7)'),
+        ('SA', floor_sa, 355000, 'KSKTQ-SA', 'Siêu âm vú KSKTQ (Khu vực Một & Hai)'),
+        ('XQ2D', floor_xq2d, 850000, 'KSKTQ-XQ2D', 'X-quang vú 2D KSKTQ (Khu vực Một & Hai)'),
+        ('XQ3D', floor_xq3d, 1500000, 'KSKTQ-XQ3D', 'X-quang vú 3D KSKTQ (Khu vực Một & Hai)'),
     ):
         if not seen_ksktq_summary[mod] and fl_qty > 0 and floor_anchor_phys is not None:
             ksktq_qty[mod] += fl_qty
@@ -216,7 +217,7 @@ def extract_sub_sections(section_rows, *, qty_idx, price_idx, amt_idx, dyn_looku
         net_col_val = finite_num(vals[inp_net_idx]) if inp_net_idx is not None and inp_net_idx < len(vals) else None
         net_rev = (int(round(tot_rev - drug_cost - mat_cost)) if int(round(tot_rev - drug_cost - mat_cost)) > 0 else int(round(tot_rev))) if (tot_rev is not None and tot_rev > 50000) else (int(round(net_col_val)) if (net_col_val is not None and net_col_val > 50000) else None)
         if net_rev is not None and 0 < net_rev <= 10_000_000_000:
-            sub_extracted.append(make_row(phys, 'NOI-TRU-VU', 'Điều trị Nội trú Khoa Vú', 1, net_rev, net_rev, ord_dept='VU', perf_dept='VU', salt=pid_visit or str(phys), section_tag='INPATIENT'))
+            sub_extracted.append(make_row(phys, 'NOI-TRU-VU', 'Điều trị Nội trú Khoa Một', 1, net_rev, net_rev, ord_dept='VU', perf_dept='VU', salt=pid_visit or str(phys), section_tag='INPATIENT'))
 
     ck_qty_idx = 2 if qty_idx >= 3 else 1
     ck_price_idx, ck_amt_idx = ck_qty_idx + 1, ck_qty_idx + 2

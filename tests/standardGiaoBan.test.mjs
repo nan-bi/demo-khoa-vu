@@ -38,13 +38,13 @@ test('Unrelated KPI periods cannot replace the selected target',()=>{
 });
 
 test('Upsale revenue is counted once and source details reconcile with the four sources',()=>{
- const c=compute([row({service_name:'MRI UpSale',ordering_dept:'KSKTQ'}),row({ordering_dept:'KSKTQ',performing_room:'Tầng 4',completed_gross_vnd:100}),row({ordering_dept:'CDHA',completed_gross_vnd:50})]);
+ const c=compute([row({service_name:'MRI UpSale',ordering_dept:'KSKTQ'}),row({ordering_dept:'KSKTQ',performing_room:'Khu vực Một',completed_gross_vnd:100}),row({ordering_dept:'CDHA',completed_gross_vnd:50})]);
  assert.equal(c.outpatientGross,200);
  assert.equal(c.ksktqGross,100);
  assert.equal(c.otherDeptGross,50);
  assert.equal(c.totalGross,350);
  assert.equal(c.outpatientDetails['UpSale từ SKTQ'],200);
- assert.equal(c.ksktqSites['Tầng 4'],100);
+ assert.equal(c.ksktqSites['Khu vực Một'],100);
  assert.equal(c.revenueDifference,0);
 });
 
@@ -131,7 +131,7 @@ test('Vietnamese service names preserve imaging and surgery counts without known
 
 test('Package membership alone cannot turn PK Vu services into SKTQ or guess unknown sources',()=>{
  const c=compute([row({service_code:'FA.04.SYN',service_name:'Siêu âm vú',price_mode:'TRONGGOI'}),row({service_code:'FA.04.UNKNOWN',service_name:'Siêu âm vú',ordering_dept:'Chưa xác minh',completed_gross_vnd:100})]);
- assert.equal(c.clsSourceRows.find(r=>r.source==='PK Vú').sa2d2b,2);
+ assert.equal(c.clsSourceRows.find(r=>r.source==='Khu vực Một').sa2d2b,2);
  assert.equal(c.clsSourceRows.find(r=>r.source==='SKTQ').total,0);
  assert.equal(c.clsSourceRows.find(r=>r.source==='Chưa rõ nguồn')?.total,2);
  assert.equal(c.unclassifiedRevenueRecords,1);

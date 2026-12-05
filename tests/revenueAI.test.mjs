@@ -34,8 +34,8 @@ test('Revenue scope counts VU ordered internal and outbound only, regardless of 
  assert.equal(predictRevenue({...rows[4],source_file:'VU',unit_price_vnd:999999},[]).label,null);
 });
 test('Exact Vietnamese department aliases are recognized but substrings never guessed',()=>{
- const m=trainRevenueModel();assert.equal(predictRevenue({ordering_dept:' Khoa Vú ',performing_dept:'Trung tâm Chẩn đoán hình ảnh'},m).label,'VU_OUTBOUND');
- assert.equal(predictRevenue({ordering_dept:'Không phải Khoa Vú',performing_dept:'VU'},m).label,null);
+ const m=trainRevenueModel();assert.equal(predictRevenue({ordering_dept:' Khoa Một ',performing_dept:'Trung tâm Chẩn đoán hình ảnh'},m).label,'VU_OUTBOUND');
+ assert.equal(predictRevenue({ordering_dept:'Không phải Khoa Một',performing_dept:'VU'},m).label,null);
 });
 test('Learning retrains local NB, only confirmed pair can enter revenue, mutation invalidates match',()=>{
  const row={ordering_dept:'Trung tâm tuyến A',performing_dept:'Đơn vị kỹ thuật B'};
@@ -79,7 +79,7 @@ test('New overview, revenue snapshot, finance partition and exported Excel/PPT s
  assert.equal(stats.qty,2);assert.equal(stats.gross,24690);assert.equal(stats.classification.excluded,1);
  const serviceRevenue=serviceRevenueSnapshot(stats.completed,config);assert.equal(serviceRevenue.knownRevenue,24690);assert.equal(financeRoutes(stats.completed).find(r=>r.key==='OUTBOUND').gross,12345);
  const book=await templateWorkbook({rows:stats.completed,catalog,serviceRevenue,meta:{scope:stats.scopeLabel}});assert.equal(book.report.summary.gross,24690);assert.equal(book.report.sheets.find(s=>s.name==='GIA_X_SO_LUONG').rows.find(r=>r[0]==='TỔNG PHẦN ĐỦ GIÁ')[4],24690);
- const slides=await meetingSlides({status:'approved',stats,serviceRevenue});assert.ok(slides[0].note.includes('Khoa Vú chỉ định'));assert.ok(slides.some(s=>s.rows.some(r=>r.includes('12.345'))));
+ const slides=await meetingSlides({status:'approved',stats,serviceRevenue});assert.ok(slides[0].note.includes('Khoa Một chỉ định'));assert.ok(slides.some(s=>s.rows.some(r=>r.includes('12.345'))));
 });
 test('Folder accepts no HIS/order ID, finds title row, generates stable invisible keys across renames',async()=>{
  const row=base();delete row.order_id;delete row.his_order_id;

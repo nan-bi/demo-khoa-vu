@@ -89,9 +89,7 @@ export function createLocalDictation({onText,onInterim,onState,onNotice,
      noiseFloor=Math.max(0.003,Math.min(0.04,noiseFloor));
      const silenceThreshold=Math.max(0.008,Math.min(0.035,noiseFloor*1.35));
      silence=rms<silenceThreshold?silence+frame.length:0;
-     // Silence chooses a sentence boundary (shortened to 0.45s for rapid dictation).
-     // Live hypotheses retain the full current segment for context; final segments cover every sample once.
-     if((length>=1.2*context.sampleRate&&silence>=.45*context.sampleRate)||length>=8*context.sampleRate)flush();
+     if((length>=1.2*context.sampleRate&&silence>=.9*context.sampleRate)||length>=24*context.sampleRate)flush();
      else if(previewReady())pump();
      if(queue.length>=5){release();flush();state('stopping');onNotice('Máy đang chép chậm hơn lời đọc. Micro đã dừng để xử lý hết các đoạn đang chờ.');}
     };

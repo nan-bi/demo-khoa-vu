@@ -1,6 +1,6 @@
 # Unify Dashboard and Vu Voice on one local page with browser-only speech storage
 
-We decided to keep the Khoa Vu Dashboard and Vu Voice inside one repository and mount Vu Voice directly inside the Dashboard's ultrasound dictation view on `http://127.0.0.1:4180/`, while storing Vu Voice cases solely in browser IndexedDB without backend SQLite persistence.
+We decided to keep the Khoa Một Dashboard and Vu Voice inside one repository and mount Vu Voice directly inside the Dashboard's ultrasound dictation view on `http://127.0.0.1:4180/`, while storing Vu Voice cases solely in browser IndexedDB without backend SQLite persistence.
 
 ## Considered Options
 

@@ -1,3 +1,4 @@
+import {sessionToken} from '../shared/config/legacyCompatibility.mjs';
 import {scryptSync,randomBytes,timingSafeEqual,createHash} from 'node:crypto';
 import {audit,transaction} from './database.mjs';
 
@@ -74,7 +75,7 @@ export function createSession(db,user){
 }
 
 export function getSession(db,cookie=''){
- const token=cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('vinmec_session='))?.slice(15);
+ const token=sessionToken(cookie);
  if(!token||!/^[a-f0-9]{64}$/.test(token))return null;
  const row=db.prepare('SELECT users.id,users.username,users.role,sessions.csrf,sessions.expires_at FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires_at>? AND users.active=1').get(hashToken(token),Date.now());
  return row?{token,user:{id:row.id,username:row.username,role:row.role},csrf:row.csrf,expires:row.expires_at}:null;

@@ -1137,7 +1137,7 @@
   },
   {
     "code": "KSKTQ-SA",
-    "name": "Siêu âm vú KSKTQ (Tầng 4 & 7)",
+    "name": "Siêu âm vú KSKTQ (Khu vực Một & Hai)",
     "group": "Siêu âm vú",
     "dept": "CDHA",
     "price": 355000,
@@ -1145,7 +1145,7 @@
   },
   {
     "code": "KSKTQ-XQ2D",
-    "name": "X-quang vú 2D KSKTQ (Tầng 4 & 7)",
+    "name": "X-quang vú 2D KSKTQ (Khu vực Một & Hai)",
     "group": "X-quang vú",
     "dept": "CDHA",
     "price": 850000,
@@ -1257,7 +1257,7 @@
   },
   {
     "code": "XN-MAU",
-    "name": "Xét nghiệm máu ngoại trú PK Vú",
+    "name": "Xét nghiệm máu ngoại trú Khu vực Một",
     "group": "Xét nghiệm",
     "dept": "XETNGHIEM",
     "price": 450000,
@@ -1265,7 +1265,7 @@
   },
   {
     "code": "CHI-DINH-KHAC",
-    "name": "Chỉ định khác ngoại trú PK Vú",
+    "name": "Chỉ định khác ngoại trú Khu vực Một",
     "group": "Dịch vụ khác",
     "dept": "VU",
     "price": 1000000,
@@ -1273,7 +1273,7 @@
   },
   {
     "code": "DK-NGOAI-TRU",
-    "name": "Doanh thu Ngoại trú PK Vú (Luồng Quản trị Khoa)",
+    "name": "Doanh thu Ngoại trú Khu vực Một (Luồng Quản trị Khoa)",
     "group": "Khám vú",
     "dept": "VU",
     "price": 0,
@@ -1281,7 +1281,7 @@
   },
   {
     "code": "DK-NOI-TRU",
-    "name": "Doanh thu Nội trú Khoa Vú (Luồng Quản trị Khoa)",
+    "name": "Doanh thu Nội trú Khoa Một (Luồng Quản trị Khoa)",
     "group": "Nội trú",
     "dept": "VU",
     "price": 0,
@@ -1321,7 +1321,7 @@
   },
   {
     "code": "NOI-TRU-VU",
-    "name": "Điều trị Nội trú Khoa Vú",
+    "name": "Điều trị Nội trú Khoa Một",
     "group": "Nội trú",
     "dept": "VU",
     "price": 95452000,

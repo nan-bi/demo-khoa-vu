@@ -1,3 +1,4 @@
+import {runtimeEnvironment} from '../../shared/config/legacyCompatibility.mjs';
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -11,7 +12,7 @@ export {ROUTES, ROUTE_NAMES, CONFIDENCE_THRESHOLD, AI_VERSION} from '../../share
 
 const engineScript=fileURLToPath(new URL('../../backend/python/data_engine.py',import.meta.url));
 const bundledPy=fileURLToPath(new URL('../../.speech-venv/Scripts/python.exe',import.meta.url));
-const pythonBin=()=>process.env.VINMEC_PYTHON||(existsSync(bundledPy)?bundledPy:'python');
+const pythonBin=()=>runtimeEnvironment('PYTHON')||(existsSync(bundledPy)?bundledPy:'python');
 
 export function runPythonSync(action,payload){
  const res=spawnSync(pythonBin(),['-I',engineScript],{input:JSON.stringify({action,payload}),encoding:'utf8',maxBuffer:256*1024*1024});

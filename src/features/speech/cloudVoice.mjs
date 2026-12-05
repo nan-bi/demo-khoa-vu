@@ -85,6 +85,6 @@ export function createCloudVoiceSession({onText,onInterim,onState,onNotice,Recog
   start:()=>inner.start(),
   stop:()=>inner.stop(),
   dispose:()=>inner.dispose(),
-  hasPending:()=>false
+  hasPending:()=>inner.hasPending()
  };
 }

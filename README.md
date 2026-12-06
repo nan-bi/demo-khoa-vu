@@ -1,6 +1,20 @@
 # Dashboard Doanh Thu & Vú Voice · Khoa Vú
 
-Hệ thống **Dashboard Doanh thu, Đối soát & Báo cáo Giao ban** tích hợp **Vú Voice (Đọc kết quả siêu âm)** trên **một địa chỉ nội bộ duy nhất (`http://127.0.0.1:4180/`)**, được tối ưu cho máy tính văn phòng bệnh viện cấu hình phổ thông (**không yêu cầu card đồ họa GPU**).
+Ứng dụng quản lý doanh thu, đối soát và báo cáo giao ban, tích hợp Vú Voice để ghi và kiểm tra kết quả siêu âm. Dashboard chạy trên máy hiện tại tại `http://127.0.0.1:4180/`; nhận dạng giọng nói local không yêu cầu GPU.
+
+## Cập nhật ngày 06/12/2026
+
+Bản cập nhật được đồng bộ vào `main` của ba kho bên dưới sau khi kiểm thử. Nhánh `codex/anonymize-project-labels-20261205` giữ lịch sử chuẩn bị bản cập nhật để đối chiếu.
+
+| Phần | Thay đổi |
+|---|---|
+| Thông báo | Chuông góc phải có số chưa đọc. Bấm từng mục để mở phần cập nhật; chỉ mục mở thành công được đánh dấu đã đọc cho tài khoản hiện tại |
+| Báo cáo và siêu âm | Báo thay đổi dữ liệu, gửi duyệt, duyệt, trả lại báo cáo, đối soát và thiết bị báo lưu hoặc soát ca |
+| Bảo vệ truy cập | Kiểm tra Host, origin và CSRF; giới hạn tài nguyên được tải; chặn phản hồi cũ đi qua phiên đăng nhập mới |
+| Vú Voice | Chỉ nhận dạng bằng PhoWhisper local hoặc nhập tay. Đã gỡ nhánh cloud và mã cache giao diện cũ |
+| Dashboard | Bỏ khối doanh thu nhóm bị lặp; giữ bảng và biểu đồ tuần, hai phần dữ liệu độc lập và bộ xuất slide hiện có |
+
+Kiểm thử bản code trước khi đồng bộ đạt **333 test Node và 125 test Python**; build và kiểm tra ranh giới phụ thuộc đạt. Đây là kết quả chạy cục bộ ngày 06/12/2026, không thay cho trạng thái CI GitHub của từng nhánh.
 
 Dashboard có hai phần dữ liệu độc lập. Phần 1 hiển thị bảy bảng giao ban, doanh thu theo khoa/dịch vụ và sản lượng tuần. Phần 2 hiển thị ngay số liệu trong kỳ, biểu đồ so sánh và bảng tổng hợp khi chuyển sang. Người có quyền nhập có thể bổ sung dịch vụ vào tuần đang xem.
 
@@ -36,7 +50,7 @@ Ba kho GitHub của dự án:
 | `tc14` | [prototype-workspace-2026/TC-14](https://github.com/prototype-workspace-2026/TC-14) |
 | `demo` | [nan-bi/demo-khoa-vu](https://github.com/nan-bi/demo-khoa-vu) |
 
-Các remote được cấu hình riêng trong mỗi bản clone. Chỉ đồng bộ khi người dùng yêu cầu.
+Ba kho nhận cùng bản code và README. Khi hợp nhất, giữ các cập nhật tài liệu riêng đã có trên `main`; không ghi đè lịch sử của từng kho. Remote được cấu hình riêng trong mỗi bản clone; chỉ đồng bộ khi người dùng yêu cầu.
 
 ---
 
@@ -47,8 +61,9 @@ Các remote được cấu hình riêng trong mỗi bản clone. Chỉ đồng b
 Yêu cầu máy trạm: **Windows 10/11**, RAM từ `4 GB`, **Node.js >= 22**, **Python 3.12+**, trình duyệt **Chrome** hoặc **Edge**.
 
 ```powershell
-git clone https://github.com/prototype-workspace-2026/TC-14.git
-cd TC-14
+$repositoryUrl = 'https://github.com/prototype-workspace-2026/TC-14.git'
+git clone --branch main $repositoryUrl dashboard-khoa-vu
+cd dashboard-khoa-vu
 
 # 1. Cài đặt thư viện giao diện & động cơ dữ liệu Python (Excel / PPTX / OCR)
 .\CAI-DAT.cmd
@@ -64,7 +79,8 @@ npm run build
 
 Mở trình duyệt tại **`http://127.0.0.1:4180/`**:
 - Toàn bộ **Tổng quan doanh thu**, **Chi tiết & Đối soát**, **Báo cáo Giao ban**, **Quy tắc & Danh mục** và **Đọc kết quả siêu âm (Vú Voice)** đều nằm chung trên cùng một trang web này — không cần mở thêm cổng phụ.
-- Để nhận dạng bằng **PhoWhisper INT8 CPU** trên máy trạm, chạy `.\CAI-DAT-SPEECH.cmd` để cài phụ thuộc và tải model, rồi khởi động lại dashboard. Chọn **Local PhoWhisper Offline** trong mục Vú Voice. Bước cài đặt cần mạng; nhận dạng local dùng model đã tải.
+- Để clone từ một trong hai kho nan-bi, thay `$repositoryUrl` bằng `https://github.com/nan-bi/VMTC-KHOA-VU.git` hoặc `https://github.com/nan-bi/demo-khoa-vu.git` trước khi chạy lệnh clone.
+- Để nhận dạng bằng **PhoWhisper INT8 CPU** trên máy trạm, chạy `.\CAI-DAT-SPEECH.cmd` để cài phụ thuộc và tải model, rồi khởi động lại dashboard. Bước cài đặt cần mạng; nhận dạng local dùng model đã tải.
 - Nếu chưa cài model hoặc đặt `DISABLE_LOCAL_AI=1`, trình khởi chạy chỉ bật dashboard. Vú Voice cho nhập bản chép bằng tay; nhận dạng và đọc lại qua cloud đã bị khóa, không tự chuyển dịch vụ.
 
 ### 2. Nguyên tắc tính toán & Chống cộng dồn sai lệch

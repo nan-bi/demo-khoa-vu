@@ -9,7 +9,7 @@ export function wavBlob(samples,sampleRate){
 }
 
 export function createLocalDictation({onText,onInterim,onState,onNotice,
- fetcher=fetch,mediaDevices=navigator.mediaDevices,AudioContextClass=window.AudioContext,onQuality=()=>{}}){
+ fetcher=fetch,mediaDevices=navigator.mediaDevices,AudioContextClass=window.AudioContext,onQuality=()=>{},requestHeaders=()=>({})}){
  let context,stream,source,filter,processor,mute,frames=[],length=0,silence=0,noiseFloor=0.005,queue=[],working=false,recording=false,failed=false,disposed=false,starting=false,generation=0;
  let segment=0,lastPreviewLength=0,previewSegment=null;
  const state=value=>{if(!disposed)onState(value);};
@@ -33,7 +33,7 @@ export function createLocalDictation({onText,onInterim,onState,onNotice,
    const task=queue[0]||{id:segment,body:snapshot(),final:false};
    if(!task.final)lastPreviewLength=length;
    try{
-    const response=await fetcher('/speech-api/transcribe',{method:'POST',headers:{'Content-Type':'audio/wav','X-Vu-Final':task.final?'1':'0'},body:task.body,signal:AbortSignal.timeout(120000)});
+    const response=await fetcher('/speech-api/transcribe',{method:'POST',credentials:'same-origin',headers:{...requestHeaders(),'Content-Type':'audio/wav','X-Vu-Final':task.final?'1':'0'},body:task.body,signal:AbortSignal.timeout(120000)});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'Chưa chép được âm thanh.');
     if(disposed)break;
     const text=result.text?.trim()||'';

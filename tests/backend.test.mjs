@@ -92,7 +92,7 @@ test('Internal backend authentication, persistence, authorization and report int
    const health=await call('/api/health');
    assert.match(health.headers.get('content-security-policy'),/default-src 'self'/);
    assert.equal(health.headers.get('x-frame-options'),'DENY');
-   assert.equal(health.headers.get('referrer-policy'),'same-origin');
+   assert.equal(health.headers.get('referrer-policy'),'no-referrer');
    assert.equal(health.headers.get('x-content-type-options'),'nosniff');
    assert.equal(health.headers.get('cross-origin-opener-policy'),'same-origin');
    assert.equal(health.headers.get('cross-origin-resource-policy'),'same-origin');

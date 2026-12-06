@@ -2,8 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {runPythonData} from '../backend/python-data.mjs';
-import {assertVoiceOnlyPayload,redactPhiForCloudTts,speakCloudTts} from '../src/features/speech/cloudVoice.mjs';
-import {safeExcelCell,safeFileSlug} from '../src/features/reports/export/exportSanitizer.mjs';
+
 
 test('Real PNG image OCR local (Windows WinRT OCR, zero GPU) extracts exact numbers',async(t)=>{
  if(process.platform!=='win32')return t.skip('Windows WinRT OCR test runs on Windows');
@@ -64,35 +63,4 @@ test('Local OCR table parser extracts 100% exact structured numbers without AI h
 test('Local OCR rejects non-image magic bytes',async()=>{
  const fakeBase64=Buffer.from('not-an-image-payload-at-all').toString('base64');
  await assert.rejects(()=>runPythonData('ocr-table',{name:'fake.png',content:fakeBase64}),/Định dạng ảnh không hợp lệ/);
-});
-
-test('Cloud Voice-Only module blocks PHI fields and redacts patient identity before Cloud TTS',()=>{
- assert.equal(assertVoiceOnlyPayload({mimeType:'audio/webm',lang:'vi-VN',audio:new Uint8Array([1,2,3])}),true);
- for(const bad of [{pid:'814001225'},{patient_name:'Nguyễn Văn A'},{nested:{visit_id:'V-01'}},{patient:{name:'A'}}]){
-  assert.throws(()=>assertVoiceOnlyPayload(bad),/Chặn gửi Cloud Voice/);
- }
-
- const patient={name:'Nguyễn Thị Lan',pid:'816055957',visit:'3644744',order:'ORD-991'};
- const raw='Bệnh nhân Nguyễn Thị Lan PID: 816055957 siêu âm vú phải vị trí 10 giờ có nhân giảm âm 8x5 mm, BI-RADS 3.';
- const clean=redactPhiForCloudTts(raw,patient);
- assert.ok(!clean.includes('Nguyễn Thị Lan'));
- assert.ok(!clean.includes('816055957'));
- assert.ok(clean.includes('BI-RADS 3'));
-
- let spoken='';
- class MockUtterance{constructor(t){this.text=t;}}
- const mockSynth={cancel(){},getVoices(){return [{name:'Vi-Cloud',lang:'vi-VN'}];},speak(u){spoken=u.text;}};
- const out=speakCloudTts({text:raw,patient,synth:mockSynth,Utterance:MockUtterance});
- assert.equal(out.voice,'Vi-Cloud');
- assert.ok(!spoken.includes('Nguyễn Thị Lan'));
- assert.ok(!spoken.includes('816055957'));
- assert.ok(spoken.includes('8x5 mm'));
-});
-
-test('Spreadsheet formula injection and filename traversal are neutralized',()=>{
- assert.equal(safeExcelCell('=CMD|\' /C calc\'!A0'),'\'=CMD|\' /C calc\'!A0');
- assert.equal(safeExcelCell('+SUM(A1:A10)'),'\'+SUM(A1:A10)');
- assert.equal(safeExcelCell('@import("http://evil")'),'\'@import("http://evil")');
- assert.equal(safeExcelCell(674346045),674346045);
- assert.equal(safeFileSlug('../../23 - 28/11/2026..'),'23_28_11_2026');
 });

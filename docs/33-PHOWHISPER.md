@@ -8,8 +8,10 @@ PhoWhisper là nhận dạng lời nói tiếng Việt thành văn bản, không
 
 ## Cách dùng
 
+Chỉ còn một launcher `scripts/runtime/start-dashboard-speech.mjs`. Cổng mặc định 4180, có thể đổi bằng `CLINIC_PORT`; thiếu model hoặc tắt local AI thì chỉ nhập tay, không bật cloud. Các script đo HTTP tại `scripts/eval/` dùng proxy local 4180 với `CLINIC_EVAL_COOKIE` và `CLINIC_EVAL_CSRF` của phiên thử nghiệm được phép dùng. Có thể đặt `CLINIC_EVAL_ORIGIN` cho origin HTTP loopback khác; không dùng cookie tài khoản vận hành, không ghi giá trị token vào code/docs/log. Công cụ chặn đích ngoài máy và chuyển hướng HTTP; benchmark chỉ in thời gian/chất lượng ra terminal, kết quả đầy đủ giữ cục bộ.
+
 1. Cài lần đầu bằng CAI-DAT-SPEECH.cmd (Internet để tải model/thư viện).
-2. Mở CHAY-DASHBOARD-SPEECH.cmd để chạy cả dashboard4180 và speech4173/4181; đóng cửa sổ chạy cũ nếu báo trùng cổng. Nếu dashboard4180 đã chạy thì chỉ mở CHAY-SPEECH.cmd.
+2. Mở CHAY-DASHBOARD-SPEECH.cmd để chạy dashboard 4180 và model loopback 4181; đóng cửa sổ chạy cũ nếu báo trùng cổng. Đăng nhập dashboard trước khi nhận dạng; cổng preview 4173 không còn proxy speech.
 3. Trên dashboard, mở Đọc kết quả siêu âm và bấm Bắt đầu, cấp quyền micro. Thông báo hiển thị model đang thực sự nạp.
 4. Chữ đang nhận cập nhật với beam1. Khi hết câu hoặc bấm Dừng, câu cuối được giải mã beam5, temperature0, tiếng Việt, task transcribe. Bản đang hiện có thể thay đổi sau khi đủ ngữ cảnh.
 5. Nghe và soát kỹ bên trái/phải, phủ định, số đo, đơn vị và BI-RADS trước khi hoàn thành ca. Không có bước AI tự thêm bệnh lý, kết luận hay sửa số đo.
@@ -18,7 +20,7 @@ PhoWhisper là nhận dạng lời nói tiếng Việt thành văn bản, không
 
 Âm thanh gửi qua loopback local, xử lý trong RAM; không gửi dịch vụ cloud, không ghi audio/transcript vào log server. Ca/bản nháp vẫn lưu IndexedDB tại origin4173 hiện có; thay model không di chuyển/xóa dữ liệu trình duyệt hoặc SQLite báo cáo. Không thay bố cục dashboard, công thức doanh thu hoặc phân loại dịch vụ.
 
-Runtime chỉ nạp model có sẵn với READY khớp repository/revision; thiếu model phải cài, không âm thầm thay bằng model khác. Base đã cài vẫn giữ nguyên. Để dùng base trong một phiên PowerShell: `$env:VU_SPEECH_MODEL='base'; node scripts/start-speech.mjs` (cần dừng dịch vụ speech đang chạy trước). Xóa biến để trở lại mặc định small. Không cần thay code.
+Runtime chỉ nạp model có sẵn với READY khớp repository/revision; thiếu model phải cài, không âm thầm thay bằng model khác. Base đã cài vẫn giữ nguyên. Để dùng base trong một phiên PowerShell: `$env:VU_SPEECH_MODEL='base'; node scripts/runtime/start-dashboard-speech.mjs` (cần dừng dashboard/model đang chạy trước). Xóa biến để trở lại mặc định small. Không cần thay code.
 
 ## Kiểm chứng
 
@@ -58,7 +60,7 @@ Kiểm chứng: 268 kiểm thử Node, 64 kiểm thử Python đạt; build đ�
 
 Bản local chốt đoạn khi có khoảng ngắt 900 ms hoặc đủ 24 giây, thay cho 450 ms/8 giây để giữ thêm ngữ cảnh. Chữ xem trước vẫn cập nhật từ 1,2 giây; bấm Dừng vẫn chép nốt đuôi âm thanh. Model small INT8, beam xem trước/chốt 1/5, tiếng Việt và chế độ transcribe giữ nguyên. Đoạn chốt vẫn nằm trong giới hạn 30 giây của server.
 
-Cloud Voice báo còn việc cho tới khi nhận xong câu cuối; sự kiện đến muộn từ phiên cũ không được ngắt hoặc đổi trạng thái phiên thay thế. Không đổi lựa chọn Cloud/Local mặc định, không tự chuyển âm thanh sang dịch vụ khác. Các kiểm thử Cloud dùng recognizer giả lập; không đo độ chính xác nhà cung cấp Cloud bằng bộ file này.
+Chính sách bảo mật hiện tại đã gỡ mã Cloud STT/TTS và các test chỉ dành cho recognizer đó. Chỉ nhận dạng local hoặc nhập tay; không tự chuyển âm thanh sang dịch vụ khác. Kiểm tra phụ thuộc chặn việc thêm lại API speech trình duyệt có thể dùng dịch vụ ngoài. Test local vẫn kiểm tra chốt/xem trước, chép nốt đuôi âm thanh, retry và lời tự sửa. Mỗi POST WAV qua proxy dashboard phải có phiên đăng nhập và CSRF hợp lệ.
 
 ### Số đo đối chiếu ngày 05/12/2026
 

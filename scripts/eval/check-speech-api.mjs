@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-const base='http://127.0.0.1:4173/speech-api';
-const health=await fetch(base+'/health');assert.equal(health.status,200);assert.equal((await health.json()).ready,true);
-assert.equal((await fetch(base+'/health',{headers:{Origin:'https://other.example'}})).status,403);
+import {createSpeechFetch} from './speech-http.mjs';
+const speechFetch=createSpeechFetch();
+const base=process.env.CLINIC_EVAL_ORIGIN||'http://127.0.0.1:4180';
+const health=await speechFetch('/speech-api/health');assert.equal(health.status,200);assert.equal((await health.json()).ready,true);
+assert.equal((await fetch(base+'/speech-api/health',{headers:{Origin:'https://other.example'},redirect:'error'})).status,403);
 assert.equal((await fetch('http://127.0.0.1:4181/health')).status,403);
-assert.equal((await fetch(base+'/transcribe',{method:'POST',body:new Uint8Array(100),headers:{'Content-Type':'audio/wav'}})).status,400);
-assert.equal((await fetch(base+'/transcribe',{method:'POST',body:new Uint8Array(960045)})).status,413);
-assert.equal((await fetch(base+'/unknown')).status,404);
+assert.equal((await speechFetch('/speech-api/transcribe',{method:'POST',body:new Uint8Array(100),headers:{'Content-Type':'audio/wav'}})).status,400);
+assert.equal((await speechFetch('/speech-api/transcribe',{method:'POST',body:new Uint8Array(960045)})).status,413);
+assert.equal((await speechFetch('/speech-api/unknown')).status,404);
 console.log('Local model ready; origin/key/format/size/route checks passed.');

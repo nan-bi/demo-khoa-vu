@@ -51,6 +51,8 @@ test('Weekly activity UI includes summary production and service totals without 
   assert.ok(!html.includes('Theo bác sĩ lâm sàng / chỉ định'));
   assert.ok(html.includes('Sản lượng theo tuần và dịch vụ tổng theo tuần'));
   assert.ok(html.includes('Dịch vụ tổng theo tuần'));
+  assert.ok(!html.includes('Theo nhóm dịch vụ · doanh thu nguồn trước giảm (VND)'));
+  assert.ok(!html.includes('dw-bars'));
   assert.ok(html.includes('52 dịch vụ, xem dữ liệu'));
   assert.ok(html.includes('MRI giả lập'));
   assert.ok(!html.includes('Chưa có dữ liệu theo ngày'));

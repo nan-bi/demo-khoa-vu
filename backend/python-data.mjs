@@ -1,4 +1,5 @@
 import {runtimeEnvironment} from '../shared/config/legacyCompatibility.mjs';
+import {pythonEnvironment} from '../shared/config/pythonEnvironment.mjs';
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -13,11 +14,6 @@ const MAX_CONCURRENT=4;
 const MAX_QUEUE=24;
 export const PUBLIC_TASKS=new Set(['calculation-breakdown','dept-current-overview','doctor-breakdown','department-revenue','finance-review','finance-routes','service-suggestions','identity-review','price-memory','overview','calculation-view','calculation-status','revenue','calculation','config','scope','aggregate','breast-aggregate','validate','edit','apply-edit','ingest','ocr-table','prepare-import','evaluate-quality','template-model','template-workbook','meeting-model','meeting-presentation','snapshot']);
 export const revenueFields=REVENUE_FIELDS;
-function safeEnv(){
- const allowed=['PATH','PATHEXT','SYSTEMROOT','TEMP','TMP','COMSPEC','USERPROFILE','WINDIR','APPDATA','LOCALAPPDATA'];
- const safe={};for(const k of allowed)if(process.env[k]!==undefined)safe[k]=process.env[k];
- return {...safe,PYTHONIOENCODING:'utf-8',PYTHONDONTWRITEBYTECODE:'1',PYTHONUNBUFFERED:'1'};
-}
 export function calculationInput(rows,config={}){
  if(!Array.isArray(rows)||rows.length>100000||!config||typeof config!=='object'||Array.isArray(config))throw fail(400,'Cấu trúc phép tính không hợp lệ hoặc vượt 100.000 dòng.');
  for(const key of ['rates','serviceKinds','packageTypes'])if(config[key]!=null&&(typeof config[key]!=='object'||Array.isArray(config[key])))throw fail(400,'Cấu hình phép tính không hợp lệ.');
@@ -36,7 +32,7 @@ export function runPythonData(action,payload,{python=runtimeEnvironment('PYTHON'
  if(running>=MAX_CONCURRENT&&queue.length>=MAX_QUEUE)return Promise.reject(fail(429,'Đang xử lý dữ liệu Python. Thử lại sau.'));
  const execTask=()=>new Promise((resolve,reject)=>{
   running++;
-  const started=performance.now(),child=spawn(python,['-I',script],{stdio:['pipe','pipe','pipe'],windowsHide:true,env:safeEnv()});
+  const started=performance.now(),child=spawn(python,['-I',script],{stdio:['pipe','pipe','pipe'],windowsHide:true,env:pythonEnvironment()});
   const chunks=[];let size=0,done=false;
   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);running--;const next=queue.shift();if(next)next();if(error){child.kill();reject(error);}else resolve({...value,totalMs:Math.round((performance.now()-started)*1000)/1000});};
   const timer=setTimeout(()=>finish(fail(503,'Python xử lý quá thời gian; dữ liệu chưa được lưu.')),timeout);

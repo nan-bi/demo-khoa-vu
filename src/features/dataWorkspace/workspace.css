@@ -1,4 +1,4 @@
-.dw-intro{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:18px}.dw-intro p{color:#b45078;max-width:670px;line-height:1.8;margin-bottom:0}.dw-sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;max-height:250px;overflow:auto}.dw-sources button{text-align:left;border:1px solid #fcebf2;border-radius:8px;padding:14px;background:#fffafb;cursor:pointer;color:#b45078}.dw-sources button.selected{border-color:#74445b;background:#fff8fb;box-shadow:inset 0 0 0 1px #74445b}.dw-sources b{display:block;margin:8px 0;overflow-wrap:anywhere;font-size:12px}.dw-sources span{font-size:11px;color:#b45078}.dw-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:10px;margin-bottom:10px}.dw-filters>*{min-width:0}.dw-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.dw-metrics>div{background:#fff8fb;border:1px solid #fcebf2;border-radius:8px;padding:17px}.dw-metrics span{font-size:11px;color:#b45078}.dw-metrics b{display:block;font-size:21px;margin-top:9px;font-variant-numeric:tabular-nums}.dw-metrics small{font-size:11px;font-weight:400;color:#b45078}.dw-chart-scroll{overflow:auto}.dw-chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.dw-chart-panel{border:1px solid #fcebf2;border-radius:8px;padding:18px;min-width:0}.dw-bars{max-height:500px;overflow:auto;margin-top:15px}.dw-bar-row{display:grid;grid-template-columns:minmax(100px,1.5fr) 1fr minmax(70px,1fr);gap:12px;align-items:center;width:100%;background:none;border:0;text-align:left;padding:12px 0;color:#b45078;cursor:pointer;font-size:11px}.dw-bar-row:hover{background:#fff8fb}.dw-bar-row b{text-align:right;font-variant-numeric:tabular-nums}.dw-bar-track{background:#fff8fb;height:10px;border-radius:4px;overflow:hidden}.dw-bar-track i{display:block;height:100%;background:#74445b;border-radius:4px}.dw-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.dw-invalid td{background:#fff9ed!important}.dw-edit-fields .ant-form-item{margin-bottom:14px}@media(max-width:1100px){.dw-intro{align-items:flex-start;flex-direction:column}.dw-filters{grid-template-columns:1fr 1fr}.dw-chart-grid{grid-template-columns:1fr}}@media(max-width:760px){.dw-metrics{grid-template-columns:1fr 1fr}.dw-metrics b{font-size:17px}.dw-edit-fields,.dw-filters{grid-template-columns:1fr}.dw-sources{grid-template-columns:1fr 1fr}.dw-intro{gap:15px}}
+.dw-intro{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:18px}.dw-intro p{color:#b45078;max-width:670px;line-height:1.8;margin-bottom:0}.dw-sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;max-height:250px;overflow:auto}.dw-sources button{text-align:left;border:1px solid #fcebf2;border-radius:8px;padding:14px;background:#fffafb;cursor:pointer;color:#b45078}.dw-sources button.selected{border-color:#74445b;background:#fff8fb;box-shadow:inset 0 0 0 1px #74445b}.dw-sources b{display:block;margin:8px 0;overflow-wrap:anywhere;font-size:12px}.dw-sources span{font-size:11px;color:#b45078}.dw-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:10px;margin-bottom:10px}.dw-filters>*{min-width:0}.dw-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.dw-metrics>div{background:#fff8fb;border:1px solid #fcebf2;border-radius:8px;padding:17px}.dw-metrics span{font-size:11px;color:#b45078}.dw-metrics b{display:block;font-size:21px;margin-top:9px;font-variant-numeric:tabular-nums}.dw-metrics small{font-size:11px;font-weight:400;color:#b45078}.dw-chart-scroll{overflow:auto}.dw-chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.dw-chart-panel{border:1px solid #fcebf2;border-radius:8px;padding:18px;min-width:0}.dw-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.dw-invalid td{background:#fff9ed!important}.dw-edit-fields .ant-form-item{margin-bottom:14px}@media(max-width:1100px){.dw-intro{align-items:flex-start;flex-direction:column}.dw-filters{grid-template-columns:1fr 1fr}.dw-chart-grid{grid-template-columns:1fr}}@media(max-width:760px){.dw-metrics{grid-template-columns:1fr 1fr}.dw-metrics b{font-size:17px}.dw-edit-fields,.dw-filters{grid-template-columns:1fr}.dw-sources{grid-template-columns:1fr 1fr}.dw-intro{gap:15px}}
 
 .dw-intro { align-items:flex-start; flex-wrap:wrap; }
 .dw-intro>div:first-child { flex:1 1 360px; min-width:0; }
@@ -8,7 +8,7 @@
 .dw-metrics>div { min-width:0; }
 .dw-metrics span, .dw-metrics small, .dw-sources span { font-size:12px; color:var(--rose-muted); }
 .dw-metrics b { font-size:24px; line-height:1.4; overflow-wrap:anywhere; }
-.dw-sources b, .dw-bar-row { font-size:13px; }
+.dw-sources b { font-size:13px; }
 .dw-chart-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 @media(max-width:1100px) {
   .dw-chart-grid { grid-template-columns:1fr; }
@@ -24,10 +24,7 @@
 .dw-sources button.selected { border-color:var(--rose-primary); background:var(--rose-soft); box-shadow:inset 0 0 0 1px var(--rose-primary); }
 .dw-metrics>div,.dw-chart-panel { border-color:var(--rose-border); border-radius:8px; background:#fff; }
 .dw-metrics span,.dw-metrics small { color:var(--rose-muted); }
-.dw-bar-row { color:var(--rose-ink); }
-.dw-bar-row:hover { background:#fbf5f7; }
-.dw-bar-track { background:var(--rose-soft); }
-.dw-bar-track i,.data-workspace svg rect { background:var(--rose-primary); fill:var(--rose-primary); }
+.data-workspace svg rect { background:var(--rose-primary); fill:var(--rose-primary); }
 .data-workspace svg line { stroke:var(--rose-border); }
 .data-workspace svg text { fill:var(--rose-muted); }
 .data-workspace>.panel { padding:22px; }
@@ -38,8 +35,6 @@
 .data-workspace .ant-table-tbody>tr.dw-invalid:hover>td { background:#fff4df!important; }
 .dw-chart-panel>h3 { margin-bottom:12px; }
 .dw-chart-scroll { border:1px solid #f0e9ec; border-radius:8px; background:#fff; }
-.dw-bar-row { border-bottom:1px solid #f1eaed; }
-.dw-bar-row:last-child { border-bottom:0; }
 @media(max-width:760px) {
   .data-workspace>.panel { padding:18px 14px; }
   .data-workspace .ant-tabs-tab { padding:8px; }

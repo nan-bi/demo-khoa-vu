@@ -12,8 +12,7 @@ import re
 import statistics
 import time
 import unicodedata
-import urllib.error
-import urllib.request
+from speech_http import SpeechClient
 
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -97,13 +96,14 @@ def main():
     args=parser.parse_args();out=args.data.resolve()
     if (out/'ket-qua.csv').exists():raise SystemExit('Existing results: use a fresh copy/directory, do not overwrite evidence.')
     with (out/'manifest.csv').open(encoding='utf-8-sig',newline='') as f:all_rows=list(csv.DictReader(f))
-    health=json.load(urllib.request.urlopen('http://127.0.0.1:4173/speech-api/health',timeout=10))
+    client=SpeechClient()
+    health=client.request('/health')
     if not health.get('ready'):raise SystemExit('Local model is not ready.')
     metadata={'started_utc':datetime.now(timezone.utc).isoformat(),'engine':health.get('model',''),
-        'model_sha256':hashlib.sha256((ROOT/'speech-models/phowhisper-base-int8/model.bin').read_bytes()).hexdigest(),
+        'model_repository':health.get('repository',''),'model_revision':health.get('revision',''),
         'server_code_sha256':hashlib.sha256((ROOT/'scripts/runtime/speech-server.py').read_bytes()).hexdigest(),
         'manifest_sha256':hashlib.sha256((out/'manifest.csv').read_bytes()).hexdigest(),
-        'endpoint':'127.0.0.1:4173/speech-api/transcribe','normalization':'NFC lower, punctuation removed; numeric forms NOT equated'}
+        'endpoint':client.origin+'/speech-api/transcribe','normalization':'NFC lower, punctuation removed; numeric forms NOT equated'}
     chosen=all_rows[:args.limit] if args.limit else all_rows;results=[]
     columns=list(all_rows[0])+['status','hypothesis','wall_seconds','model_seconds','word_edits','ref_words','char_edits','ref_chars','missing_anchors','error']
     with (out/'ket-qua.csv').open('x',encoding='utf-8-sig',newline='') as f:
@@ -116,8 +116,7 @@ def main():
             try:
                 data=path.read_bytes()
                 if hashlib.sha256(data).hexdigest()!=row['sha256']:raise ValueError('WAV hash mismatch')
-                request=urllib.request.Request('http://127.0.0.1:4173/speech-api/transcribe',data=data,headers={'Content-Type':'audio/wav'})
-                payload=json.load(urllib.request.urlopen(request,timeout=120))
+                payload=client.request('/transcribe',data)
                 result.update(status='ok',hypothesis=payload['text'],model_seconds=payload['seconds'])
             except Exception as exc:
                 result['error']=f'{type(exc).__name__}: {exc}'

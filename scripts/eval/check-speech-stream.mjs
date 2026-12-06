@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {createLocalDictation} from '../../src/features/speech/local-dictation.mjs';
-const base='http://127.0.0.1:4173';
+import {createSpeechFetch} from './speech-http.mjs';
+const speechFetch=createSpeechFetch();
 const wav=await readFile(new URL('../../speech-test-data/audio/GIA-001-sach.wav',import.meta.url));
 assert.equal(wav.toString('ascii',0,4),'RIFF');
 const raw=new Float32Array((wav.length-44)/2);
@@ -19,7 +20,7 @@ const session=createLocalDictation({AudioContextClass:Audio,
  mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){stops++;}}]})},
  fetcher:async(url,options)=>{
   if(options?.body){requests++;sentSamples+=(options.body.size-44)/2;}
-  const response=await fetch(base+url,options);if(options?.body)completedSamples=(options.body.size-44)/2;return response;
+  const response=await speechFetch(url,options);if(options?.body)completedSamples=(options.body.size-44)/2;return response;
  },onText:t=>{texts.push(t);finalSamples+=completedSamples;},onState:s=>states.push(s),onInterim:t=>{if(t)liveUpdates.push({ms:Math.round(performance.now()-sessionStarted),text:t});},onNotice:t=>notices.push(t)});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function drain(){const until=Date.now()+120000;while(session.hasPending()&&Date.now()<until)await wait(50);assert.equal(session.hasPending(),false);}

@@ -7,7 +7,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts/runtime'))
 from speech_postprocess import postprocess
 
-# We test the Python module directly since JS detectServiceFromSpeech is a separate unit.
 
 
 class PostprocessTests(unittest.TestCase):

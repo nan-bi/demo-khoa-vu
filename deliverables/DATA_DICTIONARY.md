@@ -1,6 +1,6 @@
 # Data Dictionary — File nguồn và trường dữ liệu
 
-> Status: v2.2 · 03/12/2026 · Thêm §1.1 khung bảng số liệu tuần (BSL) và §1.2 mẫu giao ban 22 slide (GB chuẩn): chỉ ghi tên khối, tên cột, cách tính; không chép số liệu, mã khách, tên người, giá hay mã dịch vụ · Nguồn: T2 (trường cần giả lập), báo cáo ngày, và schema nhập của code bản 28/11 (`importSchema.mjs`, `ingestion.py`, `patientIdentity.mjs`; MN 28/11). Mọi dữ liệu trong repo là giả lập.
+> Status: v2.3 · 05/12/2026 · **v2.3:** thêm trường dịch vụ bổ sung (`source_kind`, `supplemental_entry`) và bảng chỉ số giao ban đọc từ file tuần theo code bản 05/12 (`38357f6`, MN 05/12); ghi chú màn hình 7 bảng ở §1.2 · Thêm §1.1 khung bảng số liệu tuần (BSL) và §1.2 mẫu giao ban 22 slide (GB chuẩn): chỉ ghi tên khối, tên cột, cách tính; không chép số liệu, mã khách, tên người, giá hay mã dịch vụ · Nguồn: T2 (trường cần giả lập), báo cáo ngày, và schema nhập của code bản 28/11 (`importSchema.mjs`, `ingestion.py`, `patientIdentity.mjs`; MN 28/11). Mọi dữ liệu trong repo là giả lập.
 
 ## 1. File đầu vào
 
@@ -74,6 +74,10 @@ Số liệu **không có trong hai file trên** được nhập riêng, ghi ngà
 
 **Đối chiếu ghi chép thư ký (TK 03/12).** Thư ký mô tả 7 phần số liệu, khớp slide 2–4 và 6–10 ở trên và khớp CT-BS, không mâu thuẫn. Ba điểm mới: (1) slide doanh thu còn so với **chỉ tiêu bệnh viện giao cho khoa**, tức chỉ tiêu ở BR-21; (2) slide 5 UpSale không có trong ghi chép nhưng thư ký thấy nên có, giữ slide 5; (3) slide 9 hiện do bác sĩ tự đếm số ca, thư ký điền tay; thư ký muốn gắn sẵn công thức để tự cập nhật (BR-25, US-R8 AC5).
 
+**Màn hình 7 bảng (code 05/12).** Code dựng 7 bảng trên màn hình theo 7 phần thư ký ghi. Bảng 4, 5, 6, 7 còn khác mẫu ở trên (thiếu cột ngày làm việc, thiếu cột Khác, tổng thủ thuật không gồm PHCN, bảng 7 theo dịch vụ thay vì bác sĩ CĐHA): [GAP_ANALYSIS.md §10.2](GAP_ANALYSIS.md). Bảng trên giữ nguyên là mẫu chuẩn.
+
+**Chỉ số đọc từ file tuần (code 05/12).** Khi nhập file tuần, code tìm thêm các ô có nhãn: chỉ tiêu (áp dụng cho kỳ), doanh thu tham chiếu hoặc TB tuần 6 tháng đầu năm, bệnh lý siêu âm, BI-RADS 4, BI-RADS 5 hoặc "Br ≥ 5", khách X-quang trên 40 tuổi hoặc "XQ ≥ 40t", và bảng bác sĩ có lượt khám, tái khám, số ngày. Số tìm được lưu thành bảng tham chiếu "Chỉ số bổ sung giao ban", kèm file, sheet, dòng nguồn. Nhãn có dấu ≥ được giữ đúng ngưỡng của nguồn ([BUSINESS_RULES.md CR-09](BUSINESS_RULES.md)).
+
 Công thức cho slide 1–10: [BUSINESS_RULES.md §10](BUSINESS_RULES.md).
 
 ### Bộ dữ liệu giả lập hiện có
@@ -105,7 +109,7 @@ Mỗi dòng là một lượt dịch vụ. Tên trường theo code hiện tại
 | `business_date` | ngày | Ngày gán kỳ báo cáo | Có | Thấp | Quy ước điểm cắt: BR-19 |
 | `status` | mã | Trạng thái (vd. `HOANTHANH`) | Có | Thấp | Chỉ dòng hoàn thành vào doanh thu |
 | `price_mode` | mã | `MUALE`, `TRONGGOI`, `THEMNGOAIGOI` | Có | Thấp | |
-| `package_id`, `package_name` | chuỗi | Gói | Khi trong gói | Thấp | Ánh xạ SKTQ, SLUT 1–4 (code mới có SLUT 1–2) |
+| `package_id`, `package_name` | chuỗi | Gói | Khi trong gói | Thấp | Ánh xạ SKTQ, SLUT 1–4 (code 28/11 có SLUT 1–2; 05/12 bảng tra giá có thêm tên SLUT 3–4, chưa đối chiếu phần trừ gói) |
 | `patient_group` | mã | Nhóm khách theo cột OH: tổng, SKTQ, OPD + IPD, pack OPD | E1 | Thấp | Cần thêm vào code (BR-06) |
 | `completed_qty` | số | Số lượng đã làm | Có | Thấp | |
 | `unit_price_vnd` | số | Đơn giá | Có | Thấp | Giá giả lập, chờ khoa xác nhận |
@@ -115,6 +119,8 @@ Mỗi dòng là một lượt dịch vụ. Tên trường theo code hiện tại
 | `encounter_type` | mã | `NOITRU` / ngoại trú | Nội trú | Thấp | Không suy nội trú từ khoa chỉ định |
 | `in_snapshot` | 0/1 | Dòng thuộc snapshot đã chốt | Hệ thống | — | |
 | `sheet_name`, `ingested_at` | — | Truy vết nguồn | Hệ thống | — | |
+| `source_kind` | mã | `SUPPLEMENTAL` = dòng do người dùng bổ sung trong tuần (PRD F21) | Hệ thống | Thấp | Thêm 05/12. Mã khách và mã lượt của dòng này là mã tổng hợp tuần, không phải người bệnh thật; giá sau giảm để trống (chưa biết) |
+| `supplemental_entry` | đối tượng | Nội dung lần bổ sung: mã, tên, đơn giá, số lượng, khoa chỉ định/thực hiện, file/sheet, tuần | Hệ thống | Thấp | Thêm 05/12. Dùng để kiểm tra lại và chặn lưu trùng ([BUSINESS_RULES.md CR-08](BUSINESS_RULES.md)) |
 
 ### Trường cần bổ sung theo báo cáo
 

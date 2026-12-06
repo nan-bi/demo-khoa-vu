@@ -1,6 +1,6 @@
 # User Stories — TC-14
 
-> Status: v1.3 · 03/12/2026 · Cập nhật theo bảng số liệu tuần, mẫu giao ban 22 slide và công thức bác sĩ (CT-BS) · Story theo INVEST, AC theo Given–When–Then. Yêu cầu gốc: [PRD.md §3](PRD.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Cột "Code" đối chiếu bản 28/11 (`9f11af1`, MN 28/11).
+> Status: v1.5 · 05/12/2026 · **v1.5:** US-S1, US-S2 cập nhật cột Code theo phần speech ([GAP_ANALYSIS.md §11](GAP_ANALYSIS.md)) · **v1.4:** US-R8 thêm AC6 (màn hình và PPT cùng số); thêm US-R11 bổ sung dịch vụ trong tuần · Cập nhật theo bảng số liệu tuần, mẫu giao ban 22 slide và công thức bác sĩ (CT-BS) · Story theo INVEST, AC theo Given–When–Then. Yêu cầu gốc: [PRD.md §3](PRD.md). Quy tắc: [BUSINESS_RULES.md](BUSINESS_RULES.md). Cột "Code" đối chiếu bản 28/11 (`9f11af1`, MN 28/11); US-R4, US-R8 và US-R11 (mới) đối chiếu thêm bản 05/12 (`38357f6`, MN 05/12) ở v1.4 ngày 05/12.
 
 ## Epic R — Báo cáo doanh thu tuần
 
@@ -34,7 +34,7 @@ Code: Một phần (giá, gói cấu hình được; quy tắc phạm vi chưa) 
 
 ### US-R4 · Tổng doanh thu 5 nguồn
 **Là** bác sĩ trình bày giao ban, **tôi muốn** thấy doanh thu thực đạt chia đúng ngoại trú, nội trú, CK khác, SKTQ, upsale, so với chỉ tiêu tuần và TB tuần 6 tháng đầu năm **để** trình bày slide 2–3 không phải tính tay.
-Code: Một phần · FR-05, FR-17 · BUSINESS_RULES §1, §10, BR-14, BR-20, BR-21
+Code: Một phần. 05/12: 4 nguồn (Upsale nằm trong ngoại trú); nội trú, SKTQ, CK khác chưa tính theo CT-BS; chỉ tiêu nhập theo kỳ ([GAP_ANALYSIS.md §10.1](GAP_ANALYSIS.md)) · FR-05, FR-17 · BUSINESS_RULES §1, §10, BR-14, BR-20, BR-21
 
 - **AC1** Given snapshot tuần, When mở báo cáo, Then thấy 5 nguồn và tổng, mỗi nguồn mở được danh sách dòng cấu thành.
 - **AC2** Given phần ngoại trú, When mở chi tiết, Then thấy tách bảng dịch vụ, chỉ định khác, XN máu.
@@ -66,7 +66,7 @@ Code: Chưa · FR-08 · BR-09
 
 ### US-R8 · PPT giao ban đúng mẫu
 **Là** thư ký, **tôi muốn** xuất PPT đúng 22 slide của mẫu giao ban khoa đang dùng **để** không phải copy và chỉnh định dạng mỗi tuần.
-Code: Lệch (thứ tự, nội dung khác mẫu) · FR-09, FR-16
+Code: Lệch (thứ tự, nội dung khác mẫu). 05/12: slide 4, 6, 7, 9, 10 theo cột của mẫu, slide 9 tự đếm (AC5 một phần); còn lệch slide 3, số slide, cột Khác slide 8 ([GAP_ANALYSIS.md L5, §10.2](GAP_ANALYSIS.md)) · FR-09, FR-16
 
 - **AC1** Given snapshot tuần, When xuất PPT, Then có đúng 22 slide theo thứ tự GB chuẩn: 1 Bìa · 2–3 Doanh thu · 4 Tình hình chung · 5 UpSale · 6 Bác sĩ lâm sàng · 7 Tái khám · 8 Cận lâm sàng · 9 Phẫu thuật can thiệp · 10 Công việc BS CĐHA · 11 Trực nội trú · 12–16 Bệnh nhân theo dõi/phẫu thuật · 17 Sự cố · 18 Đào tạo · 19 Lịch làm việc tuần · 20 Lịch trực trưa · 21 Lịch khám SKTQ · 22 Việc cần làm.
 - **AC1b** Given slide 1–10, When xuất, Then bảng và biểu đồ có đúng các cột như mẫu ([DATA_DICTIONARY.md §1.2](DATA_DICTIONARY.md)) và số tính theo CT-BS.
@@ -75,6 +75,7 @@ Code: Lệch (thứ tự, nội dung khác mẫu) · FR-09, FR-16
 - **AC3** Given số tiền, When xuất, Then định dạng thống nhất `#,##0`, không cần chỉnh tay.
 - **AC5** Given bảng dịch vụ tuần đã nhập, When xuất slide 9 (Phẫu thuật can thiệp), Then số ca 11 cột và Tổng chỉ định được đếm tự động theo BR-25; thư ký **không** phải nhận số bác sĩ tự đếm rồi điền tay (TK 03/12).
 - **AC4** Given snapshot tuần, When xuất Excel, Then sheet theo khung "File mẫu" (K1–K15, cùng tên cột), đặt tên theo khoảng ngày tuần.
+- **AC6** Given cùng một kỳ, When xem bảng trên màn hình (Tổng quan, Chi tiết số liệu) và slide xuất ra, Then hai nơi có cùng cột và cùng số; vd. tổng phẫu thuật can thiệp đều gồm PHCN, bảng lượt khám đều có ngày làm việc, bảng bác sĩ CĐHA đều chia theo bác sĩ ([GAP_ANALYSIS.md §10.2](GAP_ANALYSIS.md)).
 
 ### US-R9 · Ghi chú biến động
 **Là** bác sĩ trình bày, **tôi muốn** slide có sẵn lý do khi số tăng/giảm rõ so với tuần trước **để** không phải giải thích miệng.
@@ -90,11 +91,20 @@ Code: Chưa · FR-11 · BR-12, BR-14
 - **AC1** Given file SKTQ của tuần, When nhập, Then số ca SKTQ được so với nhóm SKTQ trong file Export OH cùng tuần và báo khi lệch.
 - **AC2** Given bộ phận khác gửi số sửa, When thay, Then chỉ thay ở sheet này và các bảng phụ thuộc tự tính lại.
 
+### US-R11 · Bổ sung dịch vụ trong tuần
+**Là** thư ký, **tôi muốn** thêm một dịch vụ còn thiếu vào tuần đang làm (mã, tên, đơn giá, số lượng) **để** số tuần đó đủ mà không phải sửa file gốc.
+Code: Có (MN 05/12) · PRD F21 · BUSINESS_RULES CR-08. Báo cáo quan sát chưa ghi nhu cầu này; story viết theo tính năng code đã có để khoa xem có cần không.
+
+- **AC1** Given tuần và sheet chưa chốt, When người có quyền nhập lưu một dịch vụ bổ sung, Then doanh thu trước giảm và sản lượng của đúng tuần đó tăng theo số lượng × đơn giá; tuần và file khác không đổi.
+- **AC2** Given đã lưu một lần bổ sung, When lưu lại cùng dịch vụ, cùng đơn giá và số lượng trong tuần, Then công cụ chặn và báo kiểm tra bảng dữ liệu.
+- **AC3** Given tuần đã chốt, When bổ sung, Then công cụ yêu cầu Mở lại nhập liệu trước.
+- **AC4** Given dòng bổ sung, When xem kho dữ liệu hoặc lịch sử, Then có dấu nguồn "bổ sung" và giá sau giảm hiện "chưa biết".
+
 ## Epic S — Ghi kết quả siêu âm
 
 ### US-S1 · Chép lời đọc
 **Là** thư ký phòng siêu âm, **tôi muốn** lời bác sĩ đọc được chép song song **để** tôi chỉ soát và sửa, không phải gõ theo.
-Code: Có · FR-12
+Code: Có ở chế độ Local. Chế độ Cloud (mặc định khi trình duyệt hỗ trợ) chưa chờ câu cuối khi bấm Dừng; nhánh speech chưa merge đã sửa (GAP C7) · FR-12
 
 - **AC1** Given đã cấp quyền micro, When bác sĩ đọc, Then chữ xuất hiện trong ≤ 3 giây.
 - **AC2** Given bấm Dừng, When còn đoạn đang chép, Then ca chưa cho hoàn thành đến khi chép xong đoạn cuối.
@@ -102,7 +112,7 @@ Code: Có · FR-12
 
 ### US-S2 · Cảnh báo an toàn
 **Là** bác sĩ, **tôi muốn** được cảnh báo khi bản chép thiếu bên vú hoặc có số đo không đơn vị **để** không ký nhầm.
-Code: Chưa (28/11 có mức tin cậy ước tính và cờ chung; chưa có AC1–AC3; hậu xử lý loại cụm "à không": GAP C2) · FR-13 · SP-03
+Code: Chưa (28/11 có mức tin cậy ước tính và cờ chung; chưa có AC1–AC3; hậu xử lý loại cụm "à không": GAP C2, nhánh speech chưa merge đã sửa và gắn cờ soát lại) · FR-13 · SP-03
 
 - **AC1** Given đoạn kết luận không có "vú phải", "vú trái" hoặc "hai bên", When thư ký bấm hoàn thành, Then hiện cảnh báo và yêu cầu xác nhận.
 - **AC2** Given có số không kèm đơn vị (mm, cm), When hoàn thành, Then số đó được đánh dấu để soát.

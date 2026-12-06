@@ -1,5 +1,6 @@
+import {LEGACY_IDENTIFIERS} from '../../../../shared/config/legacyCompatibility.mjs';
 import {validateWorkspaceState} from './reportStore.mjs';
-export const BACKUP_FORMAT='vinmec-khoavu-backup-v1';
+export const BACKUP_FORMAT='clinic-backup-v1';
 
 export function createBackupPayload(workspace,reviews=null){
  validateWorkspaceState(workspace);
@@ -20,7 +21,7 @@ export function createBackupPayload(workspace,reviews=null){
 export function parseBackupPayload(rawText){
  let data;
  try{data=JSON.parse(rawText);}catch{throw Error('Tệp sao lưu không phải JSON hợp lệ.');}
- if(!data||data.format!==BACKUP_FORMAT||!data.workspace)throw Error('Định dạng tệp sao lưu không đúng chuẩn Khoa Vú.');
+ if(!data||![BACKUP_FORMAT,LEGACY_IDENTIFIERS.backupFormat].includes(data.format)||!data.workspace)throw Error('Định dạng tệp sao lưu không đúng chuẩn Khoa Một.');
  const workspace=validateWorkspaceState(data.workspace);
  return {format:data.format,exportedAt:data.exportedAt||null,workspace,reviews:data.reviews||null};
 }

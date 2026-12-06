@@ -1,12 +1,11 @@
-import {isLeaveRequest,leaveBlocked} from './embed-bridge.mjs';
+import {leaveBlocked,openSpeechResults} from './navigationState.mjs';
 import React,{forwardRef,useImperativeHandle,useReducer,useState,useRef,useEffect} from 'react';
 import {blank,reducer,missing,reportText} from './model.mjs';
 import {createLocalDictation} from './local-dictation.mjs';
-import {createCloudVoiceSession,speakCloudTts,stopCloudTts} from './cloudVoice.mjs';
+import {csrfHeaders} from '../backend/client.mjs';
 import {deviceStamp,showTime} from './clock.mjs';
 import {completedRecord,listResults,saveCompletedResult,listDrafts,saveDraft,restoreDraft,hasDraftContent} from './results.mjs';
 import {browserStorageStatus} from './browser-storage.mjs';
-import {prepareOffline} from './offline.mjs';
 import ResultsPanel from './ResultsPanel.jsx';
 import './speech.css';
 
@@ -16,14 +15,11 @@ function DeviceClock(){
  return <div className="device-clock"><span>ĐỒNG HỒ THIẾT BỊ</span><time dateTime={stamp.iso}>{showTime(stamp)}</time></div>;
 }
 
-const SpeechApp=forwardRef(function SpeechApp({embedded=false},ref){
+const SpeechApp=forwardRef(function SpeechApp({embedded=false,initialPage='record'},ref){
  const [s,dispatch]=useReducer(reducer,null,blank),[consent,setConsent]=useState(false),[phase,setPhase]=useState('idle'),[interim,setInterim]=useState(''),[notice,setNotice]=useState('Bấm Bắt đầu để nghe và chép lời đọc. Có thể bổ sung thông tin ca sau khi dừng, trước khi lưu kết quả.');
  const [speechQuality,setSpeechQuality]=useState(null);
- const hasCloudSpeech=typeof window!=='undefined'&&!!(window.SpeechRecognition||window.webkitSpeechRecognition);
- const [voiceMode,setVoiceMode]=useState(()=>hasCloudSpeech?'cloud':'local');
- const [ttsSpeaking,setTtsSpeaking]=useState(false);
  const [persistence,setPersistence]=useState('checking');
- const [page,setPage]=useState('record'),[records,setRecords]=useState([]),[loading,setLoading]=useState(true),[storageError,setStorageError]=useState(''),[saving,setSaving]=useState(false),[printTarget,setPrintTarget]=useState(null);
+ const [page,setPage]=useState(initialPage==='results'?'results':'record'),[records,setRecords]=useState([]),[loading,setLoading]=useState(true),[storageError,setStorageError]=useState(''),[saving,setSaving]=useState(false),[printTarget,setPrintTarget]=useState(null);
  const [drafts,setDrafts]=useState([]),[draftPhase,setDraftPhase]=useState('idle'),[draftError,setDraftError]=useState(''),[draftAt,setDraftAt]=useState(null),[switching,setSwitching]=useState(false),[online,setOnline]=useState(()=>typeof navigator!=='undefined'?navigator.onLine:true),[offlineState,setOfflineState]=useState('preparing'),[offlineError,setOfflineError]=useState('');
  const draftIdentity=useRef(null),draftQueue=useRef(Promise.resolve()),savedDraftState=useRef(null);
  if(!draftIdentity.current)draftIdentity.current={id:crypto.randomUUID(),owner:crypto.randomUUID()};
@@ -34,10 +30,9 @@ const SpeechApp=forwardRef(function SpeechApp({embedded=false},ref){
  const keepInBrowser=async()=>setPersistence(await browserStorageStatus(navigator.storage,true));
  const pendingWork=()=>leaveBlocked({audio:phaseRef.current!=='idle'||session.current?.hasPending(),draft:!sRef.current.savedId&&hasDraftContent(sRef.current)&&savedDraftState.current!==sRef.current,saving:savingRef.current,review:reviewPending.current,switching:switchingRef.current});
 
- useImperativeHandle(ref,()=>({canLeave:async()=>!pendingWork()}),[]);
+ useImperativeHandle(ref,()=>({canLeave:async()=>!pendingWork(),openResults:()=>openSpeechResults({canLeave:()=>!pendingWork(),refresh:refreshResults,show:()=>setPage('results')})}),[]);
 
- useEffect(()=>{const receive=event=>{if(!isLeaveRequest(event,window.parent)||window.parent===window)return;event.source.postMessage({type:'vu-speech:leave-state',id:event.data.id,blocked:pendingWork()},event.origin);};window.addEventListener('message',receive);return()=>window.removeEventListener('message',receive);},[]);
- const audioSupported=voiceMode==='cloud'?hasCloudSpeech:!!(navigator.mediaDevices?.getUserMedia&&window.AudioContext);
+ const audioSupported=!!(navigator.mediaDevices?.getUserMedia&&window.AudioContext);
  const busy=phase!=='idle',issues=missing(s);
  const visibleTranscript=[s.transcript,interim].filter(Boolean).join(' ');
  useEffect(()=>{if(busy&&transcriptBox.current)transcriptBox.current.scrollTop=transcriptBox.current.scrollHeight;},[visibleTranscript,busy]);
@@ -50,22 +45,16 @@ const SpeechApp=forwardRef(function SpeechApp({embedded=false},ref){
   const network=()=>setOnline(navigator.onLine);
   window.addEventListener('online',network);window.addEventListener('offline',network);
   let alive=true;
-  if(embedded){
    fetch('/speech-api/health',{credentials:'same-origin'})
     .then(r=>r.ok?r.json():null)
     .then(info=>{
      if(!alive)return;
      if(info?.ready){setOfflineState('ready');setOfflineError('');}
-     else{setOfflineState('error');setOfflineError('Máy chủ PhoWhisper offline chưa bật (chạy CAI-DAT-SPEECH.cmd nếu cần offline; hiện dùng sẵn Cloud Voice-Only).');}
+     else{setOfflineState('error');setOfflineError('Máy chủ PhoWhisper local chưa bật. Chạy CAI-DAT-SPEECH.cmd hoặc nhập bản chép bằng tay.');}
     })
-    .catch(()=>{if(alive){setOfflineState('error');setOfflineError('Đang dùng trực tiếp trên Dashboard nội bộ (Cloud Voice-Only sẵn sàng).');}});
-  }else if(import.meta.env.PROD){
-   prepareOffline().then(()=>{if(alive)setOfflineState('ready');}).catch(e=>{if(alive){setOfflineState('error');setOfflineError(e.message);}});
-  }else{
-   setOfflineState('error');setOfflineError('Chế độ phát triển cần máy chủ. Dùng CHAY-DASHBOARD-SPEECH.cmd để mở đầy đủ.');
-  }
+    .catch(()=>{if(alive){setOfflineState('error');setOfflineError('Chưa kết nối được máy chủ nhận dạng local. Bạn vẫn có thể nhập bản chép bằng tay.');}});
   return()=>{alive=false;window.removeEventListener('online',network);window.removeEventListener('offline',network);};
- },[embedded]);
+ },[]);
  useEffect(()=>{
   if(s.savedId||(!hasDraftContent(s)&&!draftIdentity.current.scheduled&&!draftIdentity.current.claimed))return;
   const identity=draftIdentity.current;
@@ -81,16 +70,14 @@ const SpeechApp=forwardRef(function SpeechApp({embedded=false},ref){
  useEffect(()=>{
   session.current?.dispose();
   session.current=null;
-  if(voiceMode==='cloud'&&hasCloudSpeech){
-   session.current=createCloudVoiceSession({onText:text=>dispatch({type:'append',text}),onInterim:setInterim,onState:setPhase,onNotice:setNotice});
-  }else if(navigator.mediaDevices?.getUserMedia&&window.AudioContext){
-   session.current=createLocalDictation({onText:text=>dispatch({type:'append',text}),onInterim:setInterim,onState:setPhase,onNotice:setNotice,onQuality:setSpeechQuality});
+  if(navigator.mediaDevices?.getUserMedia&&window.AudioContext){
+   session.current=createLocalDictation({onText:text=>dispatch({type:'append',text}),onInterim:setInterim,onState:setPhase,onNotice:setNotice,onQuality:setSpeechQuality,requestHeaders:csrfHeaders});
   }
   const leave=e=>{if(pendingWork()){e.preventDefault();e.returnValue='';}};
-  const hide=()=>{if(document.hidden){session.current?.stop();stopCloudTts();setTtsSpeaking(false);}};
+  const hide=()=>{if(document.hidden)session.current?.stop();};
   window.addEventListener('beforeunload',leave);document.addEventListener('visibilitychange',hide);
-  return()=>{session.current?.dispose();stopCloudTts();window.removeEventListener('beforeunload',leave);document.removeEventListener('visibilitychange',hide);};
- },[voiceMode,hasCloudSpeech]);
+  return()=>{session.current?.dispose();window.removeEventListener('beforeunload',leave);document.removeEventListener('visibilitychange',hide);};
+ },[]);
  function download(record){
   const url=URL.createObjectURL(new Blob(['\ufeff'+reportText(record)],{type:'text/plain;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=`SIEU_AM_VU_NHAP_${(record.completedAt||deviceStamp()).iso.replace(/[:.]/g,'-')}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -131,11 +118,11 @@ const SpeechApp=forwardRef(function SpeechApp({embedded=false},ref){
   setSwitching(true);
   try{await preserveDraft();const owner=crypto.randomUUID(),draft=await restoreDraft(id,owner);draftIdentity.current={id,owner,claimed:true};draftQueue.current=Promise.resolve();dispatch({type:'restore',state:draft.state});setDraftAt(draft.updatedAt);setDraftError('');setPage('record');setNotice('Đã khôi phục ca và giờ bắt đầu từ bản nháp trên thiết bị.');await refreshDrafts();}catch(e){setDraftError(e.message);}finally{setSwitching(false);}
  }
- const isEmbeddedView=embedded||(typeof window!=='undefined'&&window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1');
+ const isEmbeddedView=embedded;
  const phaseLabels={idle:'Micro đang tắt',starting:'Đang mở micro',listening:'● Đang nghe',reconnecting:'Đang nối lại',stopping:'Đang chép nốt âm thanh',error:'Còn âm thanh chưa chép'};
- return <div className={'voice-app'+(isEmbeddedView?' is-embedded':'')}><header className="voice-header"><a href="./" className="voice-brand" onClick={e=>{if(isEmbeddedView)e.preventDefault();}}><span className="brand-mark">V</span><span>KHOA VÚ<small>Không gian hỗ trợ thư ký</small></span></a><span className="prototype">GHI KẾT QUẢ · LƯU TRÊN THIẾT BỊ</span><button onClick={newCase} disabled={busy||saving||switching}>Tạo ca mới</button></header>
+ return <div className={'voice-app'+(isEmbeddedView?' is-embedded':'')}><header className="voice-header"><a href="./" className="voice-brand" onClick={e=>{if(isEmbeddedView)e.preventDefault();}}><span className="brand-mark">V</span><span>KHOA MỘT<small>Không gian hỗ trợ thư ký</small></span></a><span className="prototype">GHI KẾT QUẢ · LƯU TRÊN THIẾT BỊ</span><button onClick={newCase} disabled={busy||saving||switching}>Tạo ca mới</button></header>
  <main className="voice-main"><div className="workspace-nav"><nav aria-label="Không gian siêu âm"><button aria-pressed={page==='record'} disabled={busy||saving||switching} onClick={()=>setPage('record')}>Ghi ca</button><button aria-pressed={page==='results'} disabled={busy||saving||switching} onClick={()=>{setPage('results');refreshResults();}}>Kết quả <span className="nav-count">{records.filter(r=>r.status==='pending').length} chờ kiểm tra</span></button></nav><DeviceClock/></div>
- <section className={'offline-status '+(!online?'disconnected':'')} aria-label="Chế độ Voice & Lưu trữ"><div><strong>{voiceMode==='cloud'?'Chế độ Cloud Voice-Only (Nhẹ · Không cần GPU)':'Chế độ Local PhoWhisper Offline'}</strong><p>{voiceMode==='cloud'?'Chỉ gửi luồng giọng nói (voice-only) lên Cloud STT/TTS; thông tin định danh bệnh nhân (PID, Họ tên, Mã lượt) giữ 100% trên máy này.':(offlineState==='ready'?'Đã kết nối máy chủ PhoWhisper Offline ngay trên máy trạm.':offlineError)}</p><small style={{display:'inline-flex',gap:8,alignItems:'center',marginTop:4}}>Chọn cơ chế Voice: <select disabled={busy} value={voiceMode} onChange={e=>setVoiceMode(e.target.value)}><option value="cloud">Cloud Voice-Only (Không cần GPU · Khuyên dùng cho máy văn phòng BV)</option><option value="local">Local PhoWhisper Offline (Khi máy đã chạy CAI-DAT-SPEECH.cmd)</option></select></small></div><span role="status">{s.savedId?'Ca đã lưu trong Kết quả':draftPhase==='saving'?'Đang tự lưu bản nháp…':draftPhase==='saved'?`Đã lưu nháp: ${showTime(draftAt)}`:draftPhase==='error'?'Chưa lưu được bản nháp':'Tự lưu khi bắt đầu nhập'}</span></section>
+ <section className={'offline-status '+(!online?'disconnected':'')} aria-label="Chế độ Voice & Lưu trữ"><div><strong>Chế độ Local PhoWhisper</strong><p>{offlineState==='ready'?'Đã kết nối máy chủ nhận dạng ngay trên máy trạm.':offlineError}</p><small>Đã khóa nhận dạng và đọc lại qua cloud. Khi local chưa sẵn sàng, nhập bản chép bằng tay.</small></div><span role="status">{s.savedId?'Ca đã lưu trong Kết quả':draftPhase==='saving'?'Đang tự lưu bản nháp…':draftPhase==='saved'?`Đã lưu nháp: ${showTime(draftAt)}`:draftPhase==='error'?'Chưa lưu được bản nháp':'Tự lưu khi bắt đầu nhập'}</span></section>
  {draftError&&<div className="warning" role="alert">Chưa xác nhận lưu nháp: {draftError} Nội dung trên màn hình chưa bị xóa. <button disabled={locked} onClick={retryDraft}>Thử lưu lại</button></div>}
  <div className="browser-storage-note" role="status">Ca và bản nháp được lưu ngay trong trình duyệt này trên cùng trang Dashboard nội bộ (`127.0.0.1:4180`), không cần mở cổng phụ. {persistence==='persistent'?'Đã bật lưu bền vững.':'Trình duyệt chưa bảo đảm chống tự thu hồi dung lượng.'} {persistence!=='persistent'&&<button onClick={keepInBrowser}>Bật lưu bền vững</button>} Không xóa dữ liệu trang hoặc dùng cửa sổ ẩn danh nếu muốn giữ ca để xem lại mỗi ngày. Lưu nội dung bản chép, không lưu tệp âm thanh.</div>
  <details className="draft-recovery"><summary>Bản nháp chưa hoàn thành ({drafts.length})</summary><p className="hint">Chọn đúng PID/mã chỉ định để tiếp tục ca trước. Bản nháp đang mở ở tab khác sẽ chuyển quyền chỉnh sửa sang tab này.</p><button disabled={busy||saving||switching} onClick={refreshDrafts}>Tải lại bản nháp</button>{drafts.map(draft=><button className="draft-row" key={draft.id} disabled={busy||saving||switching} onClick={()=>recover(draft.id)}><strong>{draft.state.patient.name||draft.state.patient.pid||'Ca chưa đủ định danh'}</strong><span>{draft.state.patient.pid||'Chưa có PID'} · {draft.state.patient.order||'Chưa có mã chỉ định'}</span><span>Lưu nháp lúc {showTime(draft.updatedAt)}</span><span>Khôi phục ca này →</span></button>)}</details>
@@ -149,7 +136,7 @@ const SpeechApp=forwardRef(function SpeechApp({embedded=false},ref){
  <div className="voice-status" role="status" aria-live="polite">{notice}</div>{speechQuality&&<div className="warning speech-quality-badge" role="alert"><div><strong>Cần soát đoạn nhận dạng ({speechQuality.level})</strong>{speechQuality.confidence!==null&&speechQuality.confidence!==undefined&&<span> · Độ tin cậy: {Math.round(speechQuality.confidence*100)}%</span>}{speechQuality.accentRegion&&<span> · Giọng: Miền {speechQuality.accentRegion}</span>}: {speechQuality.reason}</div>{speechQuality.corrections?.length>0&&<div className="speech-diff"><small>Đối chiếu nhanh: {speechQuality.corrections.join(' | ')}</small>{speechQuality.rawText&&<div><small>Bản gốc: “{speechQuality.rawText}”</small></div>}</div>}<div className="speech-quality-actions"><button type="button" onClick={()=>setSpeechQuality(null)}>✓ Xác nhận đúng</button>{speechQuality.rawText&&speechQuality.text&&<button type="button" onClick={()=>{dispatch({type:'edit',value:s.transcript.replace(speechQuality.text,speechQuality.rawText)});setSpeechQuality(null);}}>↶ Khôi phục bản gốc</button>}</div></div>}{s.savedId&&<p className="ready">Ca đã được lưu. Mở Kết quả để bác sĩ kiểm tra; tạo ca mới để ghi tiếp.</p>}
  <label className="transcript-label">Nội dung bản chép<textarea className="full-transcript" aria-label="Nội dung bản chép" rows={18} ref={transcriptBox} value={visibleTranscript} readOnly={locked} aria-busy={busy} onChange={e=>dispatch({type:'edit',value:e.target.value})} placeholder="Toàn bộ lời bác sĩ sẽ xuất hiện tại đây. Có thể đọc liên tục về vú phải, vú trái, hạch nách và kết luận trong cùng một lượt…"/></label>
  {interim&&<div className="interim" aria-live="polite">Đang viết theo lời đọc · đoạn cuối chưa chốt, sẽ cập nhật khi bạn đọc tiếp.</div>}
- <div className="transcript-tools"><span className="hint">{s.transcript.trim()?s.transcript.trim().split(/\s+/u).length:0} từ · Dừng để sửa và soát lời đọc.</span><div style={{display:'flex',gap:8}}><button type="button" disabled={!s.transcript.trim()} onClick={()=>{try{if(ttsSpeaking){stopCloudTts();setTtsSpeaking(false);}else{speakCloudTts({text:s.transcript,patient:s.patient});setTtsSpeaking(true);setNotice('Đang đọc lại bản chép qua Cloud TTS (đã tự động ẩn mọi thông tin định danh bệnh nhân).');}}catch(e){setNotice(e.message);}}}>{ttsSpeaking?'■ Dừng đọc TTS':'🔊 Đọc lại (Cloud TTS · Chỉ gửi giọng)'}</button><button disabled={locked||!s.history.length} onClick={()=>dispatch({type:'undo'})}>↶ Hoàn tác</button></div></div>
+ <div className="transcript-tools"><span className="hint">{s.transcript.trim()?s.transcript.trim().split(/\s+/u).length:0} từ · Dừng để sửa và soát lời đọc.</span><button disabled={locked||!s.history.length} onClick={()=>dispatch({type:'undo'})}>↶ Hoàn tác</button></div>
  <details className="source-words"><summary>Lời nhận dạng gốc để đối chiếu</summary><p className="hint">Giữ từng đoạn dịch vụ đã nhận dạng, kể cả khi sửa bản chép. Đây là văn bản nhận dạng, không phải bản ghi âm.</p>{s.events.filter(e=>e.source==='Lời đọc').map((e,i)=><p key={i}>{e.text}</p>)}{!s.events.some(e=>e.source==='Lời đọc')&&<p className="hint">Chưa có đoạn nhận dạng từ micro.</p>}</details>
  </section>
  <aside className="voice-side"><section className="voice-card review"><div className="card-heading"><span className="step-no">03</span><h2>Hoàn thành ca</h2></div><p>Thư ký soát 4 điểm dễ nhầm: <strong>bên vú · số đo và đơn vị · từ phủ định · BI-RADS.</strong></p><p className="hint">Nghe không rõ thì xác minh với bác sĩ. Giữ lời tự sửa trong bản chép để đối chiếu; không tự chọn câu nào đúng.</p>{issues.length>0?<p className="warning">Cần bổ sung: {issues.join(', ')}.</p>:<p className="ready">Có nội dung để soát.</p>}<label className="consent"><input type="checkbox" checked={s.reviewed} disabled={locked||issues.length>0} onChange={e=>dispatch({type:'review',value:e.target.checked})}/><span>Thư ký đã soát bản chép (không bắt buộc để lưu ca). Bác sĩ sẽ kiểm tra sau.</span></label>{s.transcriptionCheckedAt&&<p className="hint">Thư ký soát lúc: {showTime(s.transcriptionCheckedAt)}</p>}<button className="primary" disabled={locked||issues.length>0} onClick={complete}>{saving?'Đang lưu…':s.savedId?'Đã lưu kết quả':'✓ Hoàn thành & lưu kết quả'}</button><p className="hint">Lưu ở trạng thái Đã có kết quả · Chờ bác sĩ kiểm tra. Ngày giờ hoàn thành tự ghi khi bấm nút.</p><button disabled={busy||saving||switching||!s.transcript.trim()} onClick={()=>download(s)}>↓ Xuất phiếu nháp (.txt)</button><button disabled={busy||saving||switching||!s.transcript.trim()} onClick={()=>setPrintTarget(s)}>In / lưu PDF bản nháp</button><button className="danger" disabled={busy||saving||switching} onClick={newCase}>Tạo ca mới</button></section><div className="memory-note">Đặt micro gần bác sĩ, hạn chế người nói xen. Hệ thống có thể chép cả tiếng nói xung quanh và chưa phân biệt người nói.</div></aside></div></>}

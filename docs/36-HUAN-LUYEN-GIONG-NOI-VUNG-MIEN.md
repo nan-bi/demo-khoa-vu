@@ -12,7 +12,7 @@
   - **Miền Nam:** `xiêu âm / siêu xm → siêu âm`, `u sơ → u xơ`, `nhủ hoa → nhũ hoa`, `bú phải/trái → vú phải/trái`, `khôn → không`, `sinh tiêt → sinh thiết`.
   - **Miền Trung:** `bưu → bướu`, `siêu ôm → siêu âm`, `giải fẫu → giải phẫu`, `năng nước → nang nước`.
   - **Miền Bắc:** `dải/rải phẫu → giải phẫu`, `dópler/rópler → Doppler`, `u dú → u vú`, `birát → BI-RADS`.
-- **Cảnh báo tức thì cho thư ký y khoa (`SpeechDashboard`):**
+- **Cảnh báo tức thì cho thư ký y khoa (`SpeechApp`):**
   - Mọi chỉnh sửa đều **không sửa ngầm**: giao diện hiển thị **Độ tin cậy (%)**, **Vùng giọng phát hiện**, **Đối chiếu bản gốc vs bản chuẩn hóa** kèm 2 nút:
     - `✓ Xác nhận đúng` (xác nhận trong 1 giây khi đông bệnh nhân)
     - `↶ Khôi phục bản gốc` (trả lại nguyên văn nếu bác sĩ đọc đúng ý khác)

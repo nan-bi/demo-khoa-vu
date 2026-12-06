@@ -20,7 +20,7 @@ for(const name of ['DANH_MUC_DV','CANONICAL']){
 workbook.Props={
  Title:'Dữ liệu giả lập ngẫu nhiên V2',
  Subject:'Dữ liệu tổng hợp phục vụ kiểm thử dashboard, không phải dữ liệu bệnh viện',
- Author:'VinMec local demo'
+ Author:'Clinic local demo'
 };
 
 await mkdir(outputDirectory,{recursive:true});

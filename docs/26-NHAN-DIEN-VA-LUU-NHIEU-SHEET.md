@@ -11,7 +11,7 @@ Ngày: 16/11/2026. Sửa trực tiếp trong v8, giữ nguyên dữ liệu vận
 - Khi thiếu thông tin: hiển thị các cột cần bổ sung/đối chiếu. Mẫu bổ sung là bảng trống có cấu trúc và hướng dẫn, không tự chuyển số tổng hoặc đoán giá thành dòng dịch vụ. Chưa có mô hình đọc hiểu tự do mọi loại báo cáo hoặc tự điền dữ liệu nghiệp vụ; chức năng mới nhận diện cấu trúc bằng quy tắc, còn AI phân loại khoa vẫn dùng model local hiện có.
 
 ## Kiểm chứng
-- Đọc file D:/AI VIN/VinMec/data_gialap/VINMEC_DATA_DAY_DU_20261109.xlsx: 9 sheet, 480 dòng tham chiếu, tiêu đề vật lý dòng 5, 0 sheet lỗi. Tai_chinh_moi có 200 dòng nhưng thiếu liên kết bệnh nhân/lượt/dịch vụ/khoa/ngày nên không tạo doanh thu.
+- Đọc file D:/AI VIN/Clinic/data_gialap/CLINIC_DATA_DAY_DU_20261109.xlsx: 9 sheet, 480 dòng tham chiếu, tiêu đề vật lý dòng 5, 0 sheet lỗi. Tai_chinh_moi có 200 dòng nhưng thiếu liên kết bệnh nhân/lượt/dịch vụ/khoa/ngày nên không tạo doanh thu.
 - Trình duyệt tại backend SQLite bộ nhớ localhost:4192: chọn file thực qua file chooser, xem 9 bảng, xác nhận lưu, reload còn 9 bảng, mở Tai_chinh_moi thấy các cột thiếu và dữ liệu nguồn; Kho dữ liệu & biểu đồ cũng thấy bảng đã lưu. Không nhập workbook này vào kho vận hành thật.
 - Python pipeline: 38 tests đạt; input audit: 5 đạt. Node: 240 tests đạt. Production build đạt, còn cảnh báo bundle lớn hiện hữu.
 - Ba kỳ vọng kiểm thử cũ yêu cầu từ chối mọi bảng không đủ schema được thay bằng kiểm tra giữ bảng tham chiếu riêng và không đưa vào doanh thu. Thêm 4 hồi quy Python: workbook nhiều loại, lưu reference-only, bổ sung bảng bỏ sót của file cũ, chống trùng bảng trong một batch.
@@ -22,7 +22,7 @@ Tải lại dashboard khi không đang ghi âm. Chọn lại file hoặc thư m�
 
 ## Workbook giả lập Dashboard · 30/11/2026
 
-- [deliverables/DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx](../deliverables/DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx) chứa 24 dòng danh mục tham chiếu và 1.200 dòng dịch vụ tổng hợp ở hai sheet `DANH_MUC_DV` và `CANONICAL`. Không chứa dữ liệu bệnh viện; giá trị và trường định danh chỉ dùng để thử giao diện/luồng nhập.
+- deliverables/DU_LIEU_GIA_LAP_RANDOM_DEMO_V2.xlsx (tệp minh họa cũ chỉ giữ local) chứa 24 dòng danh mục tham chiếu và 1.200 dòng dịch vụ tổng hợp ở hai sheet `DANH_MUC_DV` và `CANONICAL`. Không chứa dữ liệu bệnh viện; giá trị và trường định danh chỉ dùng để thử giao diện/luồng nhập.
 - Các khoản tiền giảm giá là số nguyên VND; công thức không làm tròn thành bội số 1.000 VND.
 - Trên Dashboard, mở **Chi tiết số liệu → Nhập dữ liệu → Chọn file**, chọn workbook, bấm **Kiểm tra & xem trước**, kiểm tra số dòng và sheet tham chiếu, rồi **Xác nhận lưu dữ liệu đã phân loại**. Dữ liệu chỉ được lưu sau bước xác nhận.
 - Nhập Excel theo cơ chế cộng thêm và chống trùng, không thay thế toàn bộ kho. Kho demo hiện đã có cùng bộ V2; nạp lại workbook đó sẽ được nhận diện trùng/không tạo dòng dịch vụ thứ hai.

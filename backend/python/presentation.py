@@ -24,7 +24,7 @@ def meeting_slides(report):
         raise ValueError('Cần báo cáo đã duyệt trước khi xuất PowerPoint.')
     stats = report['stats']
     scope = stats['scopeLabel'] + '. ' if stats.get('scopeLabel') else 'Snapshot cũ: giữ nguyên phạm vi khi chốt. '
-    slides = [dict(title='Báo cáo giao ban Khoa Vú', headers=['Chỉ tiêu', 'Giá trị', 'Đơn vị'],
+    slides = [dict(title='Báo cáo giao ban Khoa Một', headers=['Chỉ tiêu', 'Giá trị', 'Đơn vị'],
                    rows=[['Sản lượng hoàn thành', fmt(stats['qty']), 'đơn vị dịch vụ'],
                          ['Giá trị nguồn trước giảm', fmt(stats['gross']), 'VND'],
                          ['Sau giảm / phân bổ đã biết', fmt(stats['net']), 'VND'],
@@ -63,7 +63,7 @@ def presentation(report):
     from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333333), Inches(7.5)
-    deck.core_properties.author = 'Khoa Vú · Dashboard nội bộ'
+    deck.core_properties.author = 'Khoa Một · Dashboard nội bộ'
     deck.core_properties.title = 'Báo cáo giao ban'
     deck.core_properties.subject = report['id']
     pink, ink, muted = 'EBC6D5', '74445B', '6B5962'
@@ -137,7 +137,7 @@ def presentation(report):
                             run.font.bold = ri == 0
                             run.font.color.rgb = RGBColor.from_string(ink)
             textbox(slide, data['note'], .6, 6.03, 12.1, .86, 10, color=muted)
-            textbox(slide, f'Khoa Vú · Báo cáo nội bộ · {page_number}', .6, 7.06, 12.1, .25, 9, color=muted)
+            textbox(slide, f'Khoa Một · Báo cáo nội bộ · {page_number}', .6, 7.06, 12.1, .25, 9, color=muted)
             slide.notes_slide.notes_text_frame.text = f"Snapshot {report['id']}; chốt {report['createdAt']}. Cùng số liệu với Excel báo cáo.\n{data['note']}"
     output = io.BytesIO()
     deck.save(output)
@@ -181,8 +181,8 @@ def giao_ban_presentation(payload):
     )
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333333), Inches(7.5)
-    deck.core_properties.author = 'Khoa Vú VMTC'
-    deck.core_properties.title = f'Giao ban Khoa Vú VMTC · {range_label}'
+    deck.core_properties.author = 'Khoa Một'
+    deck.core_properties.title = f'Giao ban Khoa Một · {range_label}'
 
     def add_text(slide, value, x, y, w, h, *, size=14, bold=False, italic=False, color=TEXT, align=PP_ALIGN.LEFT):
         box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
@@ -213,7 +213,7 @@ def giao_ban_presentation(payload):
         banner.fill.fore_color.rgb = RGBColor.from_string(WINE)
         banner.line.fill.background()
         add_text(slide, f'{num}. {title}', 0.4, 0.15, 10.1, 0.55, size=20, bold=True, color=WHITE)
-        add_text(slide, f'Khoa Vú VMTC · {range_label}', 10.5, 0.22, 2.5, 0.4, size=11, color=SUB, align=PP_ALIGN.RIGHT)
+        add_text(slide, f'Khoa Một · {range_label}', 10.5, 0.22, 2.5, 0.4, size=11, color=SUB, align=PP_ALIGN.RIGHT)
         if subtitle:
             add_text(slide, subtitle, 0.4, 0.95, 12.5, 0.35, size=11, italic=True, color=MUTED)
 
@@ -263,7 +263,7 @@ def giao_ban_presentation(payload):
 
     s1 = new_slide(WINE)
     add_text(s1, 'BÁO CÁO GIAO BAN 2026', 0.8, 1.8, 11.7, 0.8, size=36, bold=True, color=WHITE)
-    add_text(s1, 'KHOA VÚ VMTC', 0.8, 2.7, 11.7, 0.7, size=28, bold=True, color=GOLD)
+    add_text(s1, 'KHOA MỘT', 0.8, 2.7, 11.7, 0.7, size=28, bold=True, color=GOLD)
     add_text(s1, f'Kỳ báo cáo: {range_label}', 0.8, 3.6, 11.7, 0.5, size=18, color=SUB)
 
     target = computed.get('target', 0)
@@ -275,9 +275,9 @@ def giao_ban_presentation(payload):
         [f'Chỉ tiêu tuần (Năm {active_year})', fmt(target), f"{computed.get('pctTarget', 0)}% so với Chỉ tiêu ({computed.get('pctTargetExact', '0.0')}%)"],
         [f'TB tuần 6 tháng đầu năm ({active_year})', fmt(computed.get('baseline', 0)), f"{computed.get('pctBaseline', 0)}% so với TB tuần 6T đầu năm ({computed.get('pctBaselineExact', '0.0')}%)"],
         ['TỔNG DOANH THU THỰC ĐẠT', fmt(total_gross), f"Chênh lệch chỉ tiêu: {'+' if diff >= 0 else ''}{fmt(diff)} VND"],
-        ['1. Ngoại trú PK Vú & UpSale KSKTQ', fmt(computed.get('outpatientGross', 0)), 'Bảng dịch vụ chính + Khác + Chỉ định khác + UpSale'],
-        ['2. Gói KSKTQ (Tầng 4 & 7 tầng)', fmt(computed.get('ksktqGross', 0)), 'Siêu âm + X-Quang 2D/3D KSKTQ'],
-        ['3. Điều trị Nội trú Khoa Vú', fmt(computed.get('inpatientGross', 0)), 'Tổng doanh thu nội trú sau trừ Dược & VTTH'],
+        ['1. Ngoại trú Khu vực Một & UpSale KSKTQ', fmt(computed.get('outpatientGross', 0)), 'Bảng dịch vụ chính + Khác + Chỉ định khác + UpSale'],
+        ['2. Gói KSKTQ (Khu vực Một & Hai)', fmt(computed.get('ksktqGross', 0)), 'Siêu âm + X-Quang 2D/3D KSKTQ'],
+        ['3. Điều trị Nội trú Khoa Một', fmt(computed.get('inpatientGross', 0)), 'Tổng doanh thu nội trú sau trừ Dược & VTTH'],
         ['4. Chuyên khoa khác (CK khác)', fmt(computed.get('otherDeptGross', 0)), 'X-Quang 2D/3D, Siêu âm, MRI chuyên khoa khác'],
     ], x=0.5, y=1.4, w=12.3, row_h=0.56, font_size=13, widths=[4.5, 2.8, 5.0])
 
@@ -325,7 +325,7 @@ def giao_ban_presentation(payload):
               x=0.5, y=1.5, w=12.3, row_h=0.6, font_size=13, widths=[4.3, 2.5, 2.8, 2.7])
 
     s9 = new_slide()
-    add_header(s9, 9, 'CẬN LÂM SÀNG THEO NGUỒN (PK VÚ · CK KHÁC · SKTQ)')
+    add_header(s9, 9, 'CẬN LÂM SÀNG THEO NGUỒN (KHU VỰC MỘT · CK KHÁC · SKTQ)')
     cls_cols = ['sa2d1b', 'sa2d2b', 'sa3d', 'sadhm', 'savm', 'xq2d1b', 'xq2d2b', 'xq3d1b', 'xq3d2b', 'cem', 'mri', 'total']
     add_table(s9, ['Nguồn', 'SÂ 2D 1B', 'SÂ 2D 2B', 'SÂ 3D', 'SÂ ĐHM', 'SÂ VM', 'XQ 2D 1B', 'XQ 2D 2B', 'XQ 3D 1B', 'XQ 3D 2B', 'CEM', 'MRI', 'Tổng'],
               [[r.get('source', '')] + [fmt(r.get(k, 0)) for k in cls_cols] for r in (computed.get('clsSourceRows') or [])],

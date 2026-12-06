@@ -5,7 +5,7 @@ Design rules (medical safety):
 - Never silently rewrite a clinical term if ambiguous. Only correct clear transcription
   artefacts (phonetic near-misses, ASCII/Unicode swaps, digit words, real-voice errors).
 - Lock and strip non-medical filler phrases & Whisper hallucinations so clinical reports
-  adhere to strict medical terminology (Khoa Vú & general medicine).
+  adhere to strict medical terminology (Khoa Một & general medicine).
 - Every substitution or locked phrase is logged to `corrections` / `blocked_terms`
   for physician review.
 - Do NOT change clinical negation words ("không thấy", "không có") or laterality.
@@ -22,7 +22,7 @@ import re
 _NON_MEDICAL_LOCK_PATTERNS: list[tuple[re.Pattern, str]] = [
     # Spoken clinic side-talk / fillers not part of formal medical findings
     (re.compile(r'\b(?:em\s+ghi\s+tiếp\s+(?:nhé|nhá)|ghi\s+tiếp\s+(?:nhé|nhá))\b[,.\s]*', re.I | re.U), 'Lời thoại thư ký'),
-    (re.compile(r'\b(?:à\s+không|ờ\s+không|ừm+|ờm+|à\s+ừ|nhá|nhé)\b[,.\s]*', re.I | re.U), 'Từ đệm hội thoại'),
+    (re.compile(r'\b(?:ừm+|ờm+|à\s+ừ|nhá|nhé)\b[,.\s]*', re.I | re.U), 'Từ đệm hội thoại'),
     # Whisper YouTube / media hallucinations
     (re.compile(r'(?:hãy\s+subscribe|đăng\s+ký\s+kênh|cảm\s+ơn\s+(?:các\s+bạn\s+)?đã\s+xem|video\s+tiếp\s+theo|phụ\s+đề\s+bởi|lời\s+bài\s+hát)[^.?!]*[.?!]?', re.I | re.U), 'Ảo giác ngoài y khoa'),
 ]
@@ -33,12 +33,12 @@ _NON_MEDICAL_LOCK_PATTERNS: list[tuple[re.Pattern, str]] = [
 _UNIT_ALIASES = {
     'milimét': 'mm', 'mili mét': 'mm', 'mi li mét': 'mm', 'milimet': 'mm',
     'centimét': 'cm', 'centi mét': 'cm', 'centimet': 'cm', 'xen ti mét': 'cm',
-    'centilít': 'ml', 'mililít': 'ml',
+    'centilít': 'cl', 'mililít': 'ml',
     'micrô mét': 'µm', 'micromet': 'µm',
 }
 
 _UNIT_PATTERN = re.compile(
-    r'(\d+(?:[.,]\d+)?)\s+(' + '|'.join(re.escape(k) for k in _UNIT_ALIASES) + r')',
+    r'(\d+(?:[.,]\d+)?)\s+(' + '|'.join(re.escape(k) for k in _UNIT_ALIASES) + r')\b',
     re.IGNORECASE | re.UNICODE,
 )
 
@@ -94,7 +94,7 @@ _NORTHERN_RULES: list[tuple[re.Pattern, str]] = [
 # ---------------------------------------------------------------------------
 # 4. Real-voice & cross-specialty medical term corrections
 #    Derived directly from real recordings in 'speech data/' + standard
-#    Khoa Vú & general medical terminology.
+#    Khoa Một & general medical terminology.
 # ---------------------------------------------------------------------------
 _TERM_CORRECTIONS: list[tuple[re.Pattern, str]] = [
     # -- Breast density types (observed in t0 ho, t1 n) --
@@ -134,7 +134,7 @@ _TERM_CORRECTIONS: list[tuple[re.Pattern, str]] = [
     (re.compile(r'\bbởi\s+(đều|rõ)\b', re.I | re.U), r'bờ \1'),
     (re.compile(r'\b(thành|bờ)\s+nhãn\b', re.I | re.U), r'\1 nhẵn'),
 
-    # -- Pathology & general medical terms (Khoa Vú & Đa khoa) --
+    # -- Pathology & general medical terms (Khoa Một & Đa khoa) --
     (re.compile(r'\bsinh\s+ti(?:[eệ][tc]|ết)\b', re.I | re.UNICODE), 'sinh thiết'),
     (re.compile(r'\bgiai\s+ph[ẫẩ]u\b', re.I | re.U), 'giải phẫu'),
     (re.compile(r'\bchẩn\s+do[aá]n\b', re.I | re.U), 'chẩn đoán'),
@@ -143,16 +143,26 @@ _TERM_CORRECTIONS: list[tuple[re.Pattern, str]] = [
     (re.compile(r'\bphải\s+trái\b', re.I | re.U), 'phải-trái'),
     (re.compile(r'\blành\s+tin\b', re.I | re.U), 'lành tính'),
     (re.compile(r'\bkhôi\b', re.I | re.U), 'khối'),
-
-    # -- Numbers spoken as words before units -> digits --
-    *[
-        (re.compile(rf'\b{word}\s+(mm|cm)\b', re.I), rf'{digit} \1')
-        for word, digit in (
-            ('một', '1'), ('hai', '2'), ('ba', '3'), ('bốn', '4'), ('năm', '5'),
-            ('sáu', '6'), ('bảy', '7'), ('tám', '8'), ('chín', '9'), ('mười', '10'),
-        )
-    ],
 ]
+
+
+_MEASUREMENT_WORDS = tuple(_DIGIT_WORDS) + (
+    'mốt', 'tư', 'lăm', 'mươi', 'trăm', 'nghìn', 'ngàn', 'triệu', 'tỷ',
+    'linh', 'lẻ', 'phẩy', 'chấm', 'âm',
+)
+_SPOKEN_MEASUREMENT = re.compile(
+    r'\b((?:(?:\d+(?:[.,]\d+)?|' + '|'.join(_MEASUREMENT_WORDS) + r')\s+)+)(mm|cm)\b',
+    re.I | re.U,
+)
+_SELF_CORRECTION = re.compile(r'\b(?:à|ờ)\s+không\b', re.I | re.U)
+
+
+def _normalize_spoken_measurement(match):
+    phrase = match.group(1).strip().casefold()
+    if phrase in _DIGIT_WORDS and phrase != 'không':
+        return f"{_DIGIT_WORDS[phrase]} {match.group(2)}"
+    return match.group(0)
+
 
 # ---------------------------------------------------------------------------
 # 5. Sentence-level quality & medical-standard heuristics
@@ -231,7 +241,7 @@ def postprocess(text: str) -> dict:
 
     # -- Step 2: measurement cross symbol
     def _replace_times(m: re.Match) -> str:
-        result = m.group(0).replace('nhân', '×').replace(' x ', ' × ').replace(' X ', ' × ')
+        result = re.sub(r'\s+(?:nhân|x)\s+', ' × ', m.group(0), flags=re.I)
         if result != m.group(0):
             corrections.append(f"Ký hiệu nhân: '{m.group(0)}' → '{result}'")
         return result
@@ -255,9 +265,15 @@ def postprocess(text: str) -> dict:
             f"({accent_fired[accent_region]} chỉnh sửa). Soát lại trước khi lưu."
         )
 
-    # -- Step 4: medical term corrections (Khoa Vú + general medicine)
+    # -- Step 4: medical term corrections (Khoa Một + general medicine)
     for pattern, replacement in _TERM_CORRECTIONS:
         text = pattern.sub(lambda m, r=replacement: _sub_and_log(m, r, corrections), text)
+
+    text = _SPOKEN_MEASUREMENT.sub(
+        lambda m: _sub_and_log(m, _normalize_spoken_measurement, corrections), text,
+    )
+    if _SELF_CORRECTION.search(text):
+        flags.append('Có lời đính chính trong đoạn đọc; giữ nguyên và soát lại trước khi lưu.')
 
     # -- Step 5: quality flags
     if blocked_terms:

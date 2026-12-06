@@ -1,0 +1,29 @@
+{
+  "departmentNames": {
+    "KHOA VU": "VU",
+    "CHUYEN KHOA VU": "VU",
+    "KHOA CHAN DOAN HINH ANH": "CDHA",
+    "TRUNG TAM CHAN DOAN HINH ANH": "CDHA",
+    "KHOA XET NGHIEM": "XETNGHIEM",
+    "TRUNG TAM XET NGHIEM": "XETNGHIEM",
+    "KHOA SUC KHOE TONG QUAT": "KSKTQ",
+    "SUC KHOE TONG QUAT": "KSKTQ",
+    "KHOA UNG BUOU": "UNGBUOU"
+  },
+  "sites": {
+    "tang 4": "Khu vực Một",
+    "7 tang": "Khu vực Hai",
+    "phong kham quoc te": "Khu vực Hai",
+    "pkqt": "Khu vực Hai"
+  },
+  "weeklyIncludedSites": [
+    "tang 4",
+    "7 tang",
+    "khu vuc mot",
+    "khu vuc hai"
+  ],
+  "weeklyExcludedPrefixes": [
+    "tang 3",
+    "khu vuc ba"
+  ]
+}

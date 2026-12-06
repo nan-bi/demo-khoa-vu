@@ -11,7 +11,7 @@ Tất cả là câu tự soạn và âm thanh tổng hợp, không chứa ngư�
 
 ## Những gì có trong bộ
 
-- 40 câu: bên/vị trí, phủ định, số đo, hình thái, cách đọc chữ viết tắt, ngoại khoa vú, ngập ngừng/tự sửa lời và đọc rút gọn.
+- 40 câu: bên/vị trí, phủ định, số đo, hình thái, cách đọc chữ viết tắt, ngoại khoa mẫu, ngập ngừng/tự sửa lời và đọc rút gọn.
 - Mỗi câu có 12 điều kiện: sạch, nhanh, rất nhanh, chậm, nhỏ, xa micro/vang; tiếng quạt SNR 20/10/0 dB; bàn phím/bíp SNR 10 dB; lời nói chồng SNR 10/0 dB.
 - 6 đoạn không lời: im lặng, quạt, bàn phím, im lặng rất ngắn, im lặng 29 giây và tiếng ồn 29 giây.
 - Tổng 486 WAV mono PCM16, 16 kHz, khoảng 28,7 phút. SNR thấp hơn nghĩa là lời mục tiêu khó nghe hơn; 0 dB là công suất lời và nhiễu bằng nhau theo cách đo của bộ sinh.

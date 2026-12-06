@@ -50,6 +50,9 @@ export function checkDependencyBoundaries(repoRoot=root){
  for(const file of walk(srcDir)){
   const rel=path.relative(repoRoot,file).replaceAll('\\','/');
   const text=readFileSync(file,'utf8');
+  if(/\b(?:SpeechRecognition|webkitSpeechRecognition|speechSynthesis|SpeechSynthesisUtterance)\b/u.test(text)){
+   violations.push(`${rel}: remote browser speech APIs are forbidden`);
+  }
   if(text.includes('python-data.mjs')||text.includes('python-revenue.mjs')){
    violations.push(`${rel}: references backend Python bridge directly`);
   }

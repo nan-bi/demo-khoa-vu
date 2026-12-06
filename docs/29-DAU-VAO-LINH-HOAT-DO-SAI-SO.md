@@ -9,18 +9,18 @@
 6. Chỉ mẫu bố cục báo cáo xuất cuối giữ cố định; số liệu lấy từ nguồn hợp lệ và phiên bản báo cáo đã duyệt. Không sửa bộ xuất trong thay đổi này. Dòng mới cần giá/gói đã xác định trước khi công bố doanh thu đầy đủ.
 
 ## Bốn luồng và phạm vi tài chính
-- VU_INTERNAL: Vú chỉ định, Vú thực hiện.
-- VU_OUTBOUND: Vú chỉ định, khoa khác thực hiện.
-- VU_INBOUND: khoa khác chỉ định, Vú thực hiện.
+- VU_INTERNAL: Khoa Một chỉ định, Khoa Một thực hiện.
+- VU_OUTBOUND: Khoa Một chỉ định, khoa khác thực hiện.
+- VU_INBOUND: khoa khác chỉ định, Khoa Một thực hiện.
 - EXTERNAL_UNRELATED: khoa khác chỉ định và thực hiện.
-Doanh thu theo phạm vi người dùng xác nhận là INTERNAL + OUTBOUND. INBOUND và EXTERNAL tách riêng, không cộng vào doanh thu chỉ định Khoa Vú. Tiền do bộ tính đơn giá × số lượng xử lý; model không tạo đơn giá hay số tiền, không tự phân bổ gói.
+Doanh thu theo phạm vi người dùng xác nhận là INTERNAL + OUTBOUND. INBOUND và EXTERNAL tách riêng, không cộng vào doanh thu chỉ định Khoa Một. Tiền do bộ tính đơn giá × số lượng xử lý; model không tạo đơn giá hay số tiền, không tự phân bổ gói.
 
 ## Đo mục tiêu dưới0,05%
 Tại Đối soát → Phân loại khoa & xác nhận AI → Đo sai số với dữ liệu chuẩn, tải mẫu đối chiếu, chọn bảng chuẩn và bấm Đối chiếu chuẩn. File chuẩn chỉ để đánh giá; không được dùng để học hoặc thay thế nguồn. Lấy sheet đầu tiên và các trường:
 - source_file, source_sheet, source_row: khóa vị trí nguồn chính xác. Sheet trống mặc định CANONICAL; cần điền tên sheet thực tế của file.
 - expected_route: một trong bốn nhãn trên.
 - expected_service_code: mã dịch vụ đã xác nhận độc lập.
-- expected_revenue_vnd: doanh thu chỉ định Khoa Vú của từng dòng, nguyên VND không âm; dòng ngoài phạm vi là0. Đây là giá trị giá×số lượng theo chính sách được đối soát, không mặc nhiên là thực thu/sau giảm.
+- expected_revenue_vnd: doanh thu chỉ định Khoa Một của từng dòng, nguyên VND không âm; dòng ngoài phạm vi là0. Đây là giá trị giá×số lượng theo chính sách được đối soát, không mặc nhiên là thực thu/sau giảm.
 Sai phân loại = số dòng sai luồng/mã hoặc không có nguồn duy nhất / số dòng chuẩn ×100. Sai doanh thu = tổng chênh tuyệt đối từng dòng / tổng tuyệt đối doanh thu chuẩn ×100; không bù trừ các lỗi trái dấu. Chuẩn tổng0 chỉ đạt nếu chênh0; thiếu giá/nguồn thì không xác định tỷ lệ tài chính.
 Chỉ báo đạt trên chính bộ đang kiểm tra nếu đủ độ phủ toàn bộ nguồn hợp lệ, không còn dòng lỗi bị cách ly, giá xác định và cả hai tỷ lệ nhỏ hơn0,05%. Bằng0,05% là chưa đạt. Đổi nguồn hoặc cấu hình làm kết quả cũ không còn áp dụng. Kết quả đo không chứng minh độ chính xác trên các file tương lai; dữ liệu chuẩn phải do khoa kiểm tra độc lập, tránh dùng chính dự đoán làm nhãn chuẩn.
 

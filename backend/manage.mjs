@@ -1,10 +1,11 @@
+import {backendDatabasePath} from './runtime-config.mjs';
 import {createInterface} from 'node:readline/promises';
 import {stdin,stdout} from 'node:process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {openDatabase} from './database.mjs';
 import {createUser,changePassword,setUserActive,validatePassword} from './auth.mjs';
-const root=fileURLToPath(new URL('../',import.meta.url)),filename=process.env.VINMEC_DB||path.join(root,'backend/data/vinmec.sqlite'),command=process.argv[2];
+const root=fileURLToPath(new URL('../',import.meta.url)),filename=backendDatabasePath(root),command=process.argv[2];
 const db=openDatabase(filename);
 async function password(prompt){
  if(!stdin.isTTY)throw Error('Cần chạy lệnh trong cửa sổ Terminal tương tác để nhập mật khẩu.');

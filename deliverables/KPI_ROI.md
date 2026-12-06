@@ -1,6 +1,6 @@
 # KPI & ROI
 
-> Status: v1.1 · 18/11/2026 · Baseline lấy từ [FIELD_RESEARCH.md §3](FIELD_RESEARCH.md). Mục tiêu là **đề xuất của nhóm**, chưa được khoa duyệt. ROI là ước tính, ghi rõ giả định.
+> Status: v1.3 · 05/12/2026 · **v1.3:** S3 thêm kết quả đo speech 05/12 (KQ 05/12) · Baseline lấy từ [FIELD_RESEARCH.md §3](FIELD_RESEARCH.md). Mục tiêu là **đề xuất của nhóm**, chưa được khoa duyệt. ROI là ước tính, ghi rõ giả định.
 
 ## 1. Chỉ số báo cáo doanh thu
 
@@ -12,16 +12,16 @@
 | K4 | Chỗ bị hỏi lại hoặc lệch trong phần số liệu giao ban | 3/buổi | ≤ 1/buổi | Người quan sát đếm tại giao ban |
 | K5 | Lệch nguồn chưa giải thích lúc chốt | 10 ca siêu âm | 0 ca không có lý do | Bảng đối chiếu Report \| OH \| Máy |
 | K6 | Số trên slide truy ngược được về dòng nguồn | Không có | 100% | Kiểm tra ngẫu nhiên 10 số mỗi tuần |
-| K8 | Sai số tính doanh thu so với bộ số chuẩn **do khoa kiểm tra** | Chưa có bộ chuẩn của khoa. Kiểm thử kỹ thuật trên bộ chuẩn giả lập do nhóm tạo: 0% (KT 30/10, trên code ngày 30/10; code đã đổi nhiều lần, cần chạy lại) | < 0,05% mỗi chỉ tiêu, mỗi kỳ | `abs(thực tế − chuẩn) / abs(chuẩn)`; chuẩn bằng 0 thì thực tế phải bằng 0 |
-| K7 | Quy tắc hiện hành được khoa duyệt | 0 | Toàn bộ §1–§4 trước 04/12 | Đếm dòng "Đúng" trong phiếu [RULES_SIGNOFF.md](RULES_SIGNOFF.md) đã ký |
+| K8 | Sai số tính doanh thu so với bộ số chuẩn **do khoa kiểm tra** | Chưa có bộ chuẩn của khoa. Kiểm thử kỹ thuật trên bộ chuẩn giả lập do nhóm tạo: 0% (KT 30/10); chạy lại trên bản build 26/11: 2.700 dòng, 182 phép, sai số lớn nhất 0% (BCKT 26/11) | < 0,05% mỗi chỉ tiêu, mỗi kỳ | `abs(thực tế − chuẩn) / abs(chuẩn)`; chuẩn bằng 0 thì thực tế phải bằng 0 |
+| K7 | Quy tắc hiện hành thống nhất với khoa | — | Không đo bằng phiếu ký | Quy tắc lấy theo công thức bác sĩ (CT-BS) và File mẫu; không cần phiếu ký: đi theo cách thư ký khoa đang trực tiếp làm; phía khoa còn đang hoàn thiện, chưa thống nhất chính thức (03/12) |
 
 ## 2. Chỉ số ghi kết quả siêu âm
 
 | ID | Chỉ số | Baseline | Mục tiêu đề xuất | Cách đo |
 |---|---|---|---|---|
-| S1 | Đoạn đọc–ghi, ca tầng 3 | ~10,5 phút (2–19), 8/10 ca 10–19 phút (BC 09/11, 10 ca) | Giảm ≥ 2 phút/ca dài | Cùng cặp mốc: bác sĩ bắt đầu đọc → bản kết quả được lưu |
+| S1 | Đoạn đọc–ghi, ca khu A | ~10,5 phút (2–19), 8/10 ca 10–19 phút (BC 09/11, 10 ca) | Giảm ≥ 2 phút/ca dài | Cùng cặp mốc: bác sĩ bắt đầu đọc → bản kết quả được lưu |
 | S2 | Số lần thư ký hỏi lại / bác sĩ đọc lại | Có ở 05/11, 10/11 (chưa đếm có hệ thống) | Giảm 50% | Đếm mỗi ca |
-| S3 | WER trên bộ dữ liệu giả, người đọc không có trong tập huấn luyện | Chưa đo trên giọng người (giọng máy, 486 đoạn: ~54%; ~35% khi không nhiễu, KQ 15/11; gồm cả khác biệt cách viết số, đơn vị chưa quy đổi) | ≤ 20% | Bộ mẫu kết quả giả do người thân đọc: [SPEECH_DATASET_PLAN.md §7](SPEECH_DATASET_PLAN.md) |
+| S3 | WER trên bộ dữ liệu giả, người đọc không có trong tập huấn luyện | Chưa đo trên giọng người (giọng máy, 486 đoạn: ~54%; ~35% khi không nhiễu, KQ 15/11, bản base; gồm cả khác biệt cách viết số, đơn vị chưa quy đổi). Bản small: 19,8% (CER 10,1%) trên 9 đoạn giọng máy, nhãn chưa nghe duyệt (PW 18/11): mẫu quá nhỏ, **không** coi là đạt mục tiêu. **05/12 (KQ 05/12):** WER 17,58% trên 18 cặp giữ riêng, ~16,8% trên 56 cặp; bộ ghi âm giả lập, bản small sau sửa của nhánh speech chưa merge. Thấp hơn mục tiêu nhưng **chưa coi là đạt**: 18 cặp không phải tập kiểm định độc lập, nhãn chưa nghe duyệt, chưa ghi người đọc ([PRD.md §2.3](PRD.md)) | ≤ 20% | Bộ mẫu kết quả giả do người thân đọc: [SPEECH_DATASET_PLAN.md §7](SPEECH_DATASET_PLAN.md) |
 | S4 | **Lỗi bên vú** trong bản đã soát | Chưa đo | **0** | Đối chiếu bản soát với lời đọc |
 | S5 | Ca song ngữ: khám xong → in | 16 phút (1 ca) | ≤ 8 phút | Bấm giờ |
 
@@ -46,7 +46,7 @@ Công thức (ĐX 30/10): `ROI giờ/tuần = (T báo cáo + T đối chiếu + 
 
 | Giả định | Giá trị | Nguồn |
 |---|---|---|
-| Số ca/ngày tầng 3 | ~17 | BC 09/11 |
+| Số ca/ngày khu A | ~17 | BC 09/11 |
 | Tỷ lệ ca dài | ~80% | BC 09/11 |
 | Tiết kiệm mỗi ca dài | 2–4 phút | Ước tính BC 09/11, chưa đo |
 | Tiết kiệm/ngày | ~30–55 phút | BC 09/11 |

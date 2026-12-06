@@ -1,4 +1,4 @@
-# Đề xuất nhu cầu phát triển TC-14 — Khoa Vú
+# Đề xuất nhu cầu phát triển TC-14 — Khoa Một
 
 Ngày lập: 17/11/2026. Phạm vi: một người phát triển, thử ba tháng. Đây là dự toán xin duyệt, chưa mua tài khoản/thiết bị, chưa bật billing/API.
 

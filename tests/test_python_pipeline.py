@@ -182,7 +182,7 @@ class ClassificationBoundaries(unittest.TestCase):
     def test_only_vu_ordering_includes_outbound_and_excludes_inbound(self):
         row = source_row()
         rows = [dict(row, ordering_dept='VU', performing_dept='VU'),
-                dict(row, ordering_dept='Khoa Vú', performing_dept='CDHA'),
+                dict(row, ordering_dept='Khoa Một', performing_dept='CDHA'),
                 dict(row, ordering_dept='KSKTQ', performing_dept='VU'),
                 dict(row, ordering_dept='NOI', performing_dept='CDHA'),
                 dict(row, ordering_dept='Chưa xác nhận', performing_dept='VU')]

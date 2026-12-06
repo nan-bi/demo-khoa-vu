@@ -1,4 +1,4 @@
-# Video demo Dashboard Khoa Vú
+# Video demo Dashboard Khoa Một
 
 Mở `DEMO_DASHBOARD_KHOA_VU.mp4` để xem video khoảng 3 phút 51 giây, Full HD, lời đọc tổng hợp tiếng Việt và phụ đề gắn trong hình. `phu-de.srt` là phụ đề rời; `kich-ban.md` có lời đọc và mốc từng phần.
 
@@ -11,3 +11,5 @@ Phần speech chỉ giới thiệu giao diện và quy trình; không thu micro,
 Thuyết minh: Piper, giọng `vi_VN-vais1000-medium`, tạo trên máy. Không gửi dữ liệu lên dịch vụ AI bên ngoài. Các script `scripts/demo-video-voice.py`, `demo-video-compose.py`, `demo-video-verify.py` và `demo-video-server.mjs` lưu cùng dự án để có thể sửa hoặc dựng lại. Không kèm thông tin đăng nhập trong tài liệu.
 
 `kiem-tra-video.json` ghi kiểm tra thời lượng, codec và giải mã toàn video; `kiem-tra-video.jpg` là các khung trích từ MP4 sau dựng. Kiểm tra này xác minh tệp video, không xác nhận nghiệp vụ lâm sàng hoặc sai số doanh thu dưới 0,05%.
+
+Ảnh, video và workbook minh họa cũ chỉ giữ local, không phân phối qua Git vì chưa xác minh ẩn hết định danh. Muốn dựng lại dùng fixture giả lập và kiểm tra nội dung trước khi chia sẻ.

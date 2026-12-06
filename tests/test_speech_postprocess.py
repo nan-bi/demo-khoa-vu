@@ -7,7 +7,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts/runtime'))
 from speech_postprocess import postprocess
 
-# We test the Python module directly since JS detectServiceFromSpeech is a separate unit.
 
 
 class PostprocessTests(unittest.TestCase):
@@ -48,6 +47,42 @@ class PostprocessTests(unittest.TestCase):
         self.assertEqual(r['corrections'], [])
         self.assertEqual(r['flags'], [])
         self.assertEqual(r['text'], "Siêu âm vú phải, không phát hiện khối.")
+
+    def test_preserves_compound_and_decimal_spoken_measurements(self):
+        for text in [
+            "Khối mười hai mm tại vú phải.",
+            "Khối hai mươi ba cm.",
+            "Khối một phẩy năm mm.",
+            "Khối một trăm linh năm mm.",
+            "Khối 2 phẩy ba mm.",
+            "Khối không phẩy năm cm.",
+            "Khối âm năm mm.",
+            "Khối hai mươi mốt mm.",
+            "Khối một nghìn không trăm linh năm mm.",
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(postprocess(text)['text'], text)
+
+    def test_preserves_clinical_self_correction_and_flags_review(self):
+        for phrase in ['à không', 'ờ không', 'À không']:
+            text = f"Vú phải, {phrase}, vú trái có khối."
+            result = postprocess(text)
+            self.assertEqual(result['text'], text)
+            self.assertEqual(result['blocked_terms'], [])
+            self.assertTrue(result['flags'])
+
+    def test_centiliter_is_not_relabelled_as_milliliter(self):
+        self.assertEqual(postprocess("Thể tích 2 centilít.")['text'], "Thể tích 2 cl.")
+        self.assertEqual(postprocess("Thể tích 2 mililít.")['text'], "Thể tích 2 ml.")
+
+    def test_standalone_number_word_measurement_still_normalizes(self):
+        self.assertEqual(postprocess("Khối ba mm.")['text'], "Khối 3 mm.")
+
+    def test_uppercase_measurement_separator_normalizes(self):
+        self.assertEqual(postprocess("Khối 12 NHÂN 8 mm.")['text'], "Khối 12 × 8 mm.")
+
+    def test_unit_alias_does_not_replace_prefix_of_unknown_unit(self):
+        self.assertEqual(postprocess("Số đo 2 milimetre.")['text'], "Số đo 2 milimetre.")
 
     def test_empty_text(self):
         r = postprocess("")

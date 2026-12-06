@@ -54,4 +54,4 @@ Tính dung lượng UTF-8 của .js/.jsx/.mjs và .py, chuẩn hóa LF; gồm c�
 
 **Chưa đạt xấp xỉ 50/50.** Không thêm mã rỗng, nhân bản Python hoặc ép Linguist để đổi tỷ lệ. Muốn tăng vai trò Python thật cần các đợt tiếp theo: chuyển phân loại khoa/đối soát; chuyển đọc Excel/CSV; sau khi kiểm chứng mới chuyển snapshot và xuất báo cáo. Giữ frontend React cho bảng, lịch, biểu đồ và micro.
 
-Tái chạy: `node scripts/compare-python-revenue.mjs`. Cần Python trên PATH, môi trường speech đã cài hoặc biến VINMEC_PYTHON trỏ tới Python. Dữ liệu chi tiết đo ở docs/audit/python-migration-comparison.json. Không huấn luyện hoặc đổi model speech trong đợt này.
+Tái chạy: `node scripts/compare-python-revenue.mjs`. Cần Python trên PATH, môi trường speech đã cài hoặc biến CLINIC_PYTHON trỏ tới Python. Dữ liệu chi tiết đo ở docs/audit/python-migration-comparison.json. Không huấn luyện hoặc đổi model speech trong đợt này.

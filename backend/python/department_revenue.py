@@ -1,9 +1,9 @@
 """All departments, orthogonal revenue views; no double-counting across axes."""
 from copy import deepcopy
-from classification import revenue_scope, resolve_dept, normalize_dept, validate_config, ROUTES, BILLING_NAMES
+from classification import DEPARTMENT_LABELS, revenue_scope, resolve_dept, normalize_dept, validate_config, ROUTES, BILLING_NAMES
 from revenue_engine import applied_rate, billing_type, calculate, gross_amount, safe, scaled_quantity, SCALE, sum_quantity
-NAMES={'VU':'Khoa Vú','CDHA':'Chẩn đoán hình ảnh','KSKTQ':'Sức khỏe tổng quát','GPB':'Giải phẫu bệnh','XETNGHIEM':'Xét nghiệm','GAYME':'Gây mê hồi sức','UNGBUOU':'Ung bướu','NOI':'Nội khoa'}
-LABELS={'VU_INTERNAL':'Vú chỉ định · Vú thực hiện','VU_OUTBOUND':'Vú chỉ định · khoa khác thực hiện','VU_INBOUND':'Khoa khác chỉ định · Vú thực hiện','EXTERNAL_UNRELATED':'Khoa khác chỉ định · khoa khác thực hiện'}
+NAMES=DEPARTMENT_LABELS['labels']
+LABELS={'VU_INTERNAL':'Khoa Một chỉ định · Khoa Một thực hiện','VU_OUTBOUND':'Khoa Một chỉ định · khoa khác thực hiện','VU_INBOUND':'Khoa khác chỉ định · Khoa Một thực hiện','EXTERNAL_UNRELATED':'Khoa khác chỉ định · khoa khác thực hiện'}
 def _from_scaled(total):
     s=safe(total)
     return s//SCALE if s%SCALE==0 else s/SCALE

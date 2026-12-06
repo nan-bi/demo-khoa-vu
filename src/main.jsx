@@ -1,9 +1,13 @@
+import SupplementalServiceModal from './features/reports/components/SupplementalServiceModal.jsx';
+import {selectOverview} from './features/reports/domain/overviewState.mjs';
 import AllRevenuePanel from './features/reports/components/AllRevenuePanel.jsx';
 import StandardGiaoBanReport from './features/reports/components/StandardGiaoBanReport.jsx';
+import BriefingTablesDashboard from './features/reports/components/BriefingTablesDashboard.jsx';
+import useGiaoBanOps from './features/reports/components/useGiaoBanOps.mjs';
 import {commitImportState,removeUploadedFile} from './features/reports/ingestion/commitImport.mjs';
 import {buildImportStages,sourceIdOfRow,stageIdForImportedPreview} from './features/reports/ingestion/importStages.mjs';
 import {extendCatalog} from '../shared/domain/serviceCatalog.mjs';
-import SpeechDashboard from './features/speech/SpeechDashboard.jsx';
+import SpeechApp from './features/speech/SpeechApp.jsx';
 import {dashboardTheme} from './styles/theme.mjs';
 import RevenueAI from './features/reports/components/RevenueAI.jsx';
 import BackendGate from './features/backend/BackendGate.jsx';
@@ -12,12 +16,12 @@ import {pythonTask} from './features/backend/pythonClient.mjs';
 import React,{useState,useMemo,useEffect,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {ConfigProvider,Button,Table,Tag,Select,Input,Space,Alert,Drawer,Modal,Form,message,Tooltip,Empty,Tabs,Spin} from 'antd';
-import {DatabaseOutlined,AppstoreOutlined,CloudUploadOutlined,BarChartOutlined,FileTextOutlined,HistoryOutlined,SettingOutlined,ArrowRightOutlined,DownloadOutlined,ExperimentOutlined,CheckCircleOutlined,MenuOutlined,TeamOutlined,MedicineBoxOutlined,DollarOutlined,SearchOutlined,LockOutlined,DeleteOutlined} from '@ant-design/icons';
+import {AppstoreOutlined,CloudUploadOutlined,BarChartOutlined,FileTextOutlined,HistoryOutlined,SettingOutlined,DownloadOutlined,ExperimentOutlined,CheckCircleOutlined,MenuOutlined,TeamOutlined,MedicineBoxOutlined,DollarOutlined,SearchOutlined,LockOutlined,DeleteOutlined} from '@ant-design/icons';
 import baseCatalogData from '../shared/data/baseCatalog.json';
 import fixedSheetServicesData from '../shared/data/fixedSheetServices.json';
 import CALCULATION_MEMORY_SPEC from '../shared/data/serviceCalculationMemory.json';
 import {emptyWorkspace,initialDateRange} from '../shared/domain/operationalState.mjs';
-import {money,resolveDeptCode} from '../shared/domain/departmentConstants.mjs';
+import {money} from '../shared/domain/departmentConstants.mjs';
 import {REPORT_KEY,readReport,initializeReport,saveReport} from './features/reports/storage/reportStore.mjs';
 import {createBackupPayload,parseBackupPayload,applyBackupToWorkspace} from './features/reports/storage/workspaceBackup.mjs';
 import ReportImportPanel from './features/reports/components/ReportImportPanel.jsx';
@@ -25,6 +29,7 @@ import viVN from 'antd/locale/vi_VN';
 import './styles/global.css';
 import DateControls from './components/DateControls.jsx';
 import AccountMenu from './components/AccountMenu.jsx';
+import NotificationBell from './components/NotificationBell.jsx';
 import ReferenceTables from './features/reports/components/ReferenceTables.jsx';
 import DataWorkspace from './features/dataWorkspace/DataWorkspace.jsx';
 import {saveDataEdit} from './features/dataWorkspace/dataModel.mjs';
@@ -32,8 +37,6 @@ import CalculationStatus from './features/reports/components/CalculationStatus.j
 import ServiceCalculation from './features/reports/components/ServiceCalculation.jsx';
 import ServiceRevenue from './features/reports/components/ServiceRevenue.jsx';
 import CalculationBreakdown from './features/reports/components/CalculationBreakdown.jsx';
-import ServiceBarChart from './features/reports/components/ServiceBarChart.jsx';
-import {serviceGroupChartRows,serviceGroupLegend} from './features/reports/domain/serviceChartData.mjs';
 import {PendingRules,FinanceRoutes} from './features/reports/components/ReportScope.jsx';
 import {meetingPresentation} from './features/reports/export/meetingExport.mjs';
 import {templateWorkbook} from './features/reports/export/templateExport.mjs';
@@ -47,36 +50,17 @@ const KNOWN_TEMPLATE_CODES=new Set([...baseCatalog.map(c=>c.code),...(fixedSheet
 const KEY=REPORT_KEY;
 const blankReport=emptyWorkspace;
 const initial=()=>{try{return {state:readReport()||blankReport(),error:null}}catch(e){return {state:blankReport(),error:e.message}}};
-const pageDescriptions={
- overview:'Toàn bộ chỉ tiêu, biểu đồ cột doanh thu, dịch vụ thực hiện bởi Khoa Vú / khoa khác và kho dữ liệu tập trung tại một nơi.',
- detail:'Nhập dữ liệu, đối soát và theo dõi doanh thu cập nhật trong cùng một trang.',
- report:'Lập bản nháp, duyệt và xuất báo cáo theo kỳ đã chọn.',
- history:'Xem các thao tác đã ghi nhận trong kho làm việc.',
- rules:'Tra cứu danh mục dịch vụ và cấu hình quy tắc tính.',
- speech:'Ghi lời đọc, kiểm tra bản chép và lưu kết quả siêu âm.'
-};
 const pages=[['overview','Tổng quan',AppstoreOutlined],['detail','Chi tiết số liệu',BarChartOutlined],['report','Báo cáo giao ban',FileTextOutlined],['history','Lịch sử thao tác',HistoryOutlined],['rules','Quy tắc & danh mục',SettingOutlined],['speech','Đọc kết quả siêu âm',MedicineBoxOutlined]];
 const statusNames={draft:'Bản nháp',submitted:'Chờ duyệt',approved:'Đã duyệt'};
-const EMPTY_OVERVIEW={
- result:{valid:[],issues:[],duplicates:[]},
- identityWarnings:[],
- periodAgg:{table:[],completed:[],ordered:[],qty:0,gross:0,net:0,missing:0,patients:0,visits:0,late:0},
- stats:{table:[],completed:[],ordered:[],qty:0,gross:0,net:0,missing:0,patients:0,visits:0,late:0,revenueScope:'ORDERING_VU',scopeLabel:'Khoa Vú chỉ định · bao gồm khoa khác thực hiện',classification:{included:0,excluded:0,pending:0}},
- deptOverview:null,
- liveRevenue:{knownRevenue:0,missingRecords:0,lines:[],totals:[]},
- overviewAgg:{table:[],completed:[],ordered:[],qty:0,gross:0,net:0,missing:0,patients:0,visits:0,late:0},
- allLiveRevenue:{knownRevenue:0,missingRecords:0,lines:[],totals:[]},
- overviewPerfSummary:{all:{qty:0,gross:0,net:0,records:0},vu:{qty:0,gross:0,net:0,records:0},other:{qty:0,gross:0,net:0,records:0}},
- perfSummaries:null,
- financeRoutes:[],
- calculationStatus:null,
- scopedValidOrderIds:[]
-};
+
 
 function App(){
+ const [giaoBanOps,updateGiaoBanOps]=useGiaoBanOps();
  const speechFrame=useRef(null);
+ const [speechInitialPage,setSpeechInitialPage]=useState('record'),[notificationContext,setNotificationContext]=useState(null);
  const [boot]=useState(initial),[reportReady,setReportReady]=useState(false),[reportError,setReportError]=useState(boot.error);
  const [state,setState]=useState(boot.state),[page,setPage]=useState('overview'),[role]=useState(backendRole),[search,setSearch]=useState(''),[group,setGroup]=useState('all'),[trace,setTrace]=useState(null),[editing,setEditing]=useState(null),[form]=Form.useForm(),[dateRange,setDateRange]=useState(()=>initialDateRange(boot.state.rows?.length?boot.state.rows:(boot.state.deptSummary?.rows||[])));
+ const currentPage=useRef(page);currentPage.current=page;
  const [activeServiceFileKey,setActiveServiceFileKey]=useState(null);
  const [activeDeptFileKey,setActiveDeptFileKey]=useState(null);
  const streams=useMemo(()=>partitionWorkspaceStreams(state,{activeServiceFileKey,activeDeptFileKey}),[state,activeServiceFileKey,activeDeptFileKey]);
@@ -101,34 +85,35 @@ function App(){
  const catalog=useMemo(()=>extendCatalog(baseCatalog,state.serviceCalculation),[state.serviceCalculation]);
  const [mobileMenu,setMobileMenu]=useState(false);
  const [detailTab,setDetailTab]=useState('calculation'),[importOpen,setImportOpen]=useState(false);
- const [overviewPerfFilter,setOverviewPerfFilter]=useState('ALL');
  const [calculationRefresh,setCalculationRefresh]=useState(0);
  const [memorizedServices,setMemorizedServices]=useState([]);
  const backupInput=useRef(null);
 
- function exportBackup(){try{const payload=createBackupPayload(state),url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`KHOAVU_BACKUP_${new Date().toISOString().slice(0,10)}.khoavu.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);const p2Rows=state.deptSummary?.rows?.length||0;message.success(`Đã xuất bản sao lưu toàn bộ (Phần 1: ${state.rows.length} dòng · Phần 2: ${p2Rows} dòng).`);}catch(e){message.error(e.message);}}
+ function exportBackup(){try{const payload=createBackupPayload(state),url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`KHOAVU_BACKUP_${new Date().toISOString().slice(0,10)}.clinic.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);const p2Rows=state.deptSummary?.rows?.length||0;message.success(`Đã xuất bản sao lưu toàn bộ (Phần 1: ${state.rows.length} dòng · Phần 2: ${p2Rows} dòng).`);}catch(e){message.error(e.message);}}
  async function importBackup(e){const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const parsed=parseBackupPayload(await file.text());const saved=await write(s=>applyBackupToWorkspace(s,parsed.workspace),`Khôi phục kho dữ liệu từ bản sao lưu (Phần 1: ${parsed.workspace.rows.length} dòng · Phần 2: ${parsed.workspace.deptSummary?.rows?.length||0} dòng).`);if(saved){setActiveServiceFileKey(null);setActiveDeptFileKey(null);const p=partitionWorkspaceStreams(parsed.workspace);if(p.serviceStages[0]){setActiveStream(STREAM_SERVICE_DETAIL);selectStage(p.serviceStages[0].id,p.serviceStages);}else if(p.deptKpiRecords.length){setActiveStream(STREAM_DEPT_SUMMARY);const last=p.deptKpiRecords.at(-1);setDateRange([last.from,last.to]);}message.success(`Đã khôi phục kho dữ liệu 2 phân vùng riêng biệt; sẵn sàng dùng ngay.`);}}catch(err){message.error(err.message);}}
  async function refreshCalculations(){const next=isBackend()?await loadWorkspace():readReport();if(!next)throw Error('Không đọc được kho dữ liệu.');setState(next);setCalculationRefresh(n=>n+1);}
  useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[page]);
  const showDate=['overview','detail','report'].includes(page);
 
- const [templateBusy,setTemplateBusy]=useState(false),[dataEditRequest,setDataEditRequest]=useState(null);
+ const [templateBusy,setTemplateBusy]=useState(false),[dataEditRequest,setDataEditRequest]=useState(null),[supplementContext,setSupplementContext]=useState(null);
  const [monthSheetSelections,setMonthSheetSelections]=useState({});
  const week=dateRange[0];
  const end=useMemo(()=>{let d=new Date(dateRange[1]+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)},[dateRange]);
  const sheetScope=useMemo(()=>activeStream===STREAM_SERVICE_DETAIL?resolveEffectiveSheetScope({fileRows:streams.serviceRows,stages:streams.serviceStages,activeStageId,dateRange,monthSelections:monthSheetSelections,baseCodeSet:KNOWN_TEMPLATE_CODES}):null,[activeStream,streams.serviceRows,streams.serviceStages,activeStageId,dateRange,monthSheetSelections]);
  const stageRows=useMemo(()=>activeStream===STREAM_DEPT_SUMMARY?streams.deptSummaryRows:(sheetScope?sheetScope.scopedRows:streams.serviceRows),[activeStream,streams,sheetScope]);
  const activeSourceSet=useMemo(()=>stageRows.length?new Set(stageRows.map(sourceIdOfRow)):null,[stageRows]);
+ const weeklyComparisonRows=useMemo(()=>{const excluded=new Set(state.excluded.map(index=>state.rows[index]));return streams.serviceRows.filter(row=>!excluded.has(row));},[streams.serviceRows,state.rows,state.excluded]);
 
  const overviewKey=useMemo(()=>JSON.stringify({
   rows:stageRows,
   config:state.serviceCalculation||{},
   from:week,
   toExclusive:end,
-  perfFilter:overviewPerfFilter,
+  perfFilter:'ALL',
+  briefingScope:{fileKey:streams.chosenServiceFile?.key,sheets:sheetScope?.activeSheetNames||[]},
   stateSummary:{rows:stageRows,excluded:state.excluded,imports:state.imports,serviceCalculation:state.serviceCalculation||{}},
   refresh:calculationRefresh
- }),[stageRows,state.serviceCalculation,state.excluded,state.imports,week,end,overviewPerfFilter,calculationRefresh]);
+ }),[stageRows,state.serviceCalculation,state.excluded,state.imports,week,end,calculationRefresh,streams.chosenServiceFile?.key,sheetScope]);
 
  const [overviewState,setOverviewState]=useState(null);
  const [overviewError,setOverviewError]=useState('');
@@ -150,8 +135,9 @@ function App(){
   return ()=>{active=false;};
  },[reportReady,page,state.rows,state.serviceCalculation,calculationRefresh]);
 
- const overview=(overviewState?.key===overviewKey?overviewState.value:overviewState?.value)||EMPTY_OVERVIEW;
- const overviewPending=reportReady&&overviewState?.key!==overviewKey&&!overviewError;
+ const overview=selectOverview(overviewState,overviewKey);
+ const overviewReady=reportReady&&overviewState?.key===overviewKey&&!overviewError;
+ const overviewPending=reportReady&&!overviewReady&&!overviewError;
  const result=overview.result;
  const identityWarnings=overview.identityWarnings;
  const periodAgg=overview.periodAgg;
@@ -159,11 +145,7 @@ function App(){
  const stats=overview.stats;
  const deptOverview=overview.deptOverview;
  const liveRevenue=overview.liveRevenue;
- const overviewAgg=overview.overviewAgg;
- const allLiveRevenue=overview.allLiveRevenue;
  const overviewPerfSummary=overview.overviewPerfSummary;
- const performingRows=filter=>periodAgg.completed.filter(row=>filter==='ALL'||(filter==='PERFORMING_VU'?resolveDeptCode(row.performing_dept)==='VU':resolveDeptCode(row.performing_dept)!=='VU'));
- const openPerformingCalculation=(filter,title)=>{setOverviewPerfFilter(filter);setTrace({name:`Cách tính · ${title}`,rows:performingRows(filter)});};
 
  useEffect(()=>{
   if(boot.error)return;
@@ -191,10 +173,36 @@ function App(){
   }catch(e){message.error(e.message);return false;}
  }
 
- const mayLeave=async()=>{if(page!=='speech')return true;const ok=await speechFrame.current?.canLeave();if(!ok)message.warning('Hãy dừng ghi âm, chờ lưu nháp hoặc lưu xác nhận kết quả trước khi chuyển trang.');return !!ok;};
- const go=async p=>{const target=p==='data'?'overview':['import','reconcile','classification'].includes(p)?'detail':p;const tab=['reconcile','classification'].includes(p)?'reconcile':'calculation';if(target!==page&&!await mayLeave())return;setMobileMenu(false);if(p==='import')setImportOpen(true);else if(target==='detail')setDetailTab(tab);if(target===page)return;setPage(target);setSearch('');setGroup('all')};
+ const mayLeave=async()=>{if(currentPage.current!=='speech')return true;const ok=await speechFrame.current?.canLeave();if(!ok)message.warning('Hãy dừng ghi âm, chờ lưu nháp hoặc lưu xác nhận kết quả trước khi chuyển trang.');return !!ok;};
+ const go=async(p,speechView='record')=>{const target=p==='data'?'overview':['import','reconcile','classification'].includes(p)?'detail':p;const tab=['reconcile','classification'].includes(p)?'reconcile':'calculation';if(target!==currentPage.current&&!await mayLeave())return false;setMobileMenu(false);setNotificationContext(null);if(p==='import')setImportOpen(true);else if(target==='detail')setDetailTab(tab);if(target===currentPage.current)return true;if(target==='speech')setSpeechInitialPage(speechView);setPage(target);setSearch('');setGroup('all');return true;};
+ const openUpdate=async(item,destination)=>{
+  if(destination.page){
+   if(!await mayLeave())return false;
+   const current=await loadWorkspace();
+   if(destination.page==='speech'&&currentPage.current==='speech'){
+    if(!await speechFrame.current?.openResults())return false;
+   }else if(!await go(destination.page,destination.speechPage))return false;
+   setState(current);
+  }
+  setNotificationContext({title:item.title,createdAt:item.createdAt,description:destination.description});
+  window.scrollTo({top:0,behavior:'instant'});return true;
+ };
  const frozen=!!state.report; const duplicateCount=result.duplicates.length+(state.skippedDuplicates||0);
  const canEdit=role==='Nhập / đối soát'&&reportReady&&!reportError;
+ const [openingEditing,setOpeningEditing]=useState(false);
+ async function resumeEditing(){
+  if(openingEditing||!canEdit)return;
+  setOpeningEditing(true);
+  const saved=await write(s=>{
+   if(!s.report)throw Error('Dữ liệu đã được mở lại. Hãy tải lại trang.');
+   s.archivedReports??=[];
+   s.archivedReports.push(s.report);
+   s.report=null;
+   return s;
+  },'Lưu nguyên báo cáo hiện tại vào lịch sử và mở lại nhập liệu.','resume-editing');
+  setOpeningEditing(false);
+  if(saved)message.success('Đã mở nhập liệu. Báo cáo trước được giữ trong Lịch sử thao tác.');
+ }
  const canReview=role==='Người duyệt'||(isBackend()&&backendUser()?.role==='admin');
  const navigation=<nav aria-label="Điều hướng Khoa Vú">{pages.map(([id,name,Icon])=><button type="button" key={id} className={'navbutton '+(page===id?'active':'')} aria-current={page===id?'page':undefined} onClick={()=>go(id)}><Icon aria-hidden="true"/><span>{name}</span>{id==='detail'&&result.issues.length>0&&<Tag color="gold">{result.issues.length}</Tag>}</button>)}</nav>;
 
@@ -275,7 +283,20 @@ function App(){
    }
   });
  }
+ const canAddService=isBackend()&&canEdit&&!frozen&&overviewReady&&sheetScope?.mode==='week'&&activeSourceSet?.size===1&&calculationRows.length>0;
+ function openSupplement(){
+  if(!canAddService)return;
+  const row=calculationRows[0];
+  setSupplementContext({id:crypto.randomUUID(),revision:state.revision,key:overviewKey,from:dateRange[0],to:dateRange[1],source:{file:row.source_file,sheet:row.source_sheet||'',hash:row.source_file_hash||''}});
+ }
+ async function saveSupplement(entry){
+  if(!canAddService||supplementContext.key!==overviewKey||supplementContext.revision!==state.revision)throw Error('Kỳ hoặc dữ liệu đã thay đổi. Đóng phần bổ sung và mở lại trước khi lưu.');
+  const saved=await write(s=>{s.rows.push({supplemental_entry:entry});return s;},'Bổ sung dịch vụ '+entry.code,'append-supplemental-service');
+  if(saved)message.success('Đã bổ sung dịch vụ và cập nhật số liệu tuần.');
+  return saved;
+ }
  async function snapshot(){
+  if(!overviewReady)return message.warning(overviewError||'Đang tính số liệu cho kỳ đang chọn. Vui lòng chờ trước khi chốt.');
   if(sheetScope?.unresolvedOverlaps)return message.warning('Tháng đang chọn có nhiều sheet rơi vào cùng 1 tuần. Hãy chọn sheet chuẩn trên thanh Sheet tuần trước khi chốt.');
   if(stats.classification.pending)return message.warning('Còn dòng chưa xác định khoa trong kỳ. Xác nhận tại mục Đối soát quy tắc khoa hoặc loại dòng kèm lý do trước khi chốt.');
   if(result.issues.length)return message.warning('Cần xử lý hết lỗi chặn trước khi chốt dữ liệu.');
@@ -292,12 +313,11 @@ function App(){
  function narrative(){const r=state.report;if(!r)return;const m=r.stats;write(s=>{s.report.narrative=`Trong kỳ ${r.week} đến trước ${r.end}, bộ dữ liệu ghi nhận ${m.qty} đơn vị dịch vụ hoàn thành, giá trị trước giảm ${money(m.gross)} VND. Giá trị sau giảm đã xác định là ${money(m.net)} VND${m.missing?`, còn ${m.missing} dòng chưa đủ dữ liệu giảm giá hoặc phân bổ gói`:''}. Có ${m.late} dòng hoàn thành đến sau mốc chốt. Số liệu tính từ các bản ghi đã đối soát, theo ngày hoàn thành tại Asia/Ho_Chi_Minh.`;return s},`Tạo nhận xét theo mẫu xác định cho ${r.id}; không gọi API AI.`);}
 
  const filtered=stats.table.filter(r=>(group==='all'||r.group===group)&&(!search||(r.name+' '+r.code).toLowerCase().includes(search.toLowerCase())));
- const allPeriodServices=useMemo(()=>overviewAgg.table.filter(r=>(!search||(r.name+' '+r.code).toLowerCase().includes(search.toLowerCase()))).sort((a,b)=>b.gross-a.gross||b.qty-a.qty),[overviewAgg.table,search]);
  const serviceCols=[{title:'Mã dịch vụ',dataIndex:'code',width:125,render:x=><span className="mono">{x}</span>},{title:'Dịch vụ',dataIndex:'name',width:260,render:(x,r)=><><Button type="link" className="text-action" onClick={()=>setTrace(r)}>{x}</Button><div className="subtle" style={{fontSize:10}}>{r.group}{r.dept?` · ${r.dept}`:''}</div></>},{title:'Số lượng thực hiện',dataIndex:'qty',align:'right',width:120,render:money},{title:'Doanh thu trước giảm · VND',dataIndex:'gross',align:'right',width:170,render:money},{title:'Doanh thu sau giảm · VND',dataIndex:'net',align:'right',width:170,render:money},{title:'Trạng thái',width:125,render:(_,r)=>r.missing?<Tag color="gold">Thiếu {r.missing} dòng</Tag>:<span className="subtle">{r.qty?'Đầy đủ':'Không phát sinh'}</span>}];
  const rangeLabel=dateRange[0]===dateRange[1]?week.split('-').reverse().join('/'):`${week.split('-').reverse().join('/')} – ${dateRange[1].split('-').reverse().join('/')}`;
  const report=state.report;
 
- return <ConfigProvider locale={viVN} theme={dashboardTheme}><a className="skip-link" href="#page-content">Đến nội dung chính</a><div className="shell"><aside className="sidebar"><div className="brand"><div className="brandmark">✚</div><div><strong>vinmec<span style={{color:'#b39960'}}>.</span></strong><small>Dashboard Khoa Vú</small></div></div><div className="navlabel">KHÔNG GIAN KHOA VÚ</div>{navigation}<div className="sidefoot"><ExperimentOutlined style={{color:'#74445b'}}/><strong>Dashboard nội bộ</strong>Theo dõi dữ liệu và báo cáo.<br/>Lưu tập trung trên máy chủ nội bộ (Python local).<br/><Button type="link" className="text-action" onClick={()=>Modal.info({title:'Hướng dẫn sử dụng',content:<ol><li>Chọn ngày hoặc khoảng ngày trên lịch.</li><li>Xem toàn bộ biểu đồ cột doanh thu, phân bổ dịch vụ theo khoa và bảng kho dữ liệu ngay tại trang Tổng quan.</li><li>Chọn Nhập dữ liệu để nạp thêm file/thư mục Excel hoặc sao lưu/khôi phục file .khoavu.json.</li><li>Vào Chi tiết số liệu để bóc tách gói combo, cấu hình giá hoặc đối soát.</li><li>Vào Báo cáo giao ban để chốt snapshot, duyệt và xuất Excel/PowerPoint.</li></ol>})}>Hướng dẫn thao tác ↗</Button></div></aside><main className="main"><header className="topbar"><div className="topbar-location"><Button className="mobile-menu-button" aria-label="Mở menu điều hướng" icon={<MenuOutlined/>} onClick={()=>setMobileMenu(true)}/><div className="breadcrumb">Khoa Vú <span>/</span> <b>{pages.find(p=>p[0]===page)?.[1]}</b></div></div><div className="topbar-actions">{showDate&&<div className="stream-switch" role="group" aria-label="Chọn phần dữ liệu"><Button size="small" type={activeStream===STREAM_SERVICE_DETAIL?'primary':'default'} aria-pressed={activeStream===STREAM_SERVICE_DETAIL} onClick={()=>switchStream(STREAM_SERVICE_DETAIL)}>Phần 1 · Chi tiết dịch vụ</Button><Button size="small" type={activeStream===STREAM_DEPT_SUMMARY?'primary':'default'} aria-pressed={activeStream===STREAM_DEPT_SUMMARY} onClick={()=>switchStream(STREAM_DEPT_SUMMARY)}>Phần 2 · Quản trị khoa</Button></div>}<div className="profile"><AccountMenu username={backendUser()?.username||'Khoa Vú'} canLogout={isBackend()} onLogout={async()=>{if(await mayLeave())await logout();}}/></div></div></header><div className="content" id="page-content" tabIndex={-1}>{reportError&&<Alert type="error" message="Đã khóa ghi báo cáo để bảo toàn dữ liệu" description={reportError}/>}{overviewError&&<Alert type="error" message="Chưa tính được số liệu Python" description={overviewError} action={<Button size="small" onClick={()=>setCalculationRefresh(n=>n+1)}>Thử lại</Button>} style={{marginBottom:16}}/>}<div className="heading"><div><div className="eyebrow">{page==='speech'?'GHI KẾT QUẢ / KHOA VÚ':'BÁO CÁO VẬN HÀNH / KHOA VÚ'}</div><h1>{pages.find(p=>p[0]===page)?.[1]}</h1><div className="subtle">{pageDescriptions[page]}</div></div>{showDate&&<DateControls range={page==='report'&&state.report?[state.report.week,new Date(new Date(state.report.end+'T00:00:00Z').getTime()-86400000).toISOString().slice(0,10)]:dateRange} onChange={setDateRange} disabled={page==='report'&&!!state.report}/>}</div>
+ return <ConfigProvider locale={viVN} theme={dashboardTheme}><a className="skip-link" href="#page-content">Đến nội dung chính</a><div className="shell"><aside className="sidebar"><div className="brand"><div className="brandmark">✚</div><div><strong>clinic<span style={{color:'#b39960'}}>.</span></strong><small>Dashboard Khoa Vú</small></div></div><div className="navlabel">KHÔNG GIAN KHOA VÚ</div>{navigation}<div className="sidefoot"><ExperimentOutlined style={{color:'#74445b'}}/><strong>Dashboard nội bộ</strong>Theo dõi dữ liệu và báo cáo.<br/>Lưu tập trung trên máy chủ nội bộ (Python local).<br/><Button type="link" className="text-action" onClick={()=>Modal.info({title:'Hướng dẫn sử dụng',content:<ol><li>Chọn ngày hoặc khoảng ngày trên lịch.</li><li>Xem toàn bộ biểu đồ cột doanh thu, phân bổ dịch vụ theo khoa và bảng kho dữ liệu ngay tại trang Tổng quan.</li><li>Chọn Nhập dữ liệu để nạp thêm file/thư mục Excel hoặc sao lưu/khôi phục file .clinic.json.</li><li>Vào Chi tiết số liệu để bóc tách gói combo, cấu hình giá hoặc đối soát.</li><li>Vào Báo cáo giao ban để chốt snapshot, duyệt và xuất Excel/PowerPoint.</li></ol>})}>Hướng dẫn thao tác ↗</Button></div></aside><main className="main"><header className="topbar"><div className="topbar-location"><Button className="mobile-menu-button" aria-label="Mở menu điều hướng" icon={<MenuOutlined/>} onClick={()=>setMobileMenu(true)}/><div className="breadcrumb">Khoa Vú <span>/</span> <b>{pages.find(p=>p[0]===page)?.[1]}</b></div></div><div className="topbar-actions">{showDate&&<div className="stream-switch" role="group" aria-label="Chọn phần dữ liệu"><Button size="small" type={activeStream===STREAM_SERVICE_DETAIL?'primary':'default'} aria-pressed={activeStream===STREAM_SERVICE_DETAIL} onClick={()=>switchStream(STREAM_SERVICE_DETAIL)}>Phần 1 · Chi tiết dịch vụ</Button><Button size="small" type={activeStream===STREAM_DEPT_SUMMARY?'primary':'default'} aria-pressed={activeStream===STREAM_DEPT_SUMMARY} onClick={()=>switchStream(STREAM_DEPT_SUMMARY)}>Phần 2 · Quản trị khoa</Button></div>}{isBackend()&&<NotificationBell onOpen={openUpdate}/>}<div className="profile"><AccountMenu username={backendUser()?.username||'Khoa Vú'} canLogout={isBackend()} onLogout={async()=>{if(await mayLeave())await logout();}}/></div></div></header><div className="content" id="page-content" tabIndex={-1}>{notificationContext&&<section id="notification-update" tabIndex={-1} aria-label="Cập nhật từ thông báo" style={{marginBottom:16}}><Alert type="info" closable onClose={()=>setNotificationContext(null)} message={<><strong>{notificationContext.title}</strong> · <time dateTime={notificationContext.createdAt}>{new Date(notificationContext.createdAt).toLocaleString('vi-VN')}</time></>} description={notificationContext.description}/></section>}{reportError&&<Alert type="error" message="Đã khóa ghi báo cáo để bảo toàn dữ liệu" description={reportError}/>}{overviewError&&<Alert type="error" message="Chưa tính được số liệu Python" description={overviewError} action={<Button size="small" onClick={()=>setCalculationRefresh(n=>n+1)}>Thử lại</Button>} style={{marginBottom:16}}/>}<div className="heading"><div><div className="eyebrow">{page==='speech'?'GHI KẾT QUẢ / KHOA VÚ':'BÁO CÁO VẬN HÀNH / KHOA VÚ'}</div><h1>{pages.find(p=>p[0]===page)?.[1]}</h1></div>{showDate&&<DateControls range={page==='report'&&state.report?[state.report.week,new Date(new Date(state.report.end+'T00:00:00Z').getTime()-86400000).toISOString().slice(0,10)]:dateRange} onChange={setDateRange} disabled={page==='report'&&!!state.report}/>}{canEdit&&frozen&&<Button type="primary" loading={openingEditing} onClick={resumeEditing}>Mở lại nhập liệu</Button>}</div>
  {['overview','detail','report'].includes(page)&&(()=>{
   const activeFileGroups=activeStream===STREAM_DEPT_SUMMARY?streams.deptFileGroups:streams.serviceFileGroups;
   const activeFileGroup=activeStream===STREAM_DEPT_SUMMARY?streams.chosenDeptFile:streams.chosenServiceFile;
@@ -347,17 +367,19 @@ function App(){
  })()}
  {['overview','report'].includes(page)&&activeStream===STREAM_SERVICE_DETAIL&&<div className="workflow">{[['import','Nhập dữ liệu','Excel / CSV / Sao lưu'],['detail','Chi tiết & Bóc tách','Combo · Giá · Đối soát'],['rules','Quy tắc & Danh mục',`${catalog.length} dịch vụ`],['report','Báo cáo giao ban',report?statusNames[report.status]:'Chốt & Xuất file']].map(([p,l,s],i)=><button type="button" className="step" key={i} onClick={()=>go(p)}><span className="stepnum">{i+1}</span><span>{l}<small>{s}</small></span></button>)}</div>}
  <div className={'page-body page-'+page}>
- {page==='detail'&&activeStream===STREAM_SERVICE_DETAIL&&<><section className="panel detail-live-summary" aria-label="Số liệu cập nhật theo kỳ" aria-live="polite"><div className="panel-head"><div><h2>Số liệu & doanh thu trong kỳ</h2><div className="subtle">{rangeLabel} · Tự cập nhật sau khi lưu nhập liệu, đối soát hoặc thay đổi giá/gói.</div></div><Button type="primary" size="small" icon={<CloudUploadOutlined/>} onClick={()=>go('import')}>Nhập dữ liệu</Button></div><div className="dw-metrics"><div><span>Dịch vụ hoàn thành hợp lệ</span><b>{money(stats.qty)}</b></div><div><span>Doanh thu Khoa Vú · VND</span><b>{liveRevenue.error?'Chưa tính được':money(liveRevenue.knownRevenue)}</b></div><div><span>Dòng lỗi cần đối soát · toàn nguồn</span><b>{money(result.issues.length)}</b></div><div><span>Dòng chờ xác nhận khoa · trong kỳ</span><b>{money(stats.classification.pending)}</b></div></div></section><details className="panel disclosure-panel"><summary>Kiểm tra nguồn & cập nhật số liệu</summary><CalculationStatus state={state} checked={result} stats={stats} statusData={overview.calculationStatus} page={page} onGo={go} onUseRange={setDateRange} onRefresh={refreshCalculations}/></details></>}
- {page==='detail'&&activeStream===STREAM_SERVICE_DETAIL&&<Tabs className="detail-tabs" activeKey={detailTab} onChange={setDetailTab} items={[
+ {showDate&&activeStream===STREAM_SERVICE_DETAIL&&overviewPending&&<div role="status" className="panel"><Spin/> Đang tính số liệu cho kỳ đang chọn…</div>}
+ {['overview','detail'].includes(page)&&activeStream===STREAM_SERVICE_DETAIL&&overviewReady&&<BriefingTablesDashboard onAddService={canAddService?openSupplement:undefined} rows={calculationRows} periodAgg={periodAgg} rangeLabel={rangeLabel} ops={giaoBanOps} updateOps={updateGiaoBanOps} sourceInputs={overview.briefingInputs} sourceKey={JSON.stringify([streams.chosenServiceFile?.key,activeStageId])}/>}
+ {page==='detail'&&activeStream===STREAM_SERVICE_DETAIL&&overviewReady&&<><section className="panel detail-live-summary" aria-label="Số liệu cập nhật theo kỳ" aria-live="polite"><div className="panel-head"><div><h2>Số liệu & doanh thu trong kỳ</h2><div className="subtle">{rangeLabel} · Tự cập nhật sau khi lưu nhập liệu, đối soát hoặc thay đổi giá/gói.</div></div><Button type="primary" size="small" icon={<CloudUploadOutlined/>} onClick={()=>go('import')}>Nhập dữ liệu</Button></div><div className="dw-metrics"><div><span>Dịch vụ hoàn thành hợp lệ</span><b>{money(stats.qty)}</b></div><div><span>Doanh thu Khoa Vú · VND</span><b>{liveRevenue.error?'Chưa tính được':money(liveRevenue.knownRevenue)}</b></div><div><span>Dòng lỗi cần đối soát · toàn nguồn</span><b>{money(result.issues.length)}</b></div><div><span>Dòng chờ xác nhận khoa · trong kỳ</span><b>{money(stats.classification.pending)}</b></div></div></section><details className="panel disclosure-panel"><summary>Kiểm tra nguồn & cập nhật số liệu</summary><CalculationStatus state={state} checked={result} stats={stats} statusData={overview.calculationStatus} page={page} onGo={go} onUseRange={setDateRange} onRefresh={refreshCalculations}/></details></>}
+ {page==='detail'&&activeStream===STREAM_SERVICE_DETAIL&&overviewReady&&<Tabs className="detail-tabs" activeKey={detailTab} onChange={setDetailTab} items={[
   {key:'calculation',label:'Tính toán & doanh thu',children:<><ServiceCalculation refreshVersion={calculationRefresh} completed={calculationRows} allRows={result.valid} catalog={catalog} config={state.serviceCalculation} history={state.calculationHistory} onEditRow={row=>{setDataEditRequest({id:row.order_id,time:Date.now()});setPage('overview')}} canEdit={canEdit&&!state.report} onSave={(config,reason)=>saveCalculationConfigViaPython(config,reason,'Đổi quy tắc bóc tách dịch vụ: '+reason)}/><FinanceRoutes config={state.serviceCalculation} rows={stats.completed} routes={overview.financeRoutes} onTrace={setTrace}/></>},
   {key:'reconcile',label:<span>Đối soát dữ liệu {result.issues.length>0&&<Tag color="gold">{result.issues.length}</Tag>}</span>,children:<div className="detail-reconciliation"><details className="panel disclosure-panel" open={stats.classification.pending>0||identityWarnings.length>0||undefined}><summary>Định danh, ghi chú & phân loại AI{stats.classification.pending>0&&<Tag color="gold">{stats.classification.pending} dòng chờ trong kỳ</Tag>}</summary><RevenueAI sourceRows={stageRows} catalog={catalog} blockedCount={result.issues.length} rows={result.valid} config={state.serviceCalculation} canEdit={canEdit&&!frozen} onSave={(config,reason)=>saveCalculationConfigViaPython(config,reason,'Xác nhận nhãn AI doanh thu: '+reason)}/></details><div className="panel" style={{marginTop:20}}><div className="panel-head"><h2>Ngoại lệ cần xác nhận ({result.issues.length})</h2><Tag>{duplicateCount} dòng trùng đã bỏ</Tag></div><Table rowKey="key" scroll={{x:850}} columns={[{title:'Dòng / nguồn',render:(_,r)=><><span className="mono">Dòng {r.row.source_row}</span><div className="subtle">{r.row.source_file} · dòng {r.row.source_row}</div></>},{title:'Nội dung',render:(_,r)=>r.reasons.map(x=><div key={x}><Tag color="red">{x}</Tag></div>)},{title:'Thao tác',width:230,render:(_,r)=><Space><Button size="small" disabled={!canEdit||frozen} onClick={()=>{setEditing(r);form.resetFields()}}>Xem & xử lý</Button></Space>}]} dataSource={result.issues} locale={{emptyText:<Empty description="Không có lỗi chặn."/>}} pagination={{pageSize:8}}/></div><section className="panel" style={{marginTop:20}}><div className="panel-head"><h2>Dữ liệu thiếu giảm giá trong kỳ ({stats.missing})</h2></div><Table rowKey="order_id" dataSource={stats.completed.filter(r=>r.completed_net_vnd==null)} locale={{emptyText:<Empty description="Không có dòng thiếu giá trị sau giảm trong kỳ."/>}} columns={[{title:'Nguồn',render:(_,r)=>`${r.source_file} · dòng ${r.source_row}`},{title:'Dịch vụ',dataIndex:'service_name'},{title:'Trạng thái',render:()=> <Tag color="gold">Chưa biết giảm giá / phân bổ</Tag>},{title:'Xử lý',render:()=> 'Giữ trống phần sau giảm; ghi nhận trong báo cáo'}]} pagination={{pageSize:6}} scroll={{x:750}}/><div className="toolbar" style={{marginTop:24,marginBottom:0}}><div className="subtle">Chốt sẽ cố định số liệu cho đúng phiên bản báo cáo.</div><Button type="primary" disabled={!canEdit||result.issues.length>0||stats.classification.pending>0||frozen} onClick={snapshot} icon={<LockOutlined/>}>Chốt dữ liệu & tạo bản nháp</Button></div></section></div>},
   {key:'source',label:'Bảng dịch vụ & nguồn',children:<section className="panel"><div className="toolbar"><Space wrap><Input aria-label="Tìm dịch vụ" prefix={<SearchOutlined/>} placeholder="Tìm tên hoặc mã dịch vụ" value={search} onChange={e=>setSearch(e.target.value)} style={{width:260}}/><Select aria-label="Nhóm dịch vụ" style={{width:215}} value={group} onChange={setGroup} options={[{value:'all',label:'Tất cả nhóm dịch vụ'},...Array.from(new Set(catalog.map(r=>r.group))).map(value=>({value,label:value}))]}/></Space><Button icon={<DownloadOutlined/>} loading={templateBusy} onClick={()=>exportTemplate(false)}>Xuất chi tiết theo mẫu Excel</Button></div><Table rowKey="code" columns={serviceCols} dataSource={filtered} pagination={{pageSize:10,showSizeChanger:true,showTotal:n=>`${n} dịch vụ`}} scroll={{x:1000}} summary={()=> <Table.Summary.Row><Table.Summary.Cell index={0} colSpan={2}><b>Tổng theo bộ lọc</b></Table.Summary.Cell><Table.Summary.Cell index={2} align="right"><b>{money(filtered.reduce((s,r)=>s+r.qty,0))}</b></Table.Summary.Cell><Table.Summary.Cell index={3} align="right"><b>{money(filtered.reduce((s,r)=>s+r.gross,0))}</b></Table.Summary.Cell><Table.Summary.Cell index={4} align="right"><b>{money(filtered.reduce((s,r)=>s+r.net,0))}</b></Table.Summary.Cell><Table.Summary.Cell index={5}>VND</Table.Summary.Cell></Table.Summary.Row>}/></section>}
  ]}/>}
 
- {page==='speech'&&<SpeechDashboard ref={speechFrame}/>}
+ {page==='speech'&&<SpeechApp embedded ref={speechFrame} initialPage={speechInitialPage}/>}
 
  {['overview','detail'].includes(page)&&activeStream===STREAM_DEPT_SUMMARY&&<DeptGrowthDashboard catalog={catalog} records={streams.deptKpiRecords} dateRange={dateRange} onSelectPeriod={setDateRange} onUpload={()=>go('import')} sourceRows={streams.deptSummaryRows} referenceTables={(state.deptSummary?.imports||[]).filter(file=>!streams.chosenDeptFile||(file.hash||file.file||file.name)===streams.chosenDeptFile.key).flatMap(file=>file.referenceTables||[])}/>}
- {page==='overview'&&activeStream===STREAM_SERVICE_DETAIL&&<Spin spinning={overviewPending} tip="Đang đồng bộ số liệu Python…">
+ {page==='overview'&&activeStream===STREAM_SERVICE_DETAIL&&overviewReady&&<>
   <div className="metrics">
    {[
     [MedicineBoxOutlined,'Tổng dịch vụ đã làm (Toàn nguồn)',money(periodAgg.qty),'đơn vị',`Khoa Vú chỉ định: ${money(stats.qty)} đơn vị · ${money(periodAgg.visits)} lượt khám`],
@@ -367,81 +389,11 @@ function App(){
    ].map(([Icon,label,value,unit,note],i)=><button type="button" className="metric" key={label} onClick={()=>{if(i<3)setTrace({name:label,rows:periodAgg.completed});else go('import');}}><div className="metric-top">{label}<Icon className="metric-icon"/></div><div className="metric-value">{value}<span>{unit}</span></div><div className="metric-note">{note}</div></button>)}
   </div>
 
-  <section className="panel" style={{marginTop:16}}>
-   <div className="panel-head">
-    <div>
-     <h2>Phân bổ doanh thu & dịch vụ: Khoa Vú và các Khoa khác ({rangeLabel})</h2>
-
-    </div>
-    <Space wrap>
-     <Button icon={<CloudUploadOutlined/>} type="primary" onClick={()=>go('import')}>Nhập file Excel / CSV</Button>
-     <Button icon={<DownloadOutlined/>} onClick={exportBackup}>Sao lưu (.khoavu.json)</Button>
-     <Button icon={<CloudUploadOutlined/>} disabled={!canEdit||frozen} onClick={()=>backupInput.current?.click()}>Khôi phục sao lưu</Button>
-    </Space>
-   </div>
-   <div className="dw-metrics performing-metrics">
-    {[
-     ['ALL','Tất cả các khoa thực hiện','all'],
-     ['PERFORMING_VU','Khoa Vú trực tiếp thực hiện','vu'],
-     ['PERFORMING_OTHER','Các khoa khác thực hiện','other']
-    ].map(([filter,label,summaryKey])=>{
-     const value=overviewPerfSummary[summaryKey];
-     const hasNet=performingRows(filter).some(row=>row.completed_net_vnd!=null);
-     return <button type="button" className="performing-metric" key={filter} style={{border:overviewPerfFilter===filter?'2px solid #74445b':undefined}} onClick={()=>openPerformingCalculation(filter,label)}>
-      <span>{label}</span>
-      <b>{money(value.gross)} <small>VND</small></b>
-      <div className="subtle">{money(value.qty)} đơn vị ({money(value.records)} dòng){hasNet?` · Sau giảm đã biết: ${money(value.net)} VND`:''}</div>
-      <small className="metric-drill-hint">Xem cách tính</small>
-     </button>;
-    })}
-   </div>
-  </section>
-
-  {!allLiveRevenue.error&&allLiveRevenue.lines?.length>0&&<section className="panel" style={{marginTop:16}}>
-   <ServiceBarChart
-    title="Doanh thu từng dịch vụ & chỉ định đã thực hiện"
-    description="Bấm vào cột để xem dữ liệu gốc."
-    unit="VND"
-    rows={serviceGroupChartRows(allLiveRevenue.lines,catalog)}
-    legend={serviceGroupLegend(serviceGroupChartRows(allLiveRevenue.lines,catalog))}
-    onSelect={row=>{const found=overviewAgg.table.find(r=>r.code===row.key);if(found)setTrace(found);}}
-   />
-  </section>}
-
-  <div style={{marginTop:16}}>
-   <AllRevenuePanel rows={calculationRows} catalog={catalog} config={state.serviceCalculation} precomputed={deptOverview} perfSummaries={overview.perfSummaries} externalFilter={overviewPerfFilter} onExternalFilterChange={setOverviewPerfFilter}/>
-  </div>
-
-  <section className="panel" style={{marginTop:16}}>
-   <div className="panel-head">
-    <div>
-     <h2>Bảng doanh thu & số lượng tất cả dịch vụ trong kỳ ({allPeriodServices.filter(r=>r.qty>0).length}/{catalog.length} dịch vụ có phát sinh)</h2>
-     <div className="subtle">Bấm vào tên dịch vụ bất kỳ để xem chi tiết từng lượt bệnh nhân, bác sĩ và file nguồn.</div>
-    </div>
-    <Space wrap>
-     <Input aria-label="Tìm dịch vụ tổng quan" prefix={<SearchOutlined/>} placeholder="Tìm tên hoặc mã dịch vụ…" value={search} onChange={e=>setSearch(e.target.value)} style={{width:240}}/>
-     <select className="data-filter-select" aria-label="Khoa thực hiện trong bảng doanh thu" value={overviewPerfFilter} onChange={e=>setOverviewPerfFilter(e.target.value)}><option value="ALL">Tất cả</option><option value="PERFORMING_VU">Khoa Vú</option><option value="PERFORMING_OTHER">Khoa khác</option></select>
-     <Button icon={<DownloadOutlined/>} loading={templateBusy} onClick={()=>exportTemplate(false,null,allPeriodServices.flatMap(service=>service.rows))}>Xuất Excel</Button>
-    </Space>
-   </div>
-   <Table
-    rowKey="code"
-    size="small"
-    columns={serviceCols}
-    dataSource={allPeriodServices}
-    pagination={{pageSize:12,showSizeChanger:true,showTotal:n=>`${n} dịch vụ`}}
-    scroll={{x:950}}
-    summary={()=><Table.Summary.Row>
-     <Table.Summary.Cell index={0} colSpan={2}><b>Tổng cộng theo bộ lọc</b></Table.Summary.Cell>
-     <Table.Summary.Cell index={2} align="right"><b>{money(allPeriodServices.reduce((s,r)=>s+r.qty,0))}</b></Table.Summary.Cell>
-     <Table.Summary.Cell index={3} align="right"><b>{money(allPeriodServices.reduce((s,r)=>s+r.gross,0))}</b></Table.Summary.Cell>
-     <Table.Summary.Cell index={4} align="right"><b>{money(allPeriodServices.reduce((s,r)=>s+r.net,0))}</b></Table.Summary.Cell>
-     <Table.Summary.Cell index={5}>VND</Table.Summary.Cell>
-    </Table.Summary.Row>}
-   />
-  </section>
+  <AllRevenuePanel rows={calculationRows} catalog={catalog} config={state.serviceCalculation} precomputed={deptOverview}/>
 
   <DataWorkspace
+   comparisonRows={weeklyComparisonRows}
+   comparisonFileName={streams.chosenServiceFile?.label||streams.chosenServiceFile?.fileName||streams.chosenServiceFile?.name||'File đang chọn'}
    referenceTables={state.imports.filter(f=>!streams.chosenServiceFile||(f.hash||f.file||f.name)===streams.chosenServiceFile.key).flatMap(f=>f.referenceTables||[])}
    editRequest={dataEditRequest}
    state={state}
@@ -454,16 +406,17 @@ function App(){
    onGo={go}
    onSave={payload=>write(s=>saveDataEdit(s,{...payload,actor:role},catalog),'Sửa dữ liệu '+state.rows[payload.index]?.order_id+': '+payload.reason)}
   />
- </Spin>}
+ </>}
 
- {page==='report'&&<StandardGiaoBanReport rows={calculationRows} periodAgg={periodAgg} stats={stats} overviewPerfSummary={overviewPerfSummary} rangeLabel={rangeLabel} deptKpiRecords={activeStream===STREAM_DEPT_SUMMARY?streams.deptKpiRecords:[]}/>}
- {page==='report'&&<AllRevenuePanel rows={calculationRows} catalog={catalog} config={state.serviceCalculation} frozenValue={report?.allRevenue} precomputed={!report?.allRevenue?deptOverview:null} perfSummaries={overview.perfSummaries}/>}
- {page==='report'&&report?.serviceRevenue&&<section className="panel"><h2>Doanh thu dịch vụ tại thời điểm chốt</h2><ServiceRevenue showChart catalog={catalog} value={report.serviceRevenue}/></section>}
- {page==='report'&&(!report?<section className="panel empty-state"><FileTextOutlined style={{fontSize:40,color:'#bc8099'}}/><h2 style={{margin:'20px 0 10px'}}>Tạo báo cáo giao ban</h2><p className="subtle">Chốt dữ liệu hợp lệ cho kỳ {rangeLabel}.</p><Button type="primary" disabled={!canEdit||result.issues.length>0||stats.classification.pending>0} onClick={snapshot}>Chốt dữ liệu & tạo bản nháp</Button></section>:<><div className="toolbar report-actions"><Space wrap><Tag color={report.status==='approved'?'green':'gold'}>{statusNames[report.status]}</Tag><span className="subtle">{report.id} · Phiên bản {report.version}</span></Space><Space wrap>{report.status==='draft'&&<><Button disabled={!canEdit} onClick={narrative}>Tạo nhận xét theo mẫu</Button><Button type="primary" disabled={!canEdit||!report.narrative} onClick={()=>{write(s=>{s.report.status='submitted';return s},`Gửi duyệt ${report.id} v${report.version}`)}}>Gửi duyệt</Button><Button disabled={!canEdit} onClick={()=>Modal.confirm({title:'Bỏ bản nháp để thay đổi dữ liệu?',okText:'Bỏ bản nháp',cancelText:'Giữ lại',onOk:()=>write(s=>{s.report=null;return s},'Bỏ bản nháp; mở lại dữ liệu để đối soát.')})}>Bỏ bản nháp</Button></>}{report.status==='submitted'&&canReview&&<><Button onClick={()=>write(s=>{s.report.status='draft';s.report.version++;return s},'Trả lại bản nháp để điều chỉnh nhận xét.')}>Trả lại chỉnh sửa</Button><Button type="primary" onClick={()=>Modal.confirm({title:'Duyệt báo cáo nội bộ',content:`Duyệt báo cáo ${report.id}, phiên bản ${report.version}.`,okText:'Xác nhận duyệt',cancelText:'Đóng',onOk:()=>write(s=>{s.report.status='approved';s.report.approvedAt=new Date().toLocaleString('vi-VN');return s},`Người duyệt xác nhận ${report.id} v${report.version}.`)})}>Duyệt báo cáo</Button></>}{report.status==='approved'&&<><Button icon={<DownloadOutlined/>} loading={templateBusy} onClick={()=>exportTemplate(true)}>Xuất Excel theo mẫu DATA_KHOAVU</Button><Button icon={<DownloadOutlined/>} loading={templateBusy} onClick={()=>exportPpt(report)}>Xuất PowerPoint giao ban</Button><Button onClick={()=>window.print()}>In / Lưu PDF</Button><Button disabled={!canEdit} onClick={()=>Modal.confirm({title:'Mở kỳ làm việc mới?',content:'Lưu bản đã duyệt vào lịch sử và mở lại nguồn để nhập thêm.',okText:'Mở kỳ mới',cancelText:'Ở lại',onOk:()=>write(s=>{if(s.report?.status!=='approved')throw Error('Báo cáo không còn ở trạng thái đã duyệt.');s.archivedReports??=[];s.archivedReports.push(s.report);s.report=null;return s},'Lưu báo cáo đã duyệt vào lịch sử và mở kỳ làm việc mới.')})}>Mở kỳ làm việc mới</Button></>}</Space></div><article className="reportpaper"><div className="eyebrow">KHOA VÚ / BÁO CÁO NỘI BỘ</div><h2>Báo cáo giao ban</h2><div className="subtle">Kỳ {report.week} → trước {report.end} · Chốt lúc {report.createdAt}</div><div className="metrics">{[['Sản lượng hoàn thành',report.stats.qty,'đơn vị'],['Trước giảm',money(report.stats.gross),'VND'],['Sau giảm đã biết',money(report.stats.net),'VND'],['Dòng thiếu sau giảm',report.stats.missing,'dòng']].map(([n,v,u])=><div key={n}><div className="subtle">{n}</div><h2 style={{fontSize:21}}>{v} <small style={{fontSize:10}}>{u}</small></h2></div>)}</div><h3 style={{margin:'24px 0 10px'}}>Nhận xét kỳ báo cáo</h3><Tag bordered={false} color="cyan">Nhận xét theo mẫu · người lập kiểm tra và bổ sung</Tag>{report.status==='draft'&&canEdit?<Input.TextArea aria-label="Nhận xét báo cáo" className="narrative" key={`${report.id}-${report.version}-${report.narrative}`} defaultValue={report.narrative} placeholder="Bấm Tạo nhận xét theo mẫu, sau đó kiểm tra và chỉnh sửa." onBlur={e=>{const value=e.target.value;if(value!==report.narrative)write(s=>{if(s.report.status!=='draft')throw Error('Bản báo cáo không còn là nháp.');s.report.narrative=value;return s})}}/>:<p style={{lineHeight:2,fontSize:12,whiteSpace:'pre-wrap'}}>{report.narrative||'Chưa có nhận xét.'}</p>}<h3 style={{margin:'24px 0 12px'}}>Bảng dịch vụ có phát sinh</h3><Table rowKey="code" columns={serviceCols.filter(c=>c.title!=='Trạng thái').map(c=>c.dataIndex==='name'?{...c,render:x=>x}:c)} dataSource={report.stats.table.filter(r=>r.qty)} pagination={false} size="small" scroll={{x:800}}/><div className="mutedbox">Nguồn: kho dữ liệu và các file đã nhập. Snapshot cố định tại thời điểm tạo.{report.approvedAt&&<div>Đã duyệt lúc {report.approvedAt}.</div>}</div></article></>)}
- {page==='history'&&<section className="panel">{(state.archivedReports||[]).map(r=><div className="mutedbox" key={r.id}><b>Báo cáo đã lưu: {r.id}</b><div>{r.week} → trước {r.end} · {r.stats.qty} đơn vị · {money(r.stats.gross)} VND trước giảm</div><Button style={{marginTop:8}} loading={templateBusy} onClick={()=>exportTemplate(true,r)}>Xuất Excel báo cáo đã lưu</Button><Button style={{marginLeft:8}} loading={templateBusy} onClick={()=>exportPpt(r)}>Xuất PowerPoint đã lưu</Button></div>)}<div className="panel-head"><h2>Nhật ký thao tác</h2><Tag>{isBackend()?'Lưu trên máy chủ nội bộ':'Lưu trên trình duyệt'}</Tag></div>{!state.logs.length&&<Empty description="Chưa có thao tác được ghi nhận."/>}{state.logs.map((l,i)=><div key={i} className="audit"><HistoryOutlined style={{color:'#74445b',marginTop:4}}/><div>{l.action}<small>{l.time}{l.role?' · '+l.role:''}</small></div></div>)}</section>}
+ {page==='report'&&(activeStream===STREAM_DEPT_SUMMARY||overviewReady)&&<StandardGiaoBanReport rows={calculationRows} periodAgg={periodAgg} stats={stats} overviewPerfSummary={overviewPerfSummary} rangeLabel={rangeLabel} deptKpiRecords={activeStream===STREAM_DEPT_SUMMARY?streams.deptKpiRecords:[]} ops={giaoBanOps} onOpsChange={updateGiaoBanOps}/>}
+ {page==='report'&&activeStream===STREAM_SERVICE_DETAIL&&(report?.allRevenue||overviewReady)&&<AllRevenuePanel rows={calculationRows} catalog={catalog} config={state.serviceCalculation} frozenValue={report?.allRevenue} precomputed={!report?.allRevenue?deptOverview:null}/>}
+ {page==='report'&&report?.serviceRevenue&&<details className="panel disclosure-panel"><summary>Chi tiết doanh thu riêng Khoa Vú tại thời điểm chốt</summary><ServiceRevenue showChart catalog={catalog} value={report.serviceRevenue}/></details>}
+ {page==='report'&&(!report?<section className="panel empty-state"><FileTextOutlined style={{fontSize:40,color:'#bc8099'}}/><h2 style={{margin:'20px 0 10px'}}>Tạo báo cáo giao ban</h2><p className="subtle">Chốt dữ liệu hợp lệ cho kỳ {rangeLabel}.</p><Button type="primary" disabled={!canEdit||!overviewReady||result.issues.length>0||stats.classification.pending>0} onClick={snapshot}>Chốt dữ liệu & tạo bản nháp</Button></section>:<><div className="toolbar report-actions"><Space wrap><Tag color={report.status==='approved'?'green':'gold'}>{statusNames[report.status]}</Tag><span className="subtle">{report.id} · Phiên bản {report.version}</span></Space><Space wrap>{report.status==='draft'&&<><Button disabled={!canEdit} onClick={narrative}>Tạo nhận xét theo mẫu</Button><Button type="primary" disabled={!canEdit||!report.narrative} onClick={()=>{write(s=>{s.report.status='submitted';return s},`Gửi duyệt ${report.id} v${report.version}`)}}>Gửi duyệt</Button><Button disabled={!canEdit} onClick={()=>Modal.confirm({title:'Bỏ bản nháp để thay đổi dữ liệu?',okText:'Bỏ bản nháp',cancelText:'Giữ lại',onOk:()=>write(s=>{s.report=null;return s},'Bỏ bản nháp; mở lại dữ liệu để đối soát.')})}>Bỏ bản nháp</Button></>}{report.status==='submitted'&&canReview&&<><Button onClick={()=>write(s=>{s.report.status='draft';s.report.version++;return s},'Trả lại bản nháp để điều chỉnh nhận xét.')}>Trả lại chỉnh sửa</Button><Button type="primary" onClick={()=>Modal.confirm({title:'Duyệt báo cáo nội bộ',content:`Duyệt báo cáo ${report.id}, phiên bản ${report.version}.`,okText:'Xác nhận duyệt',cancelText:'Đóng',onOk:()=>write(s=>{s.report.status='approved';s.report.approvedAt=new Date().toLocaleString('vi-VN');return s},`Người duyệt xác nhận ${report.id} v${report.version}.`)})}>Duyệt báo cáo</Button></>}{report.status==='approved'&&<><Button icon={<DownloadOutlined/>} loading={templateBusy} onClick={()=>exportTemplate(true)}>Xuất Excel theo mẫu DATA_KHOAVU</Button><Button icon={<DownloadOutlined/>} loading={templateBusy} onClick={()=>exportPpt(report)}>Xuất PowerPoint giao ban</Button><Button onClick={()=>window.print()}>In / Lưu PDF</Button><Button disabled={!canEdit} onClick={()=>Modal.confirm({title:'Mở kỳ làm việc mới?',content:'Lưu bản đã duyệt vào lịch sử và mở lại nguồn để nhập thêm.',okText:'Mở kỳ mới',cancelText:'Ở lại',onOk:()=>write(s=>{if(s.report?.status!=='approved')throw Error('Báo cáo không còn ở trạng thái đã duyệt.');s.archivedReports??=[];s.archivedReports.push(s.report);s.report=null;return s},'Lưu báo cáo đã duyệt vào lịch sử và mở kỳ làm việc mới.')})}>Mở kỳ làm việc mới</Button></>}</Space></div><article className="reportpaper"><div className="eyebrow">KHOA VÚ / BÁO CÁO NỘI BỘ</div><h2>Báo cáo giao ban</h2><div className="subtle">Kỳ {report.week} → trước {report.end} · Chốt lúc {report.createdAt}</div><div className="metrics">{[['Sản lượng hoàn thành',report.stats.qty,'đơn vị'],['Trước giảm',money(report.stats.gross),'VND'],['Sau giảm đã biết',money(report.stats.net),'VND'],['Dòng thiếu sau giảm',report.stats.missing,'dòng']].map(([n,v,u])=><div key={n}><div className="subtle">{n}</div><h2 style={{fontSize:21}}>{v} <small style={{fontSize:10}}>{u}</small></h2></div>)}</div><h3 style={{margin:'24px 0 10px'}}>Nhận xét kỳ báo cáo</h3><Tag bordered={false} color="cyan">Nhận xét theo mẫu · người lập kiểm tra và bổ sung</Tag>{report.status==='draft'&&canEdit?<Input.TextArea aria-label="Nhận xét báo cáo" className="narrative" key={`${report.id}-${report.version}-${report.narrative}`} defaultValue={report.narrative} placeholder="Bấm Tạo nhận xét theo mẫu, sau đó kiểm tra và chỉnh sửa." onBlur={e=>{const value=e.target.value;if(value!==report.narrative)write(s=>{if(s.report.status!=='draft')throw Error('Bản báo cáo không còn là nháp.');s.report.narrative=value;return s})}}/>:<p style={{lineHeight:2,fontSize:12,whiteSpace:'pre-wrap'}}>{report.narrative||'Chưa có nhận xét.'}</p>}<h3 style={{margin:'24px 0 12px'}}>Bảng dịch vụ có phát sinh</h3><Table rowKey="code" columns={serviceCols.filter(c=>c.title!=='Trạng thái').map(c=>c.dataIndex==='name'?{...c,render:x=>x}:c)} dataSource={report.stats.table.filter(r=>r.qty)} pagination={false} size="small" scroll={{x:800}}/><div className="mutedbox">Nguồn: kho dữ liệu và các file đã nhập. Snapshot cố định tại thời điểm tạo.{report.approvedAt&&<div>Đã duyệt lúc {report.approvedAt}.</div>}</div></article></>)}
+ {page==='history'&&<section className="panel">{(state.archivedReports||[]).map(r=><div className="mutedbox" key={r.id}><b>Báo cáo đã lưu: {r.id}</b><div>{r.week} → trước {r.end} · {r.stats.qty} đơn vị · {money(r.stats.gross)} VND trước giảm</div><Tag>{statusNames[r.status]}</Tag>{r.status==='approved'&&<><Button style={{marginTop:8}} loading={templateBusy} onClick={()=>exportTemplate(true,r)}>Xuất Excel báo cáo đã lưu</Button><Button style={{marginLeft:8}} loading={templateBusy} onClick={()=>exportPpt(r)}>Xuất PowerPoint đã lưu</Button></>}<details><summary>Xem bản báo cáo đã lưu</summary><p style={{whiteSpace:'pre-wrap'}}>{r.narrative||'Chưa có nhận xét.'}</p><Table rowKey="code" size="small" pagination={false} columns={serviceCols.filter(c=>c.title!=='Trạng thái').map(c=>c.dataIndex==='name'?{...c,render:value=>value}:c)} dataSource={(r.stats.table||[]).filter(row=>row.qty)} scroll={{x:800}}/></details></div>)}<div className="panel-head"><h2>Nhật ký thao tác</h2><Tag>{isBackend()?'Lưu trên máy chủ nội bộ':'Lưu trên trình duyệt'}</Tag></div>{!state.logs.length&&<Empty description="Chưa có thao tác được ghi nhận."/>}{state.logs.map((l,i)=><div key={i} className="audit"><HistoryOutlined style={{color:'#74445b',marginTop:4}}/><div>{l.action}<small>{l.time}{l.role?' · '+l.role:''}</small></div></div>)}</section>}
  {page==='rules'&&<><PendingRules/><section className="panel"><div className="panel-head"><div><h2>Bộ nhớ cách tính cố định & tự học theo từng loại dịch vụ ({CALCULATION_MEMORY_SPEC.families.length} nhóm · {memorizedServices.length} mã đã nhớ)</h2><div className="subtle">Khi tải lên file Excel, CSV hoặc ảnh OCR bị thiếu đơn giá / xóa sạch công thức, hệ thống tự động tra bộ nhớ này để tính chính xác Số lượng & Thành tiền. Mọi dịch vụ mới có giá ở lần nhập trước đều được tự động ghi nhớ cho các lần sau.</div></div><Button onClick={()=>go('detail')}>Mở cấu hình giá & gói</Button></div><Table rowKey="id" size="small" pagination={false} scroll={{x:900}} dataSource={CALCULATION_MEMORY_SPEC.families} columns={[{title:'Loại dịch vụ / Nhóm bảng',dataIndex:'title',width:250,render:x=><b>{x}</b>},{title:'Khoa CĐ → TH',width:120,render:(_,r)=><Tag color="purple">{r.orderingDept} → {r.performingDept}</Tag>},{title:'Quy tắc tự tính Số lượng (khi trống / xóa hàm)',dataIndex:'quantityRule',width:320},{title:'Quy tắc tự tính Thành tiền (khi thiếu giá / xóa hàm)',dataIndex:'amountRule',width:320}]}/></section><section className="panel" style={{marginTop:20}}><div className="panel-head"><h2>Quy tắc kiểm soát & đối soát nền tảng</h2></div>{[['Sản lượng hoàn thành','Tổng completed_qty, chỉ HOANTHANH; lọc completed_at và in_snapshot = 1. Số lượng = 0 tường minh giữ nguyên bằng 0.'],['Lượt có chỉ định / bệnh nhân','Đếm mã lượt và PID khác nhau trong kỳ. Liên kết hồ sơ phải khớp tên có dấu, tuổi và ngày sinh.'],['Giá trị trước giảm','Đối chiếu completed_qty × unit_price_vnd; tiền VND nguyên, làm tròn nửa lên. Bỏ qua mọi dòng Tổng/SUM trong Excel để chống lệch công thức.'],['Sau giảm đã biết','Chỉ cộng completed_net_vnd có giá trị.'],['Chống trùng','File trùng SHA-256 không được nạp lại. Mỗi tuần tách riêng theo giai đoạn, không cộng dồn chồng chéo.'],['Tự học đơn giá dịch vụ mới','Dịch vụ mới xuất hiện lần đầu kèm đơn giá sẽ được lưu vào bộ nhớ để tự động áp giá ở các kỳ sau khi file không ghi đơn giá.']].map(([n,d])=><div className="rule" key={n}><b>{n}</b>{d}</div>)}</section><section className="panel" style={{marginTop:20}}><h2 style={{marginBottom:18}}>Kho đơn giá dịch vụ đã ghi nhớ ({memorizedServices.length} dịch vụ thực tế & tự học · {catalog.length} mã toàn danh mục)</h2><Table rowKey="code" dataSource={memorizedServices} columns={[{title:'Mã dịch vụ',dataIndex:'code',width:140,render:x=><span className="mono">{x}</span>},{title:'Tên dịch vụ đã nhớ',dataIndex:'name'},{title:'Nhóm',dataIndex:'group',width:150},{title:'Khoa TH',dataIndex:'dept',width:110},{title:'Đơn giá ghi nhớ · VND',dataIndex:'price',align:'right',width:170,render:v=>v>0?<b>{money(v)}</b>:<span className="subtle">Theo ca thực tế</span>}]} pagination={{pageSize:15,showSizeChanger:true}} scroll={{x:780}}/></section></>}
  </div><footer className="footer"><span>Khoa Vú · Dashboard báo cáo giao ban</span><span>Dashboard nội bộ · Lưu dữ liệu trên máy · {showDate?rangeLabel:'Khoa Vú'}</span></footer></div></main></div>
- <Drawer title="Nhập dữ liệu & Sao lưu (2 Kho Lưu Trữ Độc Lập)" width="min(920px, 96vw)" open={importOpen} onClose={()=>setImportOpen(false)} forceRender className="detail-import-drawer"><><input ref={backupInput} type="file" accept=".json,.khoavu.json" style={{display:'none'}} onChange={importBackup}/><div className="mutedbox" style={{marginBottom:12}}><Space wrap><span><b>Phần 1 (Chi tiết DV):</b> {streams.serviceFileGroups.length} file ({money(streams.allServiceRowsCount)} dòng) · <b>Phần 2 (Quản trị datakhoa):</b> {streams.deptFileGroups.length} file ({money(streams.allDeptRowsCount)} dòng nguồn / {streams.deptKpiRecords.length} kỳ đang chọn).</span><Button size="small" icon={<DownloadOutlined/>} onClick={exportBackup}>Sao lưu (.khoavu.json)</Button><Button size="small" icon={<CloudUploadOutlined/>} disabled={!canEdit||frozen} onClick={()=>backupInput.current?.click()}>Khôi phục bản sao lưu</Button></Space></div><ReportImportPanel key={activeStream} targetStream={activeStream} state={state} catalog={catalog} canEdit={canEdit} frozen={frozen} onCommit={commitImport}/><details className="panel disclosure-panel"><summary>Lịch sử các file đã đẩy ({(state.imports?.length||0)+(state.deptSummary?.imports?.length||0)} bản ghi · cho phép xoá file cũ)</summary><Table rowKey={(r,i)=>`${r._partition}-${r.hash||r.name||i}-${i}`} columns={[{title:'Nguồn / tên file',render:(_,r)=><b>{r.file||r.name}</b>},{title:'Kho lưu trữ',render:(_,r)=>r._partition===STREAM_DEPT_SUMMARY?<Tag color="blue">Phần 2 · Quản trị datakhoa</Tag>:<Tag color="purple">Phần 1 · Chi tiết dịch vụ</Tag>},{title:'Số dòng',render:(_,r)=>`${money(r.count||0)} dòng · ${money((r.referenceTables||[]).reduce((n,t)=>n+t.rows.length,0))} tham chiếu`},{title:'Thời điểm',dataIndex:'date'},{title:'Trạng thái',render:(_,r)=>r.status==='CHUA_NHAP'?<Tooltip title={r.reason}><Tag color="gold">Chưa nhập</Tag></Tooltip>:<Tag color="cyan">Đang lưu riêng</Tag>},{title:'Thao tác',width:110,render:(_,r)=>r.hash||r.file||r.name?<Button danger size="small" icon={<DeleteOutlined/>} disabled={!canEdit||frozen} onClick={()=>deleteUploadedFile(r._partition,{key:r.hash||r.file||r.name,hash:r.hash||null,fileName:r.file||r.name})}>Xoá file</Button>:null}]} dataSource={[...(state.imports||[]).map(r=>({...r,_partition:streamOfImportFile(r)})),...(state.deptSummary?.imports||[]).map(r=>({...r,_partition:STREAM_DEPT_SUMMARY}))]} pagination={{pageSize:6}} scroll={{x:780}}/></details><details className="panel disclosure-panel"><summary>Bảng tham chiếu đã lưu (cả 2 Phần)</summary><ReferenceTables tables={[...(state.imports||[]),...(state.deptSummary?.imports||[])].flatMap(f=>f.referenceTables||[])}/></details></></Drawer>
+ {supplementContext&&<SupplementalServiceModal key={supplementContext.id} context={supplementContext} catalog={catalog} onSave={saveSupplement} onClose={()=>setSupplementContext(null)}/>}
+ <Drawer title="Nhập dữ liệu & Sao lưu (2 Kho Lưu Trữ Độc Lập)" width="min(920px, 96vw)" open={importOpen} onClose={()=>setImportOpen(false)} forceRender className="detail-import-drawer"><><input ref={backupInput} type="file" accept=".json,.clinic.json" style={{display:'none'}} onChange={importBackup}/><div className="mutedbox" style={{marginBottom:12}}><Space wrap><span><b>Phần 1 (Chi tiết DV):</b> {streams.serviceFileGroups.length} file ({money(streams.allServiceRowsCount)} dòng) · <b>Phần 2 (Quản trị datakhoa):</b> {streams.deptFileGroups.length} file ({money(streams.allDeptRowsCount)} dòng nguồn / {streams.deptKpiRecords.length} kỳ đang chọn).</span><Button size="small" icon={<DownloadOutlined/>} onClick={exportBackup}>Sao lưu (.clinic.json)</Button><Button size="small" icon={<CloudUploadOutlined/>} disabled={!canEdit||frozen} onClick={()=>backupInput.current?.click()}>Khôi phục bản sao lưu</Button></Space></div><ReportImportPanel key={activeStream} targetStream={activeStream} state={state} catalog={catalog} canEdit={canEdit} frozen={frozen} onCommit={commitImport}/><details className="panel disclosure-panel"><summary>Lịch sử các file đã đẩy ({(state.imports?.length||0)+(state.deptSummary?.imports?.length||0)} bản ghi · cho phép xoá file cũ)</summary><Table rowKey={(r,i)=>`${r._partition}-${r.hash||r.name||i}-${i}`} columns={[{title:'Nguồn / tên file',render:(_,r)=><b>{r.file||r.name}</b>},{title:'Kho lưu trữ',render:(_,r)=>r._partition===STREAM_DEPT_SUMMARY?<Tag color="blue">Phần 2 · Quản trị datakhoa</Tag>:<Tag color="purple">Phần 1 · Chi tiết dịch vụ</Tag>},{title:'Số dòng',render:(_,r)=>`${money(r.count||0)} dòng · ${money((r.referenceTables||[]).reduce((n,t)=>n+t.rows.length,0))} tham chiếu`},{title:'Thời điểm',dataIndex:'date'},{title:'Trạng thái',render:(_,r)=>r.status==='CHUA_NHAP'?<Tooltip title={r.reason}><Tag color="gold">Chưa nhập</Tag></Tooltip>:<Tag color="cyan">Đang lưu riêng</Tag>},{title:'Thao tác',width:110,render:(_,r)=>r.hash||r.file||r.name?<Button danger size="small" icon={<DeleteOutlined/>} disabled={!canEdit||frozen} onClick={()=>deleteUploadedFile(r._partition,{key:r.hash||r.file||r.name,hash:r.hash||null,fileName:r.file||r.name})}>Xoá file</Button>:null}]} dataSource={[...(state.imports||[]).map(r=>({...r,_partition:streamOfImportFile(r)})),...(state.deptSummary?.imports||[]).map(r=>({...r,_partition:STREAM_DEPT_SUMMARY}))]} pagination={{pageSize:6}} scroll={{x:780}}/></details><details className="panel disclosure-panel"><summary>Bảng tham chiếu đã lưu (cả 2 Phần)</summary><ReferenceTables tables={[...(state.imports||[]),...(state.deptSummary?.imports||[])].flatMap(f=>f.referenceTables||[])}/></details></></Drawer>
  <Drawer title="Điều hướng Khoa Vú" placement="left" width={300} open={mobileMenu} onClose={()=>setMobileMenu(false)} className="mobile-navigation">{navigation}</Drawer>
  <Drawer title={trace?.name||'Truy nguồn số liệu'} width="min(1180px, 96vw)" open={!!trace} onClose={()=>setTrace(null)}>{trace&&<CalculationBreakdown rows={trace.rows||[]}/>} {!!trace?.rows?.length&&<details className="calculation-source-rows"><summary>Dữ liệu gốc ({trace.rows.length} dòng)</summary><Table rowKey="order_id" dataSource={trace?.rows||[]} scroll={{x:1000}} pagination={{pageSize:10}} columns={[{title:'DÒNG / LƯỢT',width:170,render:(_,r)=><><span className="mono">Dòng {r.source_row}</span><div className="subtle">{r.visit_id}</div></>},{title:'Nguồn',width:190,render:(_,r)=><>{r.source_file}<div className="subtle">Dòng {r.source_row}</div></>},{title:'KHOA CĐ / TH',width:140,render:(_,r)=>`${r.ordering_dept} → ${r.performing_dept}`},{title:'HOÀN THÀNH',dataIndex:'completed_at',width:130,render:x=>x?.slice(0,10)||'—'},{title:'SL',dataIndex:'completed_qty',width:60},{title:'TRƯỚC GIẢM',dataIndex:'completed_gross_vnd',width:120,render:money},{title:'SAU GIẢM',dataIndex:'completed_net_vnd',width:130,render:x=>x==null?<Tag color="gold">Chưa biết</Tag>:money(x)}]}/></details>}</Drawer>
  <Modal title="Xử lý ngoại lệ" open={!!editing} onCancel={()=>setEditing(null)} okText="Loại dòng khỏi tổng hợp" okButtonProps={{danger:true}} onOk={async()=>{const v=await form.validateFields();const target=editing.row;const index=state.rows.indexOf(target);if(!canEdit||frozen||index<0)return message.error('Không còn quyền sửa hoặc dòng nguồn đã thay đổi.');const saved=await write(s=>{s.excluded.push(index);return s},`Loại ${target.order_id}, nguồn ${target.source_file} dòng ${target.source_row}. Lý do: ${v.reason}`);if(saved){setEditing(null);message.success('Đã loại dòng lỗi; giữ lại trong lịch sử nguồn.')}}}><Alert type="error" message={editing?.reasons.join('; ')} style={{marginBottom:18}}/><div className="subtle">{editing?.row.order_id} · {editing?.row.service_code}</div><Form form={form} layout="vertical" style={{marginTop:16}}><Form.Item name="reason" label="Lý do loại dòng" rules={[{required:true,message:'Cần ghi lý do xử lý.'},{min:8,message:'Ghi lý do tối thiểu 8 ký tự.'}]}><Input.TextArea rows={3} placeholder="Ghi rõ căn cứ loại dòng khỏi báo cáo."/></Form.Item></Form></Modal>

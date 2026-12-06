@@ -4,7 +4,7 @@
   "families": [
     {
       "id": "EXAM_CLINICAL",
-      "title": "1. Khám & Hội chẩn Lâm sàng PK Vú",
+      "title": "1. Khám & Hội chẩn Lâm sàng Khu vực Một",
       "codes": ["E45.02.0001", "E45.02.0006"],
       "defaultPrices": {
         "E45.02.0001": 690000,
@@ -12,12 +12,12 @@
       },
       "orderingDept": "VU",
       "performingDept": "VU",
-      "quantityRule": "Lấy cột Số lượng; nếu để trống thì tự cộng tổng số ca từ các cột Bác sĩ Lâm sàng (Tiềm, Trang, Nghĩa, Thanh, Trinh, Hoa...). Số 0 tường minh giữ nguyên bằng 0.",
+      "quantityRule": "Lấy cột Số lượng; nếu để trống thì tự cộng tổng số ca từ các cột Bác sĩ Lâm sàng (Hai, Một, Ba, Bốn, Hai Mươi Lăm, Năm...). Số 0 tường minh giữ nguyên bằng 0.",
       "amountRule": "Thành tiền = Số lượng × Đơn giá chuẩn (690.000 đ Khám có hẹn; 330.000 đ Tái khám; hoặc đơn giá danh mục đã nhớ)."
     },
     {
       "id": "IMAGING_RETAIL",
-      "title": "2. Chẩn đoán hình ảnh lẻ tại PK Vú (Siêu âm, X-Quang 2D/3D, CEM, MRI)",
+      "title": "2. Chẩn đoán hình ảnh lẻ tại Khu vực Một (Siêu âm, X-Quang 2D/3D, CEM, MRI)",
       "codes": ["FA.04.0126", "FA.04.0027", "FA.04.0084", "FA.04.0142", "FA.04.0143", "FA.04.0144", "FA.04.0145", "FA.05.0077", "FA.05.0055", "FA.05.0097", "FA.05.0098", "FA.05.0116", "FA.01.0013", "FA.01.0066"],
       "defaultPrices": {
         "FA.04.0126": 460000,
@@ -38,7 +38,7 @@
       "orderingDept": "VU",
       "performingDept": "CDHA",
       "quantityRule": "Lấy cột Số lượng; nếu trống công thức thì tự lấy Tổng ca BS CĐHA trừ đi phần ca đã tính riêng tại KSKTQ + Upsale + CK khác + Gói SLUT cùng kỹ thuật (chống tính trùng 100%).",
-      "amountRule": "Thành tiền = Số lượng thực lẻ PK Vú × Đơn giá chuẩn đã ghi nhớ."
+      "amountRule": "Thành tiền = Số lượng thực lẻ Khu vực Một × Đơn giá chuẩn đã ghi nhớ."
     },
     {
       "id": "INTERVENTION_CONSUMABLE",
@@ -101,7 +101,7 @@
     },
     {
       "id": "KSKTQ_SCREENING",
-      "title": "6. Siêu âm & X-Quang Khám Sức khỏe Tổng quát (KSKTQ Tầng 4 & 7 tầng)",
+      "title": "6. Siêu âm & X-Quang Khám Sức khỏe Tổng quát (KSKTQ Khu vực Một & Hai)",
       "codes": ["KSKTQ-SA", "KSKTQ-XQ2D", "KSKTQ-XQ3D"],
       "defaultPrices": {
         "KSKTQ-SA": 355000,
@@ -110,12 +110,12 @@
       },
       "orderingDept": "KSKTQ",
       "performingDept": "CDHA",
-      "quantityRule": "Lấy cột Số lượng dòng Tổng SA/XQ SKTQ; nếu xóa công thức hoặc xóa dòng tổng thì tự cộng trực tiếp số ca Tầng 4 + 7 tầng (không cộng dòng thống kê Tầng 3 Khoa Vú).",
+      "quantityRule": "Lấy cột Số lượng dòng Tổng SA/XQ SKTQ; nếu xóa công thức hoặc xóa dòng tổng thì tự cộng trực tiếp số ca Khu vực Một + Hai (không cộng dòng thống kê Khu vực Ba).",
       "amountRule": "Áp đơn giá nội bộ KSKTQ cố định: Siêu âm = 355.000 đ/ca · X-Quang 2D = 850.000 đ/ca · X-Quang 3D = 1.500.000 đ/ca."
     },
     {
       "id": "UPSALE_KSKTQ",
-      "title": "7. Dịch vụ UpSale từ khách KSKTQ (Chuyển chuyên sâu sang Khoa Vú)",
+      "title": "7. Dịch vụ UpSale từ khách KSKTQ (Chuyển chuyên sâu sang Khoa Một)",
       "codes": ["FA.05.0098", "FA.05.0077", "FA.04.0027", "FA.04.0144", "FA.04.0145", "FA.04.0142", "FA.04.0143", "FA.01.0013", "FA.01.0066", "E03.0348", "E39.0194", "25.1", "FA.06.0162", "E39.0195", "E39.0196", "FA.05.0116"],
       "defaultPrices": {
         "Xquang": 1500000,
@@ -138,11 +138,11 @@
       "orderingDept": "VU",
       "performingDept": "CDHA",
       "quantityRule": "Lấy Số lượng UpSale; nếu trống công thức thì tự cộng từ các cột Bác sĩ Lâm sàng chỉ định.",
-      "amountRule": "Tính theo đơn giá dịch vụ lẻ chuyên sâu (ví dụ XQ 3D = 1.500.000 đ) và cộng vào Tổng doanh thu Ngoại trú PK Vú."
+      "amountRule": "Tính theo đơn giá dịch vụ lẻ chuyên sâu (ví dụ XQ 3D = 1.500.000 đ) và cộng vào Tổng doanh thu Ngoại trú Khu vực Một."
     },
     {
       "id": "INPATIENT_NET",
-      "title": "8. Điều trị & Phẫu thuật Nội trú Khoa Vú (Trừ Dược & VTTH)",
+      "title": "8. Điều trị & Phẫu thuật Nội trú Khoa Một (Trừ Dược & VTTH)",
       "codes": ["NOI-TRU-VU"],
       "defaultPrices": {},
       "orderingDept": "VU",
@@ -152,7 +152,7 @@
     },
     {
       "id": "OUTPATIENT_BLOOD_AND_OTHER_ORDER",
-      "title": "9. Xét nghiệm máu Ngoại trú & Chỉ định khác của Bác sĩ PK Vú",
+      "title": "9. Xét nghiệm máu Ngoại trú & Chỉ định khác của Bác sĩ Khu vực Một",
       "codes": ["XN-MAU", "CHI-DINH-KHAC", "24.5098", "GM.0031", "FA.05.0069", "FA.04.0070", "FA.04.0001"],
       "defaultPrices": {
         "24.5098": 690000,

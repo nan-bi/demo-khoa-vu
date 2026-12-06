@@ -22,6 +22,7 @@ export function chartDetails(entries,focus,catalog){
  const groups=new Map(catalog.map(c=>[c.code,c.group]));
  return entries.filter(({row})=>{
   if(row.status!=='HOANTHANH'||+row.in_snapshot!==1||focus.metric==='net'&&row.completed_net_vnd==null)return false;
+  if(focus.kind==='day'&&String(row.patient_id||'').startsWith('SUMMARY-')&&String(row.visit_id||'').startsWith('WK-'))return false;
   const name=focus.kind==='day'?businessDate(row.completed_at):focus.kind==='group'?groups.get(row.service_code):row.clinical_doctor||row.ordering_doctor_name||row.ordering_doctor_id;
   return (name||'Chưa có thông tin')===focus.value;
  });

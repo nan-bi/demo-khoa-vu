@@ -19,7 +19,7 @@ Các luồng chính của dashboard đã thực hiện được đầu cuối tr
 | Chi tiết/kho | Sửa trường bác sĩ với lý do, xem trước/sau trong lịch sử | Đạt |
 | Lịch/biểu đồ | Chọn khoảng 19–25/10; bấm biểu đồ ngày mở nguồn | Đạt |
 | Giá và doanh thu | Sửa giá khám lẻ 450.000 thành 460.000 | 20 lượt tăng 200.000; giá × lượng từ 57.000.000 thành 57.200.000 VND |
-| Phạm vi Khoa Vú | 140 dòng Vú chỉ định; 30 dòng SKTQ chuyển đến | Phạm vi chỉ định giữ 140 dòng, kể cả ngoài khoa thực hiện |
+| Phạm vi Khoa Một | 140 dòng Khoa Một chỉ định; 30 dòng SKTQ chuyển đến | Phạm vi chỉ định giữ 140 dòng, kể cả ngoài khoa thực hiện |
 | Báo cáo | Chốt nháp, tạo nhận xét mẫu, gửi duyệt, admin duyệt | Đạt sau bản vá |
 | Kỳ mới | Mở kỳ mới sau duyệt; lịch sử giữ báo cáo cũ | Đạt sau bản vá |
 | Xuất Excel cuối | Tải và đọc lại workbook | 5 sheet; 140 dòng nguồn + tiêu đề; có giá trị 57.200.000 |

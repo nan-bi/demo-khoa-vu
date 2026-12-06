@@ -1,10 +1,10 @@
 @font-face {
-  font-family: 'Khoa Vu Sans';
+  font-family: 'Khoa Một Sans';
   src: url('../features/speech/fonts/NotoSans-Vietnamese.ttf') format('truetype');
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
 }
 :root {
-  --font-ui: 'Khoa Vu Sans', 'Segoe UI', Arial, sans-serif;
+  --font-ui: 'Khoa Một Sans', 'Segoe UI', Arial, sans-serif;
 }

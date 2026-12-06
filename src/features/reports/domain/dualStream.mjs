@@ -10,7 +10,7 @@ export const STREAM_META = {
     partitionLabel: 'Phần 1 · Kho Chi tiết Dịch vụ',
     roleBadge: 'Vai trò 1 · Bác sĩ & Điều phối chuyên môn',
     title: 'Phần 1: Bảng Chi tiết Dịch vụ & Vận hành (Bảng số liệu / HIS / OCR)',
-    formulaSummary: 'Tính theo từng dịch vụ (Bottom-Up): Số lượng × Đơn giá chuẩn + KSKTQ (Tầng 4+7) + Nội trú (Tổng − Dược − VTTH) + XN máu + Chỉ định khác + CK khác.'
+    formulaSummary: 'Tính theo từng dịch vụ (Bottom-Up): Số lượng × Đơn giá chuẩn + KSKTQ (Khu vực Một & Hai) + Nội trú (Tổng − Dược − VTTH) + XN máu + Chỉ định khác + CK khác.'
   },
   [STREAM_DEPT_SUMMARY]: {
     id: STREAM_DEPT_SUMMARY,
@@ -22,9 +22,9 @@ export const STREAM_META = {
 };
 
 export const SOURCE_BUCKETS = [
-  {key: 'dtNgoaiTru', code: 'DK-NGOAI-TRU', label: 'DT Ngoại trú PK Vú', color: '#74445b'},
+  {key: 'dtNgoaiTru', code: 'DK-NGOAI-TRU', label: 'DT Ngoại trú Khu vực Một', color: '#74445b'},
   {key: 'dtSktq', code: 'DK-SKTQ', label: 'DT Khám SKTQ', color: '#2b6cb0'},
-  {key: 'dtNoiTru', code: 'DK-NOI-TRU', label: 'DT Nội trú Khoa Vú', color: '#2f855a'},
+  {key: 'dtNoiTru', code: 'DK-NOI-TRU', label: 'DT Nội trú Khoa Một', color: '#2f855a'},
   {key: 'dtCkKhac', code: 'DK-CK-KHAC', label: 'DT Chuyên khoa khác', color: '#b7791f'},
   {key: 'dtUpsale', code: 'DK-UPSALE', label: 'DT UpSale KSKTQ', color: '#9b2c2c'}
 ];

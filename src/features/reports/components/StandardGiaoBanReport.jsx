@@ -1,32 +1,16 @@
 import React,{useMemo,useState} from 'react';
-import {Alert,Button,Input,InputNumber,Modal,Select,Space,Table,Tag,Tabs,message} from 'antd';
+import {Button,Input,InputNumber,Modal,Select,Space,Table,Tag,Tabs,message} from 'antd';
 import {FilePptOutlined,FileExcelOutlined,PrinterOutlined,EditOutlined} from '@ant-design/icons';
 import {money} from '../../../../shared/domain/departmentConstants.mjs';
-import {DEFAULT_TARGET,DEFAULT_BASELINE,DEFAULT_OPS,computeStandardGiaoBan} from '../domain/standardGiaoBanModel.mjs';
+import {DEFAULT_TARGET,DEFAULT_BASELINE,computeStandardGiaoBan} from '../domain/standardGiaoBanModel.mjs';
 import {exportStandardGiaoBanPptx} from '../export/meetingExport.mjs';
 import {exportStandardGiaoBanExcel} from '../export/templateExport.mjs';
+import useGiaoBanOps from './useGiaoBanOps.mjs';
 
-export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSummary,rangeLabel,deptKpiRecords=[]}){
- const [ops,setOps]=useState(()=>{
-  try{
-   const saved=localStorage.getItem('VINMEC_KHOAVU_GIAOBAN_OPS_V1');
-   if(!saved)return DEFAULT_OPS;
-   const parsed=JSON.parse(saved);
-   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return DEFAULT_OPS;
-   const {followUpPatients:_dropPhi,...nonPhi}=parsed;
-   return {...DEFAULT_OPS,...nonPhi,followUpPatients:DEFAULT_OPS.followUpPatients};
-  }catch{return DEFAULT_OPS;}
- });
- const updateOps=patch=>{
-  setOps(prev=>{
-   const next={...prev,...patch};
-   try{
-    const {followUpPatients:_dropPhi,...nonPhi}=next;
-    localStorage.setItem('VINMEC_KHOAVU_GIAOBAN_OPS_V1',JSON.stringify(nonPhi));
-   }catch{}
-   return next;
-  });
- };
+export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSummary,rangeLabel,deptKpiRecords=[],ops:sharedOps,onOpsChange}){
+ const [localOps,updateLocalOps]=useGiaoBanOps();
+ const ops=sharedOps||localOps;
+ const updateOps=onOpsChange||updateLocalOps;
 
  const detectedYear=useMemo(()=>{
   const m=String(rangeLabel||'').match(/(20\d{2})/);
@@ -90,9 +74,8 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
  return <section className="panel" style={{marginTop:16}}>
   <div className="panel-head">
    <div>
-    <div className="eyebrow">MẪU GIAO BAN CHUẨN CỐ ĐỊNH · KHOA VÚ VMTC (22 SLIDE)</div>
-    <h2>Giao ban Khoa Vú VMTC · Kỳ {rangeLabel}</h2>
-    <div className="subtle">Toàn bộ số liệu doanh thu, siêu âm, X-quang, MRI, can thiệp và công việc bác sĩ được tự động tính từ phần Tổng quan và Chi tiết số liệu của kỳ đang chọn.</div>
+    <div className="eyebrow">MẪU GIAO BAN CHUẨN CỐ ĐỊNH · KHOA MỘT (22 SLIDE)</div>
+    <h2>Giao ban Khoa Một · Kỳ {rangeLabel}</h2>
    </div>
    <Space wrap>
     <Button type="primary" icon={<FilePptOutlined/>} onClick={()=>openExportPrompt('pptx')}>Xuất PowerPoint Giao Ban Chuẩn (22 Slide)</Button>
@@ -105,7 +88,7 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
   <div className="mutedbox" style={{marginTop:12,display:'flex',flexWrap:'wrap',gap:16,alignItems:'center',justifyContent:'space-between'}}>
    <div>
     <b>Cấu hình Chỉ tiêu theo Giai đoạn Năm ({activeYear}) & Công thức 4 nguồn doanh thu chuẩn Excel</b>
-    <div className="subtle">Tổng doanh thu = Ngoại trú PK Vú & UpSale ({money(computed.outpatientGross)} đ) + KSKTQ Tầng 4&7 ({money(computed.ksktqGross)} đ) + Nội trú ({money(computed.inpatientGross)} đ) + CK khác ({money(computed.otherDeptGross)} đ).</div>
+    <div className="subtle">Tổng doanh thu = Ngoại trú Khu vực Một & UpSale ({money(computed.outpatientGross)} đ) + KSKTQ Khu vực Một & Hai ({money(computed.ksktqGross)} đ) + Nội trú ({money(computed.inpatientGross)} đ) + CK khác ({money(computed.otherDeptGross)} đ).</div>
    </div>
    <Space wrap>
     <span>Năm chỉ tiêu:</span>
@@ -162,17 +145,17 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
    </div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(210px, 1fr))',gap:12}}>
     <div>
-     <div className="subtle">1. Ngoại trú PK Vú & UpSale (VND)</div>
+     <div className="subtle">1. Ngoại trú Khu vực Một & UpSale (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.outpatientGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({outpatientGross:val,totalGross:val+computed.ksktqGross+computed.inpatientGross+computed.otherDeptGross});}}/>
     </div>
     <div>
-     <div className="subtle">2. Gói KSKTQ Tầng 4 & 7 tầng (VND)</div>
+     <div className="subtle">2. Gói KSKTQ Khu vực Một & Hai (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.ksktqGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({ksktqGross:val,totalGross:computed.outpatientGross+val+computed.inpatientGross+computed.otherDeptGross});}}/>
     </div>
     <div>
-     <div className="subtle">3. Điều trị Nội trú Khoa Vú (VND)</div>
+     <div className="subtle">3. Điều trị Nội trú Khoa Một (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.inpatientGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({inpatientGross:val,totalGross:computed.outpatientGross+computed.ksktqGross+val+computed.otherDeptGross});}}/>
     </div>
@@ -198,13 +181,6 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
     else await handleExportPptx();
    }}
   >
-   <Alert
-    type="warning"
-    showIcon
-    style={{marginBottom:14}}
-    message={`Chỉ tiêu năm ${activeYear} là bao nhiêu?`}
-    description="Hãy điền Chỉ tiêu năm (hoặc Chỉ tiêu tuần của năm) và kiểm tra lại Doanh thu thực đạt bên dưới. Hệ thống sẽ tự động tính toán lại toàn bộ tỷ lệ % đạt chỉ tiêu rồi xuất báo cáo giao ban."
-   />
    <div className="mutedbox" style={{marginBottom:14,border:'2px solid #74445b',background:'#fdf8fa'}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10,flexWrap:'wrap',gap:8}}>
      <b style={{fontSize:14,color:'#74445b'}}>BƯỚC 1 · ĐIỀN CHỈ TIÊU NĂM {activeYear}</b>
@@ -234,7 +210,6 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
         updateYearTarget(activeYear,{annualTarget:annual,target:weekly});
        }}
       />
-      <div className="subtle" style={{fontSize:11}}>Tự động chia 52 tuần ra chỉ tiêu tuần</div>
      </div>
      <div>
       <div style={{fontWeight:600,fontSize:12,marginBottom:4}}>Chỉ tiêu Tuần áp dụng (VND/tuần)</div>
@@ -249,7 +224,6 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
         updateYearTarget(activeYear,{target:weekly,annualTarget:Math.round(weekly*52)});
        }}
       />
-      <div className="subtle" style={{fontSize:11}}>Có thể nhập trực tiếp chỉ tiêu tuần</div>
      </div>
      <div>
       <div style={{fontWeight:600,fontSize:12,marginBottom:4}}>TB tuần 6T đầu năm {activeYear} (VND)</div>
@@ -261,7 +235,6 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
        parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
        onChange={v=>updateYearTarget(activeYear,{baseline:v||DEFAULT_BASELINE})}
       />
-      <div className="subtle" style={{fontSize:11}}>Mốc so sánh 6 tháng đầu năm</div>
      </div>
     </div>
    </div>
@@ -269,17 +242,17 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
    <div style={{marginBottom:8}}><b style={{fontSize:13,color:'#74445b'}}>BƯỚC 2 · KIỂM TRA & XÁC NHẬN DOANH THU THỰC ĐẠT TRONG KỲ ({rangeLabel})</b></div>
    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
     <div>
-     <div className="subtle">1. Ngoại trú PK Vú & UpSale (VND)</div>
+     <div className="subtle">1. Ngoại trú Khu vực Một & UpSale (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.outpatientGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({outpatientGross:val,totalGross:val+computed.ksktqGross+computed.inpatientGross+computed.otherDeptGross});}}/>
     </div>
     <div>
-     <div className="subtle">2. Gói KSKTQ Tầng 4 & 7 tầng (VND)</div>
+     <div className="subtle">2. Gói KSKTQ Khu vực Một & Hai (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.ksktqGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({ksktqGross:val,totalGross:computed.outpatientGross+val+computed.inpatientGross+computed.otherDeptGross});}}/>
     </div>
     <div>
-     <div className="subtle">3. Điều trị Nội trú Khoa Vú (VND)</div>
+     <div className="subtle">3. Điều trị Nội trú Khoa Một (VND)</div>
      <InputNumber style={{width:'100%'}} value={computed.inpatientGross} formatter={v=>money(v)} parser={v=>Number(String(v||0).replace(/[^\d]/g,''))}
       onChange={v=>{const val=v??0;setPeriodOverride({inpatientGross:val,totalGross:computed.outpatientGross+computed.ksktqGross+val+computed.otherDeptGross});}}/>
     </div>
@@ -375,7 +348,7 @@ export default function StandardGiaoBanReport({rows=[],periodAgg,overviewPerfSum
      label:'Slide 9–11: Cận lâm sàng, Phẫu thuật Can thiệp & BS CĐHA',
      children:<div style={{display:'grid',gap:16}}>
       <div>
-       <h3>Slide 9 · Cận lâm sàng theo nguồn (PK Vú · CK Khác · SKTQ)</h3>
+       <h3>Slide 9 · Cận lâm sàng theo nguồn (Khu vực Một · CK Khác · SKTQ)</h3>
        <Table
         size="small"
         rowKey="source"

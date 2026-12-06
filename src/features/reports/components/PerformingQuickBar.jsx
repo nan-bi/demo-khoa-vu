@@ -93,7 +93,7 @@ export function HoverPreviewContent({title,summary,showDepts=false}){
 /**
  * Clean clickable dropdown selector with 3 clear choices:
  * - Tất cả (shows all performed services across all departments)
- * - Khoa Vú (shows all services performed by Khoa Vú)
+ * - Khoa Một (shows all services performed by Khoa Một)
  * - Khoa khác (shows all services performed by other departments)
  * Hovering over each option in the dropdown menu shows a preview of its revenue & services,
  * and clicking an option selects it and updates the entire view immediately.
@@ -113,10 +113,10 @@ export default function PerformingQuickBar({rows=[],summariesData=null,value='AL
   const vuRows=completed.filter(r=>resolveDeptCode(r.performing_dept)==='VU');
   const otherRows=completed.filter(r=>resolveDeptCode(r.performing_dept)!=='VU');
   return new Map([
-   [allValue,{title:'Tất cả dịch vụ đã thực hiện (Khoa Vú & Khoa khác)',summary:summarizePerformingGroup(completed),showDepts:true}],
-   ['ALL',{title:'Tất cả dịch vụ đã thực hiện (Khoa Vú & Khoa khác)',summary:summarizePerformingGroup(completed),showDepts:true}],
-   ['ORDERING_ALL',{title:'Tất cả dịch vụ đã thực hiện (Khoa Vú & Khoa khác)',summary:summarizePerformingGroup(completed),showDepts:true}],
-   ['PERFORMING_VU',{title:'Các dịch vụ Khoa Vú thực hiện',summary:summarizePerformingGroup(vuRows),showDepts:false}],
+   [allValue,{title:'Tất cả dịch vụ đã thực hiện (Khoa Một & Khoa khác)',summary:summarizePerformingGroup(completed),showDepts:true}],
+   ['ALL',{title:'Tất cả dịch vụ đã thực hiện (Khoa Một & Khoa khác)',summary:summarizePerformingGroup(completed),showDepts:true}],
+   ['ORDERING_ALL',{title:'Tất cả dịch vụ đã thực hiện (Khoa Một & Khoa khác)',summary:summarizePerformingGroup(completed),showDepts:true}],
+   ['PERFORMING_VU',{title:'Các dịch vụ Khoa Một thực hiện',summary:summarizePerformingGroup(vuRows),showDepts:false}],
    ['PERFORMING_OTHER',{title:'Các dịch vụ Khoa khác thực hiện',summary:summarizePerformingGroup(otherRows),showDepts:true}]
   ]);
  },[rows,summariesData,allValue]);
@@ -129,13 +129,13 @@ export default function PerformingQuickBar({rows=[],summariesData=null,value='AL
 
  const options=[
   {value:allValue,label:`Tất cả (${money(allS.services.length)} DV · ${money(allS.qty)} ĐV · ${money(allS.gross)} ₫)`},
-  {value:'PERFORMING_VU',label:`Khoa Vú (${money(vuS.services.length)} DV · ${money(vuS.qty)} ĐV · ${money(vuS.gross)} ₫)`},
+  {value:'PERFORMING_VU',label:`Khoa Một (${money(vuS.services.length)} DV · ${money(vuS.qty)} ĐV · ${money(vuS.gross)} ₫)`},
   {value:'PERFORMING_OTHER',label:`Khoa khác (${money(otherS.services.length)} DV · ${money(otherS.qty)} ĐV · ${money(otherS.gross)} ₫)`}
  ];
 
  return (
   <Select
-   aria-label="Chọn xem Tất cả, Khoa Vú hay Khoa khác thực hiện"
+   aria-label="Chọn xem Tất cả, Khoa Một hay Khoa khác thực hiện"
    style={{minWidth:340,...style}}
    value={normalizedValue}
    options={options}

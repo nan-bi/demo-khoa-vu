@@ -4,6 +4,12 @@ Hệ thống **Dashboard Doanh thu, Đối soát & Báo cáo Giao ban** tích h�
 
 Dashboard có hai phần dữ liệu độc lập. Phần 1 hiển thị bảy bảng giao ban, doanh thu theo khoa/dịch vụ và sản lượng tuần. Phần 2 hiển thị ngay số liệu trong kỳ, biểu đồ so sánh và bảng tổng hợp khi chuyển sang. Người có quyền nhập có thể bổ sung dịch vụ vào tuần đang xem.
 
+Chuông **Thông báo** ở góc phải hiển thị số chưa đọc. Bấm chuông để xem các thay đổi dữ liệu, trạng thái gửi duyệt/duyệt/trả lại báo cáo, đối soát và thông tin lưu/kiểm tra ca siêu âm từ thiết bị. Thông báo tài khoản và quyền chỉ hiện với quản trị viên. Nội dung không chứa tên bệnh nhân, PID, mã lượt hoặc dữ liệu ca.
+
+Bấm từng thông báo để mở phần cập nhật tương ứng: số liệu, đối soát, báo cáo, lịch sử hoặc danh sách kết quả siêu âm. Ứng dụng tải dữ liệu hiện tại và hiển thị thời điểm thông báo; thông báo cũ không chứa bản so sánh trước/sau. Thông báo tài khoản mở nội dung chung. Ca siêu âm vẫn chỉ có trên trình duyệt và thiết bị đã lưu ca. Nếu đang ghi âm hoặc còn công việc chưa lưu, ứng dụng giữ nguyên trang. Chỉ thông báo mở thành công được đánh dấu đã đọc; các thông báo khác giữ nguyên.
+
+Danh sách tự cập nhật khi ứng dụng đang mở. **Đánh dấu đã đọc** chỉ áp dụng cho tài khoản hiện tại và mốc thông báo đã mở; thông báo mới đến vẫn chưa đọc. Nếu thông báo từ thiết bị chưa gửi được, chuông hiển thị dấu chờ và cho thử lại. Kết quả ca đã lưu vẫn được giữ. Hàng chờ chỉ có metadata sự kiện; khi trình duyệt không lưu được hàng chờ, phần chờ trong bộ nhớ có thể mất nếu đóng tab trước khi gửi thành công.
+
 Tên hiển thị sản phẩm giữ **Dashboard Khoa Vú**, kể cả tên tab và điều hướng. Tổ chức, khoa, khu vực trong dữ liệu mặc định dùng nhãn mẫu; bác sĩ và kỹ thuật viên dùng biệt danh số như Một, Hai, Ba. Tên sản phẩm không thay đổi các khóa lưu trữ trung lập hoặc khôi phục danh tính đã loại khỏi dữ liệu mẫu.
 
 ## Tài liệu dự án
@@ -59,7 +65,7 @@ npm run build
 Mở trình duyệt tại **`http://127.0.0.1:4180/`**:
 - Toàn bộ **Tổng quan doanh thu**, **Chi tiết & Đối soát**, **Báo cáo Giao ban**, **Quy tắc & Danh mục** và **Đọc kết quả siêu âm (Vú Voice)** đều nằm chung trên cùng một trang web này — không cần mở thêm cổng phụ.
 - Để nhận dạng bằng **PhoWhisper INT8 CPU** trên máy trạm, chạy `.\CAI-DAT-SPEECH.cmd` để cài phụ thuộc và tải model, rồi khởi động lại dashboard. Chọn **Local PhoWhisper Offline** trong mục Vú Voice. Bước cài đặt cần mạng; nhận dạng local dùng model đã tải.
-- Nếu chưa cài model hoặc đặt `DISABLE_LOCAL_AI=1`, trình khởi chạy chỉ bật dashboard. Vú Voice mặc định chọn **Cloud Voice-Only**, dùng API giọng nói của trình duyệt và phụ thuộc hỗ trợ của trình duyệt/dịch vụ.
+- Nếu chưa cài model hoặc đặt `DISABLE_LOCAL_AI=1`, trình khởi chạy chỉ bật dashboard. Vú Voice cho nhập bản chép bằng tay; nhận dạng và đọc lại qua cloud đã bị khóa, không tự chuyển dịch vụ.
 
 ### 2. Nguyên tắc tính toán & Chống cộng dồn sai lệch
 
@@ -121,7 +127,7 @@ Bộ slide giao ban hiện có được giữ nguyên:
 - Nằm trực tiếp tại mục **Đọc kết quả siêu âm** trên `http://127.0.0.1:4180/`:
   - Đầy đủ quy trình **01 Thông tin ca → 02 Bắt đầu thu & chép lời đọc → 03 Soát 4 điểm cốt lõi (bên vú · số đo/đơn vị · phủ định · BI-RADS) & Lưu kết quả**, kèm tab **Kết quả trên thiết bị**, khôi phục bản nháp tự động, xuất `.txt` và in phiếu.
   - Hồ sơ ca và bản nháp lưu trong **IndexedDB** của trình duyệt tại máy trạm, tách khỏi CSDL doanh thu. Không xóa dữ liệu trang hoặc dùng cửa sổ ẩn danh nếu cần giữ ca để xem lại.
-  - **Cloud Voice-Only** dùng `SpeechRecognition` và `speechSynthesis` của trình duyệt. `assertVoiceOnlyPayload` chặn các khóa định danh được liệt kê; `redactPhiForCloudTts` lọc văn bản theo giá trị và mẫu có sẵn. Các hàm này không loại thông tin định danh được đọc trong âm thanh và không bảo đảm loại mọi định danh trong văn bản. Việc dùng dịch vụ giọng nói với dữ liệu thực cần được BA/bảo mật xác nhận; thử nghiệm dùng dữ liệu giả lập.
+  - Chỉ dùng **PhoWhisper local** để nhận dạng. Mã Cloud STT/TTS đã được gỡ; kiểm tra phụ thuộc chặn việc thêm lại API speech của trình duyệt có thể dùng dịch vụ ngoài. Trang `speech.html` cũng cần đăng nhập qua máy chủ nội bộ.
   - Tự động chặn chuyển mục hoặc đăng xuất khi đang bật micro hoặc còn bản nháp chưa lưu xong.
 
 ---
@@ -153,7 +159,7 @@ Clinic-KhoaVu-Local-v8/
 │   └── features/
 │       ├── reports/   # Phân 5 tầng: domain/, ingestion/, storage/, export/, components/
 │       ├── dataWorkspace/
-│       └── speech/    # SpeechApp.jsx, cloudVoice.mjs, local-dictation.mjs, ResultsPanel.jsx
+│       └── speech/    # SpeechApp.jsx, local-dictation.mjs, navigationState.mjs, ResultsPanel.jsx
 ├── scripts/      # runtime/, eval/, generators/, setup/, agents/
 └── tests/        # Unit & integration tests cho cả Node.js (.test.mjs) và Python (test_*.py)
 ```
@@ -166,6 +172,13 @@ Clinic-KhoaVu-Local-v8/
 - **Bảo vệ HTTP & Chống Formula Injection (`backend/server.mjs`, `backend/python/reporting.py`):**
   - Chặn `Sec-Fetch-Site: cross-site` trên `/api/*` và `/speech-api/*`, kiểm tra `Origin`/`Host`, `X-CSRF-Token`, `Content-Security-Policy` và `SQLite secure_delete`.
   - Mọi ô chuỗi bắt đầu bằng `=`, `+`, `-`, `@` khi xuất Excel đều được vô hiệu hóa thực thi công thức (CWE-1236); số tiền VND tính bằng số nguyên chính xác.
+
+- **Ranh giới dữ liệu:** mặc định chỉ nhận Host loopback đúng cổng; origin phải khớp cả giao thức, tên máy và cổng. STT local cần phiên đăng nhập và CSRF. Chỉ phục vụ trang ứng dụng và tài nguyên giao diện cho phép; chặn database, file cấu hình, JSON tùy ý, source map và liên kết vượt khỏi thư mục build. Phản hồi dùng `no-store`, `no-referrer`; lỗi nội bộ không ghi thông điệp ngoại lệ thô vào log.
+- Cổng `4173` chỉ xem trước file tĩnh, không proxy speech hoặc phân phối bộ âm thanh kiểm thử. Dùng `4180` để làm việc với dữ liệu. Triển khai HTTPS qua proxy cần cấu hình `CLINIC_ORIGIN` đúng origin và `CLINIC_SECURE_COOKIE=1`; xem [hướng dẫn backend](backend/README.md#cấu-hình-triển-khai-nội-bộ).
+- Trước khi đăng nhập, ứng dụng gỡ service worker và cache giao diện speech cũ; giữ nguyên ca/bản nháp trong IndexedDB. Nếu chưa xác nhận gỡ được cache, ứng dụng dừng ở màn hình lỗi. Đóng các tab cũ rồi tải lại dashboard để dùng bản mới.
+- Phiên hết hạn xóa danh tính, CSRF và cache dữ liệu trong bộ nhớ. Phản hồi cũ không được nạp lại dữ liệu hoặc gửi chỉnh sửa bằng phiên đăng nhập mới. Đăng nhập chỉ hoàn tất khi tải đủ workspace và nhãn đối soát; hai luồng đăng nhập/khôi phục dùng chung cách khởi tạo phiên.
+- Thay đổi trạng thái/vai trò tài khoản, thu hồi phiên và audit được lưu trong cùng giao dịch; dữ liệu không hợp lệ hoặc lỗi giữa chừng không được để lại thay đổi một phần.
+- Database, bản sao lưu và IndexedDB vẫn là dữ liệu nhạy cảm trên máy, chưa có mã hóa ở tầng ứng dụng. Cần bảo vệ tài khoản Windows và quyền thư mục, dùng thiết bị/mã hóa ổ đĩa theo chính sách đơn vị. Lịch sử Git và file đã xuất trước đây không tự được thu hồi.
 
 ### 3. Lệnh Kiểm thử, Kiểm toán & Đóng gói
 
@@ -196,9 +209,10 @@ Kiểm tra riêng nhãn hiển thị, biệt danh nhân sự và khả năng đ�
 
 ```powershell
 node --test tests/demoPrivacy.test.mjs tests/legacyCompatibility.test.mjs
+node --test tests/securityBoundaries.test.mjs tests/speech-local.test.mjs
 ```
 
-Các ca này kiểm tra tên dashboard, nhãn mẫu, ưu tiên cấu hình mới, tài khoản/phiên SQLite tạm, localStorage, IndexedDB và định dạng sao lưu cũ. Chúng cũng nằm trong `npm test` và CI; không dùng database vận hành.
+Các ca này kiểm tra tên dashboard, nhãn mẫu, ưu tiên cấu hình mới, tài khoản/phiên SQLite tạm, localStorage, IndexedDB và định dạng sao lưu cũ. Test `backendSession.test.mjs` kiểm tra phiên hết hạn, đổi phiên và phản hồi đến muộn; `dashboardLauncher.test.mjs` chạy launcher với database tạm và cổng tự chọn. Chúng đều nằm trong `npm test` và CI; không dùng database vận hành.
 
 ### 4. Quy tắc đóng góp và agent
 

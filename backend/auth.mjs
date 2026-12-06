@@ -34,7 +34,7 @@ export function verifyPassword(password,passwordHash){
 
 function withUser(db,userId,fn){
  return transaction(db,()=>{
-  const user=db.prepare('SELECT id,username FROM users WHERE id=?').get(userId);
+  const user=db.prepare('SELECT id,username,active,role FROM users WHERE id=?').get(userId);
   if(!user)throw Error('Không tìm thấy người dùng.');
   return fn(user);
  });
@@ -95,22 +95,21 @@ export function changePassword(db,userId,newPassword,performedBy=null){
  });
 }
 
-export function setUserActive(db,userId,active,performedBy=null){
+export function updateUserAccess(db,userId,{active,role},performedBy=null){
+ if(active!==undefined&&typeof active!=='boolean')throw Object.assign(Error('Trạng thái tài khoản phải là boolean.'),{status:400});
+ if(role!==undefined&&!ROLES.includes(role))throw Object.assign(Error('Vai trò không hợp lệ.'),{status:400});
+ if(active===undefined&&role===undefined)throw Object.assign(Error('Thiếu thay đổi trạng thái hoặc vai trò.'),{status:400});
  return withUser(db,userId,user=>{
-  const status=active?1:0;
-  db.prepare('UPDATE users SET active=? WHERE id=?').run(status,userId);
-  if(status===0)revokeUserSessions(db,userId);
-  audit(db,performedBy||user,'USER_STATUS_CHANGED',{targetUserId:userId,targetUsername:user.username,active:status});
-  return {ok:true,active:status};
+  if(active!==undefined&&user.active!==(active?1:0)){
+   db.prepare('UPDATE users SET active=? WHERE id=?').run(active?1:0,userId);
+   audit(db,performedBy||user,'USER_STATUS_CHANGED',{targetUserId:userId,targetUsername:user.username,active:active?1:0});
+  }
+  if(role!==undefined&&user.role!==role){
+   db.prepare('UPDATE users SET role=? WHERE id=?').run(role,userId);
+   audit(db,performedBy||user,'USER_ROLE_CHANGED',{targetUserId:userId,targetUsername:user.username,role});
+  }
+  if(active===false||(role!==undefined&&user.role!==role))revokeUserSessions(db,userId);
+  return {ok:true,...(active!==undefined?{active:active?1:0}:{}),...(role!==undefined?{role}:{})};
  });
 }
-
-export function setUserRole(db,userId,role,performedBy=null){
- if(!ROLES.includes(role))throw Error('Vai trò không hợp lệ.');
- return withUser(db,userId,user=>{
-  db.prepare('UPDATE users SET role=? WHERE id=?').run(role,userId);
-  revokeUserSessions(db,userId);
-  audit(db,performedBy||user,'USER_ROLE_CHANGED',{targetUserId:userId,targetUsername:user.username,role});
-  return {ok:true,role};
- });
-}
+export function setUserActive(db,userId,active,performedBy=null){return updateUserAccess(db,userId,{active},performedBy);}

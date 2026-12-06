@@ -25,14 +25,14 @@ test('public glossary uses a generic project title',async()=>{
  assert.equal(glossary.split(/\r?\n/)[0],'# Thuật ngữ dự án mẫu');
 });
 
-test('tracked text uses a neutral organization outside the legacy compatibility adapter',async()=>{
+test('versioned text and pending additions use a neutral organization outside the legacy compatibility adapter',async()=>{
  const root=new URL('../',import.meta.url);
- const files=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
+ const files=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
  const brand=LEGACY_IDENTIFIERS.environmentPrefix.slice(0,-1).toLowerCase();
  const allowed=new Set(['shared/config/legacyCompatibility.mjs']);
  for(const file of files){
   if(allowed.has(file)||!/[.](?:md|mjs|js|jsx|py|json|csv|tsv|html|css|txt|srt)$/.test(file))continue;
-  const text=await readFile(new URL(file,root),'utf8');
+  let text;try{text=await readFile(new URL(file,root),'utf8');}catch(error){if(error.code==='ENOENT')continue;throw error;}
   assert.equal(text.toLowerCase().includes(brand),false,`Organization identifier found in ${file}`);
  }
 });

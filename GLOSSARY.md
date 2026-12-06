@@ -12,6 +12,18 @@ Mã nghiệp vụ dùng để liên kết dữ liệu vẫn là định danh k�
 
 ## Dashboard
 
+### Người tham gia báo cáo
+
+**Quản trị kỹ thuật:** Người chịu trách nhiệm vận hành, quản lý và xử lý phần mềm của Dashboard Khoa Vú.
+
+**Người nhập liệu:** Người chuẩn bị dữ liệu nguồn và điều chỉnh số liệu của một kỳ báo cáo doanh thu.
+
+**Người duyệt báo cáo:** Người chịu trách nhiệm kiểm tra và xác nhận báo cáo doanh thu của một kỳ.
+
+**Người chỉ xem báo cáo:** Người tiếp nhận số liệu báo cáo để theo dõi hoạt động và doanh thu.
+
+### Dữ liệu và kỳ báo cáo
+
 **Service Record — Dòng dịch vụ:** Một dòng nhập từ bảng tính, CSV hoặc bảng OCR, có khoa chỉ định, khoa thực hiện, số lượng và trường giá.
 
 **Department Summary Sheet — Bảng tổng hợp khoa:** Bảng đã tổng hợp theo tháng/tuần, theo bác sĩ hoặc nhóm; không đồng nhất với dòng dịch vụ riêng lẻ.
@@ -48,6 +60,6 @@ Mã nghiệp vụ dùng để liên kết dữ liệu vẫn là định danh k�
 
 **Clinician Dictionary — Từ điển chuyên môn:** Tập thuật ngữ giải phẫu, số đo và chỉnh sửa đã xác nhận dùng để chuẩn hóa bản chép gốc.
 
-**Browser Case Store — Kho ca trên trình duyệt:** Kho bản nháp/kết quả tại thiết bị theo origin của ứng dụng. Kho lưu này độc lập với việc âm thanh có thể được xử lý bởi dịch vụ trình duyệt ở chế độ Cloud.
+**Browser Case Store — Kho ca trên trình duyệt:** Tập hợp **Bản nháp lời đọc** và kết quả của **Ca siêu âm** được giữ tại thiết bị sử dụng.
 
-**Voice Dictation Mode — Chế độ chép lời:** Người dùng chọn dịch vụ nhận dạng/đọc lại của trình duyệt hoặc PhoWhisper chạy cục bộ. Lọc một số trường định danh không bảo đảm âm thanh không chứa thông tin nhạy cảm; dữ liệu thử nghiệm dùng nội dung giả lập.
+**Local Dictation — Chép lời cục bộ:** Việc chuyển lời đọc của **Ca siêu âm** thành **Bản chép gốc** tại thiết bị sử dụng.

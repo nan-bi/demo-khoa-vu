@@ -7,7 +7,7 @@ Node.js **22.14 trở lên**, Python **3.12**, SQLite tích hợp trong Node. C�
 Trước lần chạy đầu, cài `npm ci`, chạy **CAI-DAT-DU-LIEU-PYTHON.cmd** và `npm run build`.
 
 1. Chạy **TAO-TAI-KHOAN.cmd** ở thư mục v8. Nhập tên đăng nhập, vai trò `admin`, mật khẩu ít nhất 12 ký tự và xác nhận. Mật khẩu không hiện khi nhập. Không có tài khoản/mật khẩu mặc định.
-2. Chạy **CHAY-BACKEND.cmd**.
+2. Chạy **`npm run backend`** hoặc **CHAY-DASHBOARD-SPEECH.cmd** nếu dùng nhận dạng local.
 3. Mở **http://127.0.0.1:4180/** và đăng nhập. Giữ cửa sổ máy chủ mở.
 4. Tạo tài khoản `editor`, `reviewer`, `viewer` bằng cùng lệnh tạo tài khoản nếu cần. Dừng máy chủ bằng Ctrl+C.
 
@@ -22,12 +22,12 @@ Nếu chỉnh code frontend, chạy `npm run build` trước khi mở backend. B
 
 ## Hai chế độ dữ liệu
 
-Bản hiện tại tích hợp speech trong dashboard 4180, nhưng ca/bản nháp speech lưu IndexedDB ở 4173; không lưu cùng SQLite báo cáo. Xem README gốc để cài và chạy chung.
+Bản hiện tại tích hợp speech trong dashboard 4180; ca/bản nháp speech lưu IndexedDB của origin 4180, tách khỏi SQLite báo cáo. Kho cũ ở origin 4173 không tự chuyển sang. Trang speech mở trực tiếp cần đăng nhập; cloud STT/TTS bị khóa.
 
 | Địa chỉ | Nguồn lưu | Tài khoản |
 |---|---|---|
-| 4173, CHAY-DEMO.cmd | localStorage riêng của trình duyệt | Vai trò mô phỏng |
-| 4180, CHAY-BACKEND.cmd | SQLite trên máy chủ | Đăng nhập, kiểm tra quyền phía server |
+| 4173, `npm start` | Chỉ xem trước file tĩnh | Không phục vụ dữ liệu hoặc proxy speech |
+| 4180, `npm run backend` / CHAY-DASHBOARD-SPEECH.cmd | SQLite trên máy chủ | Đăng nhập, kiểm tra quyền phía server |
 
 Kho SQLite mới bắt đầu trống, không tự nạp dữ liệu dịch vụ. Kho đã có tiếp tục được giữ nguyên khi mở lại. Các chỉnh sửa/import đã lưu trong trình duyệt ở cổng 4173 **không tự chuyển** vào cơ sở dữ liệu mới. Cổng 4180 có kho riêng; chọn đúng chế độ khi làm việc. Việc đổi tên giao diện không tự biến dữ liệu giả lập thành dữ liệu HIS.
 
@@ -83,7 +83,21 @@ Các lần ghi chạy trong transaction SQLite và kiểm tra revision; nguồn 
 | POST | /api/admin/users/:id/reset-password | Đặt lại mật khẩu tài khoản (admin) |
 | GET | /api/admin/audit?before=ID | Nhật ký hệ thống 100 sự kiện/trang (admin) |
 
-Phiên dùng cookie HttpOnly, SameSite=Strict; request ghi cần cùng origin và `X-CSRF-Token`. Token CSRF lấy từ login/session; không lưu token đăng nhập trong localStorage. Đăng nhập sai bị giới hạn kép theo IP và username (10 lần/15 phút, tự dọn dẹp bộ đếm). Toàn bộ HTTP headers bảo mật nâng cao được áp dụng: Content-Security-Policy (CSP), Permissions-Policy, Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy, X-Frame-Options: DENY và X-Content-Type-Options: nosniff. Cơ sở dữ liệu SQLite kích hoạt `PRAGMA secure_delete=FAST` đảm bảo dữ liệu nhạy cảm đã xóa được ghi đè vật lý trên đĩa.
+Phiên dùng cookie HttpOnly, SameSite=Strict; request ghi cần cùng origin và `X-CSRF-Token`, kể cả POST speech. Token CSRF lấy từ login/session; không lưu token đăng nhập trong localStorage. Đăng nhập sai bị giới hạn kép theo IP và username (10 lần/15 phút, tự dọn dẹp bộ đếm). CSP, Permissions-Policy, COOP/CORP, X-Frame-Options và nosniff hạn chế truy cập từ trang khác. Phản hồi có `Cache-Control: no-store`, `Referrer-Policy: no-referrer`; lỗi nội bộ chỉ log mã yêu cầu và thông báo chung.
+
+Chỉ trang ứng dụng và tài nguyên giao diện cho phép được phục vụ từ thư mục build. File cấu hình, database, source map, JSON tùy ý và liên kết vượt khỏi đường dẫn thực bị chặn. `secure_delete=FAST` không bảo đảm xóa dữ liệu khỏi WAL, bản sao lưu hoặc lịch sử ổ đĩa. SQLite/IndexedDB chưa có mã hóa tầng ứng dụng; quyền tài khoản, thư mục, sao lưu và mã hóa thiết bị vẫn cần được quản lý.
+
+## Thông báo
+
+Thông báo dùng ba đường dẫn nội bộ sau. Tất cả cần đăng nhập; hai POST cần origin và CSRF hợp lệ.
+
+| Phương thức | Đường dẫn | Nội dung |
+|---|---|---|
+| GET | `/api/notifications` | Tối đa 50 thông báo gần nhất, tổng chưa đọc và mốc mới nhất tài khoản được xem |
+| POST | `/api/notifications/read` | Nhận đúng một trường: `throughId` để đánh dấu tới mốc đã mở, hoặc `id` để đánh dấu riêng một thông báo được phép xem; áp dụng cho tài khoản hiện tại |
+| POST | `/api/notifications/events` | Chỉ nhận `eventId` UUID và loại sự kiện thiết bị cho phép, không nhận dữ liệu ca |
+
+Feed chỉ trả ID, loại, tiêu đề cố định, thời gian và trạng thái đọc. Audit gốc không được trả qua feed. Trạng thái đọc và chống gửi lặp được thêm bằng bảng metadata, giữ dữ liệu cũ. Sao lưu SQLite đầy đủ có cả các bảng này.
 
 ## Quản trị và Lệnh dòng lệnh (CLI)
 
@@ -130,7 +144,7 @@ $env:CLINIC_DB='D:/ClinicData/clinic.sqlite'
 node backend/server.mjs
 ```
 
-Mặc định chỉ lắng nghe loopback `127.0.0.1`; chưa mở ra LAN. Khi triển khai máy chủ nội bộ thật, quản trị hạ tầng cấu hình địa chỉ bind bằng `CLINIC_HOST`, HTTPS/reverse proxy và quyền truy cập mạng. Đặt `CLINIC_SECURE_COOKIE=1` khi người dùng truy cập qua HTTPS. Database không được phục vụ qua HTTP; chỉ `dist` là thư mục tĩnh.
+Mặc định chỉ lắng nghe loopback `127.0.0.1`; chỉ nhận Host loopback đúng cổng và origin khớp giao thức/tên máy/cổng. Khi triển khai qua HTTPS/reverse proxy, cấu hình `CLINIC_HOST` cho địa chỉ bind, `CLINIC_ORIGIN` cho đúng origin công khai (ví dụ `https://dashboard.example`) và `CLINIC_SECURE_COOKIE=1`. Origin ngoài loopback bắt buộc HTTPS, không kèm đường dẫn hoặc tài khoản. Proxy phải giữ Host tương ứng; `X-Forwarded-Host` không cấp quyền truy cập. Giới hạn mạng và HTTPS do quản trị hạ tầng cấu hình. Database không được phục vụ qua HTTP.
 
 ## Kiểm tra
 

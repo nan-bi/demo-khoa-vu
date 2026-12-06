@@ -1,5 +1,6 @@
 import {runPythonData} from './python-data.mjs';
 import {transaction,audit} from './database.mjs';
+import {workspaceNotificationType} from './notifications.mjs';
 export class HttpError extends Error{constructor(status,message){super(message);this.status=status}}
 const json=value=>JSON.stringify(value);
 export function getWorkspace(db){const r=db.prepare('SELECT payload FROM workspace WHERE id=1').get();return r?JSON.parse(r.payload):null;}
@@ -18,6 +19,6 @@ export async function updateWorkspace(db,{expectedRevision,state,operation},user
    if(existing&&existing.payload!==json(report))throw new HttpError(400,'Snapshot đã lưu không khớp.');
    if(!existing)db.prepare('INSERT INTO snapshots VALUES(?,?,?)').run(report.id,json(report),new Date().toISOString());
   }
-  audit(db,user,'WORKSPACE_UPDATED',result.value.audit,next.revision);return next;
+  audit(db,user,'WORKSPACE_UPDATED',result.value.audit,next.revision,workspaceNotificationType(current,next,operation,result.value.audit.sourceChanged));return next;
  });
 }

@@ -6,7 +6,7 @@ test('WAV is mono PCM16 at 16kHz after downsampling',async()=>{
  const blob=wavBlob(new Float32Array(48000).fill(0.5),48000),view=new DataView(await blob.arrayBuffer());
  assert.equal(blob.size,32044);assert.equal(view.getUint32(24,true),16000);assert.equal(view.getUint16(22,true),1);assert.equal(view.getInt16(44,true),16383);
 });
-function harness(replies=[]){
+function harness(replies=[],requestHeaders=()=>({})){
  let processor,stopped=0;const texts=[],states=[],calls=[],interims=[];
  const node=()=>({connect(){},disconnect(){},gain:{value:1}});
  class Audio{
@@ -16,10 +16,20 @@ function harness(replies=[]){
  }
  const session=createLocalDictation({AudioContextClass:Audio,mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){stopped++;}}]})},
   fetcher:async(url,options)=>{calls.push({url,options});if(url.endsWith('health'))return {ok:true,json:async()=>({ready:true})};return await replies.shift()();},
-  onText:t=>texts.push(t),onState:s=>states.push(s),onInterim:t=>interims.push(t),onNotice(){}});
+  onText:t=>texts.push(t),onState:s=>states.push(s),onInterim:t=>interims.push(t),onNotice(){},requestHeaders});
  return {session,texts,states,calls,interims,get stopped(){return stopped;},frame(seconds,amp=.1){processor.onaudioprocess({inputBuffer:{getChannelData:()=>new Float32Array(seconds*16000).fill(amp)}});}};
 }
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+
+test('local transcription forwards the current session CSRF token on each audio request',async()=>{
+ let token='synthetic-first';
+ const h=harness([async()=>({ok:true,json:async()=>({text:'Nội dung giả lập'})}),async()=>({ok:true,json:async()=>({text:'Nội dung tiếp theo'})})],()=>({'X-CSRF-Token':token}));
+ await h.session.start();h.frame(1.3);await tick();token='synthetic-rotated';h.session.stop();await tick();
+ const requests=h.calls.filter(call=>call.url.endsWith('transcribe'));
+ assert.deepEqual(requests.map(call=>call.options.headers['X-CSRF-Token']),['synthetic-first','synthetic-rotated']);
+ assert.ok(requests.every(call=>call.options.credentials==='same-origin'));
+ h.session.dispose();
+});
 test('stop drains final audio and keeps case locked until inference completes',async()=>{
  let finish;const h=harness([()=>new Promise(resolve=>finish=resolve)]);await h.session.start();h.frame(1);h.session.stop();
  assert.equal(h.session.hasPending(),true);assert.equal(h.stopped,1);assert.equal(h.states.at(-1),'stopping');

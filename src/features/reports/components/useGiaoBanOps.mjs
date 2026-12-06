@@ -1,6 +1,7 @@
 import {LEGACY_IDENTIFIERS,readCompatibleStorage} from '../../../../shared/config/legacyCompatibility.mjs';
 import {useState} from 'react';
 import {DEFAULT_OPS} from '../domain/standardGiaoBanModel.mjs';
+import {queueDeviceNotification} from '../../backend/deviceNotifications.mjs';
 const KEY='CLINIC_BRIEFING_OPS_V1';
 export default function useGiaoBanOps(){
  const [ops,setOps]=useState(()=>{
@@ -15,7 +16,10 @@ export default function useGiaoBanOps(){
   const next={...prev,...patch};
   try{
    const {followUpPatients:_dropPhi,...nonPhi}=next;
-   localStorage.setItem(KEY,JSON.stringify(nonPhi));
+   const {followUpPatients:_previousPhi,...previousNonPhi}=prev;
+   const serialized=JSON.stringify(nonPhi);
+   localStorage.setItem(KEY,serialized);
+   if(JSON.stringify(previousNonPhi)!==serialized)queueDeviceNotification('DEVICE_BRIEFING_UPDATED',undefined,1500);
   }catch{}
   return next;
  });

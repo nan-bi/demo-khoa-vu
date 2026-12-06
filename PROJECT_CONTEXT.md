@@ -20,7 +20,7 @@ Hỗ trợ bác sĩ, nhân viên điều phối và quản trị Khoa Một nh�
 ## Giới hạn và câu hỏi BA cần giải quyết
 
 - Công cụ chưa tự xác lập bảng giá bệnh viện, thực thu kế toán, tích hợp HIS/EMR hoặc chữ ký số. Dùng lâm sàng cần quy trình xác nhận riêng.
-- Code hiện có chế độ nhận dạng bằng dịch vụ trình duyệt và chế độ local. Cần BA/bảo mật xác nhận chính sách sử dụng; lọc định danh trong payload không chứng minh âm thanh không chứa thông tin nhạy cảm. Tác vụ tài liệu này không cấp quyền bật hoặc thử dịch vụ cloud.
+- Theo yêu cầu bảo mật của người dùng, bản hiện tại chỉ nhận dạng local hoặc nhập tay; đã bỏ mã nhận dạng/đọc lại qua cloud. BA cần xác nhận quy trình sử dụng dữ liệu thực và bảo vệ kho trên máy; việc lọc định danh không tự bảo đảm âm thanh an toàn để chia sẻ.
 - Không đồng nhất dữ liệu tổng hợp Phần 2 với doanh thu đủ điều kiện ghi nhận hoặc số dịch vụ hoàn thành nếu chưa có định nghĩa nguồn.
 - Khi code, glossary và yêu cầu khác nhau, ghi sai khác để BA chốt; không tự sửa context để hợp thức hóa code.
 

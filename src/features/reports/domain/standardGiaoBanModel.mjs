@@ -1,4 +1,4 @@
-import {resolveDeptCode as resolveDept} from '../../../../shared/domain/departmentConstants.mjs';
+import {resolveDeptCode as resolveDept,isRealDataset,resolveRealDeptLabel} from '../../../../shared/domain/departmentConstants.mjs';
 import legacyLabels from '../../../../shared/config/legacyDomainLabels.json' with {type:'json'};
 
 export const DEFAULT_TARGET=768990641;
@@ -8,7 +8,7 @@ function norm(s){
  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[-_]/g,' ').toLowerCase().trim();
 }
 
-function parseDoctorCounts(str,totalQty=0){
+export function parseDoctorCounts(str,totalQty=0){
  const parts=String(str||'').split(/[,;\n/&]+/).map(x=>x.normalize('NFC').trim().replace(/\s+/g,' ')).filter(Boolean);
  if(parts.length===1&&!parts[0].includes(':'))return {[parts[0]]:totalQty};
  const out={};
@@ -74,13 +74,15 @@ export const DEFAULT_OPS={
 };
 
 export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,activeYear='2026',rangeLabel='',deptKpiRecords=[]}){
+ const isRealSource=isRealDataset(rows);
+ const vuSourceLabel=isRealSource?resolveRealDeptLabel('VU',rows,'ordering_dept'):'Khu vực Một';
  const currentYearTarget=ops.yearTargets?.[activeYear]?.target??ops.target??DEFAULT_TARGET;
  const currentYearBaseline=ops.yearTargets?.[activeYear]?.baseline??ops.baseline??DEFAULT_BASELINE;
  const periodOverride=ops.revenueOverrides?.[rangeLabel]||{};
 
  let rawOutpatient=0,rawKsktq=0,rawInpatient=0,rawOtherDept=0,rawUnclassified=0,missingRevenueRecords=0,unclassifiedRevenueRecords=0;
  const outpatientDetails={'Chỉ định dịch vụ vú':0,'Chỉ định khác':0,'Xét nghiệm máu':0,'UpSale từ SKTQ':0};
- const ksktqSites={'Khu vực Một':0,'Khu vực Hai':0,'Chưa rõ địa điểm':0};
+ const ksktqSites=isRealSource?{}:{'Khu vực Một':0,'Khu vực Hai':0,'Chưa rõ địa điểm':0};
  for(const r of rows){
   if(r.completed_gross_vnd==null||r.completed_gross_vnd===''){missingRevenueRecords++;continue;}
   const g=Number(r.completed_gross_vnd);
@@ -91,9 +93,15 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
   else if(text.includes('upsale')){rawOutpatient+=g;outpatientDetails['UpSale từ SKTQ']+=g;}
   else if(c.startsWith('KSKTQ-')||c==='DK-SKTQ'||resolveDept(r.ordering_dept)==='KSKTQ'){
    rawKsktq+=g;
-   const site=norm(r.performing_room);
-   const key=site.includes('khu vuc mot')?'Khu vực Một':site.includes('khu vuc hai')?'Khu vực Hai':Object.entries(legacyLabels.sites).find(([label])=>site.includes(label))?.[1]||'Chưa rõ địa điểm';
-   ksktqSites[key]+=g;
+   if(isRealSource){
+    const rawSite=String(r.performing_room||'').trim();
+    const key=(rawSite&&!/^Khu vực (Một|Hai)$/i.test(rawSite))?rawSite:'Chưa rõ địa điểm';
+    ksktqSites[key]=(ksktqSites[key]||0)+g;
+   }else{
+    const site=norm(r.performing_room);
+    const key=site.includes('khu vuc mot')?'Khu vực Một':site.includes('khu vuc hai')?'Khu vực Hai':Object.entries(legacyLabels.sites).find(([label])=>site.includes(label))?.[1]||'Chưa rõ địa điểm';
+    ksktqSites[key]+=g;
+   }
   }
   else if(c.startsWith('CK-KHAC-')||c==='DK-CK-KHAC'||(resolveDept(r.ordering_dept)&&resolveDept(r.ordering_dept)!=='VU'))rawOtherDept+=g;
   else if(!resolveDept(r.ordering_dept)&&!['DK-NGOAI-TRU','DK-UPSALE'].includes(c)){rawUnclassified+=g;unclassifiedRevenueRecords++;}
@@ -126,10 +134,11 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
  const matchClinDoc=name=>{clinMatrix[name]??={doctor:name,slut:0,mri:0,mriScreen:0,savm:0,saelasto:0,cem:0};return name;};
  const clinVisits={};
  const visitDoc=name=>{clinVisits[name]??={doctor:name,days:ops.workDays?.[name]??0,visits:0,revisits:0};return name;};
+ const emptyClsRow=label=>({source:label,sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0});
  const clsSource={
-  'Khu vực Một':{source:'Khu vực Một',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0},
-  'CK Khác':{source:'CK Khác',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0},
-  'SKTQ':{source:'SKTQ',sa2d1b:0,sa2d2b:0,sa3d:0,sadhm:0,savm:0,xq2d1b:0,xq2d2b:0,xq3d1b:0,xq3d2b:0,cem:0,mri:0,other:0,total:0}
+  [vuSourceLabel]:emptyClsRow(vuSourceLabel),
+  'CK Khác':emptyClsRow('CK Khác'),
+  'SKTQ':emptyClsRow('SKTQ')
  };
  const procedures={VAE:0,VABB:0,FNA:0,CNB:0,CAS:0,'Hút Abces':0,'Định vị/Marker':0,'Hút dịch tụ':0,'Tiểu phẫu':0,'Phẫu thuật':0,PHCN:0};
  const cdhaMatrix={};
@@ -149,8 +158,8 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
   const isUpsaleRow=text.includes('upsale');
   const isKsktqRow=code.startsWith('KSKTQ-')||resolveDept(r.ordering_dept)==='KSKTQ';
   const isOtherDeptRow=code.startsWith('CK-KHAC-');
-  const srcBucket=isOtherDeptRow?'CK Khác':(isUpsaleRow||isKsktqRow)?'SKTQ':resolveDept(r.ordering_dept)==='VU'?'Khu vực Một':resolveDept(r.ordering_dept)?'CK Khác':'Chưa rõ nguồn';
-  if(!clsSource[srcBucket])clsSource[srcBucket]={...clsSource['Khu vực Một'],source:srcBucket,...Object.fromEntries(Object.keys(clsSource['Khu vực Một']).filter(key=>key!=='source').map(key=>[key,0]))};
+  const srcBucket=isOtherDeptRow?'CK Khác':(isUpsaleRow||isKsktqRow)?'SKTQ':resolveDept(r.ordering_dept)==='VU'?vuSourceLabel:resolveDept(r.ordering_dept)?'CK Khác':'Chưa rõ nguồn';
+  if(!clsSource[srcBucket])clsSource[srcBucket]=emptyClsRow(srcBucket);
 
   if(code==='E45.02.0006'||text.includes('tai kham')){
    examRevisit+=qty;
@@ -283,6 +292,7 @@ export function computeStandardGiaoBan({rows=[],periodAgg,ops=DEFAULT_OPS,active
  const totalProcedures=Object.values(procedures).reduce((s,v)=>s+v,0);
 
  return {
+  isRealSource,vuSourceLabel,
   rawOutpatient,rawKsktq,rawInpatient,rawOtherDept,rawTotal,outpatientDetails,ksktqSites,missingRevenueRecords,unclassifiedRevenueRecords,rawUnclassified,
   outpatientGross,ksktqGross,inpatientGross,otherDeptGross,
   totalGross,target,baseline,pctTarget,pctBaseline,pctTargetExact,pctBaselineExact,revenueDifference:totalGross-sumFour,

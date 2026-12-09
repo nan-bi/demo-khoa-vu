@@ -69,3 +69,7 @@ Mục **Báo cáo giao ban** tiếp tục dùng mẫu 22 mục và Excel 6 sheet
 Số khách duy nhất, thời lượng can thiệp, chỉ định chưa thực hiện và doanh thu nội trú sau trừ chi phí cần trường nguồn/quy tắc xác nhận tương ứng. Các bảng ghi rõ đơn vị dịch vụ hoàn thành để tránh đồng nhất với các chỉ số này.
 
 Kiểm chứng bằng dữ liệu giả lập: `node --test tests/standardGiaoBan.test.mjs tests/meetingExport.test.mjs`, `npm run test:all`, `npm run check:dependencies`, `npm run build` và kiểm tra giao diện trên trình duyệt.
+
+Ngày 09/12/2026, người dùng yêu cầu thêm phần còn thiếu từ giấy, xác nhận chỉ bổ sung dashboard và giữ bộ xuất. Khối bảng cũ mô tả ở trên được giữ nguyên; phần biểu đồ, ngày làm việc và bác sĩ CĐHA mới nằm sau khối cũ. Xem [bổ sung giao ban theo ghi chú](37-BO-SUNG-GIAO-BAN-THEO-GHI-CHU.md) để biết nguồn, đơn vị và giới hạn.
+
+Người dùng làm rõ tiếp trong ngày: tên bác sĩ và mã/tên dịch vụ trên dashboard phải lấy từ file của từng tuần, không giữ danh sách mẫu. Vì vậy các bảng chuyên môn 3, 5, 6, 7 dùng các hàng/cột dịch vụ có trong kỳ từ `sourceServiceTables.mjs`; cấu trúc khối, cách tính và bộ xuất giữ riêng. Không mang bác sĩ từ cấu hình ngày làm việc cũ vào tuần/file không có người đó.

@@ -61,3 +61,7 @@ Thao tác `resume-editing` qua workspace transition lưu nguyên snapshot hiện
 Khi sửa ranh giới, giao thức hoặc nơi lưu, cập nhật bản đồ cùng thay đổi. Tạo ADR khi quyết định khó đảo ngược, dễ gây ngạc nhiên nếu thiếu lý do và có đánh đổi thực sự.
 
 `DeptGrowthDashboard.jsx` luôn hiển thị khối so sánh kỳ, thẻ tổng hợp và bảng tổng hợp khi có dữ liệu; không có trạng thái ẩn/mở so sánh. `DeptCurrentOverview.jsx` tự đọc dịch vụ/nguồn thu của kỳ đang xem khi mount và khi đổi kỳ, không phụ thuộc thao tác chọn cột hoặc dòng.
+
+`PaperBriefingSupplement.jsx` được nối sau bảng cũ, dùng `paperBriefingSupplement.mjs` để thêm biểu đồ, ngày làm việc, chi tiết can thiệp và bác sĩ CĐHA. Khối mới dùng cùng dòng hợp lệ/file/sheet/kỳ, giữ cấu hình bổ sung riêng khóa nguồn/kỳ và không đổi bộ xuất. Dịch vụ can thiệp tách mô bệnh học/PHCN; phân bổ dùng chung `parseDoctorCounts`. Xem [nguồn và đơn vị của khối bổ sung](docs/37-BO-SUNG-GIAO-BAN-THEO-GHI-CHU.md).
+
+Theo làm rõ ngày 09/12/2026, `sourceServiceTables.mjs` tạo danh sách bác sĩ và các cột mã/tên dịch vụ từ đúng dòng của file/sheet/kỳ. `BriefingTablesDashboard.jsx` dùng cùng nguồn cho bảng chuyên môn hiện có và phần bổ sung; `withSourceServiceTables` chỉ điều chỉnh model hiển thị, không đổi model xuất cũ hoặc dữ liệu lưu. Khóa ngày làm việc lưu cục bộ chỉ bổ sung giá trị cho người có trong nguồn hiện tại, không thêm tên vào danh sách.

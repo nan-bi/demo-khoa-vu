@@ -30,7 +30,8 @@ export function buildBriefingTables({computed:c,ops={},rangeLabel='',activeYear=
  const procs=Object.entries(c.procedures||{}).filter(([key])=>key!=='PHCN');
  const benign=number(manual.benignCount),over40=number(manual.over40Count);
  const br4=number(manual.br4Count),br5=number(manual.br5Count);
- const revenueRows=[['Ngoại trú Khu vực Một và UpSale',c.outpatientGross],['SKTQ',c.ksktqGross],['Chuyên khoa khác',c.otherDeptGross],['Nội trú',c.inpatientGross]];
+ const vuOutpatientLabel=c.isRealSource?`Ngoại trú ${c.vuSourceLabel||'Khoa Vú'} và UpSale`:'Ngoại trú Khu vực Một và UpSale';
+ const revenueRows=[[vuOutpatientLabel,c.outpatientGross],['SKTQ',c.ksktqGross],['Chuyên khoa khác',c.otherDeptGross],['Nội trú',c.inpatientGross]];
  const base={rangeLabel,activeYear};
  return [
   {...base,id:1,title:'Doanh thu tổng và so sánh chỉ tiêu',

@@ -22,6 +22,38 @@ export const SCOPE_ROUTE_LABELS={
  EXTERNAL:'Ngoài phạm vi Khoa Một',
  UNKNOWN:'Chưa rõ khoa · cần đối soát'
 };
+export const REAL_DEPARTMENT_NAMES={
+ VU:'Khoa Vú',CDHA:'Khoa Chẩn đoán hình ảnh',KSKTQ:'Khoa Khám sức khỏe tổng quát',
+ NOITRU:'Khoa Nội trú',GPB:'Khoa Giải phẫu bệnh',DITRUYEN:'Khoa Di truyền',
+ NGOAI:'Khoa Ngoại',TAOHINH:'Khoa Tạo hình',UNGBUOU:'Khoa Ung bướu',
+ XATRI:'Khoa Xạ trị',YHHN:'Khoa Y học hạt nhân',XETNGHIEM:'Khoa Xét nghiệm',
+ GAYME:'Khoa Gây mê hồi sức',GIAMNHE:'Khoa Chăm sóc giảm nhẹ',DINHDUONG:'Khoa Dinh dưỡng',
+ PHCN:'Khoa Phục hồi chức năng',TAMLY:'Khoa Tâm lý',HTSS:'Khoa Hỗ trợ sinh sản',
+ SAN:'Khoa Sản',NOI:'Khoa Nội'
+};
+const SIMULATED_LABEL_VALUES=new Set(Object.values(departmentLabels.labels));
+export const isSyntheticRow=row=>{
+ if(!row||typeof row!=='object')return false;
+ if(Number(row.is_synthetic)===1)return true;
+ const code=String(row.service_code||'');
+ const oid=String(row.order_id||'');
+ return code.startsWith('SYN-')||code.startsWith('RND-')||oid.startsWith('SYN-')||oid.startsWith('SIM-')||oid.startsWith('ORD-SIM');
+};
+export const isSourcedRealRow=row=>Boolean(row&&typeof row==='object'&&!isSyntheticRow(row)&&(row.source_file||String(row.order_id||'').startsWith('LOCAL-WK-')||String(row.order_id||'').startsWith('LOCAL-DK-')||row.his_order_id));
+export const isRealDataset=rows=>Array.isArray(rows)&&rows.some(isSourcedRealRow);
+export function resolveRealDeptLabel(key,rows=[],field='performing_dept'){
+ const real=isRealDataset(rows);
+ for(const r of rows){
+  if(isSyntheticRow(r))continue;
+  const raw=String(r?.[field]||'').trim();
+  if(!raw||SIMULATED_LABEL_VALUES.has(raw))continue;
+  if(departmentKey(raw)===key&&(raw.length>key.length+2||raw.includes(' '))&&!/^KHOA\s+(MOT|HAI|BA|BON|NAM|SAU|BAY|TAM|CHIN|MUOI)$/i.test(normalizeDeptText(raw))){
+   return raw;
+  }
+ }
+ if(real&&REAL_DEPARTMENT_NAMES[key])return REAL_DEPARTMENT_NAMES[key];
+ return DEPARTMENT_NAMES[key]||key;
+}
 export const DEPARTMENT_NAMES=departmentLabels.labels;
 const DEPT_CODES=new Set(['VU','CDHA','KSKTQ','NOITRU','GPB','DITRUYEN','NGOAI','TAOHINH','UNGBUOU','XATRI','YHHN','XETNGHIEM','GAYME','GIAMNHE','DINHDUONG','PHCN','TAMLY','HTSS','SAN','NOI']);
 const DEPT_ALIASES={'KHOA-VU':'VU','KHOA-CDHA':'CDHA','KHOA-SKTQ':'KSKTQ','SKTQ':'KSKTQ','KHOA-GMHS':'GAYME','GMHS':'GAYME','KHOA-UNGBUOU':'UNGBUOU'};

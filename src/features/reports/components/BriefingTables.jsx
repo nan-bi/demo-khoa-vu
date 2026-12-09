@@ -2,6 +2,7 @@ import React from 'react';
 import {Alert,Table} from 'antd';
 import SupplementalInput from './SupplementalInput.jsx';
 import {buildBriefingTables} from '../domain/briefingTables.mjs';
+import {withSourceServiceTables} from '../domain/sourceServiceTables.mjs';
 import {money} from '../../../../shared/domain/departmentConstants.mjs';
 import './briefingTables.css';
 
@@ -19,8 +20,9 @@ function Chart({data}){
  </div>;
 }
 
-export default function BriefingTables({computed,ops,updateOps,rangeLabel,activeYear,sourceInputs={},onAddService}){
- const slides=buildBriefingTables({computed,ops,rangeLabel,activeYear,sourceInputs});
+export default function BriefingTables({computed,ops,updateOps,rangeLabel,activeYear,sourceInputs={},onAddService,sourceTables}){
+ const original=buildBriefingTables({computed,ops,rangeLabel,activeYear,sourceInputs});
+ const slides=sourceTables?withSourceServiceTables(original,sourceTables):original;
  const manual=ops.paperPeriods?.[rangeLabel]||{};
  const updateManual=patch=>updateOps({paperPeriods:{...(ops.paperPeriods||{}),[rangeLabel]:{...manual,...patch}}});
  const input=(key,label,moneyFormat=false)=><SupplementalInput key={key} label={label} source={sourceInputs.values?.[key]} value={manual[key]} decision={manual.decisions?.[key]} onDecision={value=>updateManual({decisions:{...(manual.decisions||{}),[key]:value}})} onChange={value=>updateManual({[key]:value})} moneyFormat={moneyFormat} onAddService={onAddService} conflict={sourceInputs.conflicts?.some(item=>item.key===key)}/>;
